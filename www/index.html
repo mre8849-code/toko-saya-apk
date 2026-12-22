@@ -692,9 +692,9 @@
 
     <div class="card">
       <div class="card-title">Cadangkan &amp; Pulihkan Data</div>
-      <p style="font-size:12px; color:var(--muted); margin-bottom:10px;">Simpan file cadangan JSON secara berkala agar data aman saat ganti HP atau update versi.</p>
+      <p style="font-size:12px; color:var(--muted); margin-bottom:10px;">Salin teks JSON backup secara berkala lalu tempel ke catatan/WA/Drive agar aman saat ganti HP atau update versi.</p>
       <div class="grid-2">
-        <button type="button" class="btn-outline" style="width:100%;" onclick="backupJSON()">Unduh Backup</button>
+        <button type="button" class="btn-outline" style="width:100%;" onclick="backupJSON()">Salin Backup JSON</button>
         <label class="btn-outline" style="width:100%; text-align:center; margin:0; cursor:pointer;">
           Pulihkan Backup
           <input type="file" accept=".json" style="display:none;" onchange="restoreJSON(event)">
@@ -1046,12 +1046,18 @@
     a.download = `Laporan_TOKO_SAYA_${getTodayStr()}.csv`;
     a.click();
   }
-  function backupJSON() {
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob([JSON.stringify({ saldoConfig, products, transactions, version: 5, exportedAt: new Date().toISOString() }, null, 2)], { type: "application/json" }));
-    a.download = `Backup_TOKO_SAYA_v5_${getTodayStr()}.json`;
-    a.click();
-    showToast("Backup JSON diunduh!");
+  async function backupJSON() {
+    const payload = JSON.stringify(
+      { saldoConfig, products, transactions, version: 5, exportedAt: new Date().toISOString() },
+      null,
+      2
+    );
+    try {
+      await navigator.clipboard.writeText(payload);
+      showToast("JSON backup tersalin! Tempel ke catatan/WA/Drive.");
+    } catch (_) {
+      prompt("Salin teks backup JSON ini:", payload);
+    }
   }
   function restoreJSON(event) {
     const file = event.target.files[0];
