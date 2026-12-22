@@ -623,14 +623,14 @@
     </div>
   </div>
 
-  <!-- TAB 2: RIWAYAT & PIUTANG -->
+    <!-- TAB 2: RIWAYAT & PIUTANG -->
   <div id="tab-riwayat" class="section">
     <div class="card">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; gap:6px;">
         <div class="card-title" style="margin:0; border:none; padding:0;">Riwayat Transaksi</div>
         <button class="btn btn-outline" onclick="exportCSV()">Ekspor CSV</button>
       </div>
-      <div class="grid-2" style="margin-bottom:10px;">
+      <div class="grid-2" style="margin-bottom:8px;">
         <input type="text" id="searchTrx" placeholder="Cari Layanan / Nama..." oninput="renderHistory()">
         <select id="filterStatus" onchange="renderHistory()">
           <option value="ALL">Semua Transaksi</option>
@@ -640,9 +640,35 @@
           <option value="HUTANG">Belum Lunas (Hutang)</option>
         </select>
       </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr 1.2fr; gap:6px; margin-bottom:8px;">
+        <select id="filterYear" onchange="renderHistory()">
+          <option value="">Semua Tahun</option>
+        </select>
+        <select id="filterMonth" onchange="renderHistory()">
+          <option value="">Semua Bulan</option>
+          <option value="01">Januari</option>
+          <option value="02">Februari</option>
+          <option value="03">Maret</option>
+          <option value="04">April</option>
+          <option value="05">Mei</option>
+          <option value="06">Juni</option>
+          <option value="07">Juli</option>
+          <option value="08">Agustus</option>
+          <option value="09">September</option>
+          <option value="10">Oktober</option>
+          <option value="11">November</option>
+          <option value="12">Desember</option>
+        </select>
+        <input type="date" id="filterDate" onchange="renderHistory()">
+      </div>
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
+        <div id="historySummary" style="font-size:11.5px; color:var(--muted); font-weight:600;"></div>
+        <button type="button" class="btn btn-outline btn-sm" onclick="resetHistoryFilters()">Reset</button>
+      </div>
       <div id="historyList"></div>
     </div>
   </div>
+
 
   <!-- TAB 3: PRODUK & BACKUP -->
   <div id="tab-produk" class="section">
@@ -1139,20 +1165,62 @@
     if (t) openReceipt(t);
   }
 
+    function populateYearFilter() {
+    const sel = document.getElementById("filterYear");
+    if (!sel) return;
+    const currentVal = sel.value;
+    const years = [...new Set(
+      transactions
+        .map(t => (t.tanggal || "").slice(0, 4))
+        .filter(y => /^\d{4}$/.test(y))
+    )].sort((a, b) => b.localeCompare(a));
+
+    sel.innerHTML = `<option value="">Semua Tahun</option>` +
+      years.map(y => `<option value="${y}">${y}</option>`).join("");
+    if (years.includes(currentVal)) sel.value = currentVal;
+  }
+
+  function resetHistoryFilters() {
+    document.getElementById("searchTrx").value = "";
+    document.getElementById("filterStatus").value = "ALL";
+    document.getElementById("filterYear").value = "";
+    document.getElementById("filterMonth").value = "";
+    document.getElementById("filterDate").value = "";
+    renderHistory();
+  }
+
   function renderHistory() {
+    populateYearFilter();
     const filter = document.getElementById("filterStatus").value;
     const q = document.getElementById("searchTrx").value.trim().toLowerCase();
+    const fYear = document.getElementById("filterYear").value;
+    const fMonth = document.getElementById("filterMonth").value;
+    const fDate = document.getElementById("filterDate").value;
     const today = getTodayStr();
     const list = document.getElementById("historyList");
+    const summaryEl = document.getElementById("historySummary");
 
     const filtered = transactions.filter(t => {
-      if (filter === "TODAY" && t.tanggal !== today) return false;
+      const tgl = t.tanggal || "";
+      if (filter === "TODAY" && tgl !== today) return false;
       if (filter === "HUTANG" && t.status !== "Belum") return false;
       if (filter === "TARIK" && t.jenis !== "TARIK_TUNAI") return false;
       if (filter === "NON_PULSA" && t.jenis !== "NON_PULSA" && t.jenis !== "TRANSFER") return false;
+      if (fDate) {
+        if (tgl !== fDate) return false;
+      } else {
+        if (fYear && !tgl.startsWith(fYear + "-")) return false;
+        if (fMonth && tgl.slice(5, 7) !== fMonth) return false;
+      }
       if (q && !t.nama.toLowerCase().includes(q) && !(t.catatan || "").toLowerCase().includes(q)) return false;
       return true;
     });
+
+    const totalOmzet = filtered.reduce((s, t) => s + Number(t.jenis === "TARIK_TUNAI" ? t.modal : t.jual || 0), 0);
+    const totalLaba = filtered.reduce((s, t) => s + Number(t.laba || 0), 0);
+    if (summaryEl) {
+      summaryEl.textContent = `${filtered.length} Trx • Omzet ${formatRp(totalOmzet)} • Laba ${formatRp(totalLaba)}`;
+    }
 
     if (filtered.length === 0) {
       list.innerHTML = `<p style="text-align:center; color:#64748B; padding:20px 0; font-size:13px;">Tidak ada transaksi yang cocok.</p>`;
@@ -1184,6 +1252,7 @@
       </div>`;
     }).join("");
   }
+
 
   let editingProductKey = null;
 
