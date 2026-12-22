@@ -473,9 +473,23 @@
           <button type="button" class="btn btn-primary btn-sm" onclick="goToProduk()">Isi Harga</button>
         </div>
 
-        <form id="trxForm">
+                <form id="trxForm">
           <div class="form-group">
-            <label for="produkSelect">Pilih Produk Pulsa</label>
+            <label>Pilih Operator</label>
+            <div class="chip-row" id="kasirOpChips" style="margin-bottom:2px;">
+              <button type="button" class="chip active" onclick="setKasirOpFilter('ALL', this)">Semua</button>
+              <button type="button" class="chip" onclick="setKasirOpFilter('Telkomsel', this)">Telkomsel</button>
+              <button type="button" class="chip" onclick="setKasirOpFilter('Indosat', this)">Indosat</button>
+              <button type="button" class="chip" onclick="setKasirOpFilter('XL', this)">XL</button>
+              <button type="button" class="chip" onclick="setKasirOpFilter('AXIS', this)">AXIS</button>
+              <button type="button" class="chip" onclick="setKasirOpFilter('Tri', this)">Tri</button>
+              <button type="button" class="chip" onclick="setKasirOpFilter('Smartfren', this)">Smartfren</button>
+              <button type="button" class="chip" onclick="setKasirOpFilter('by.U', this)">by.U</button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="produkSelect">Pilih Nominal Pulsa</label>
             <select id="produkSelect" required></select>
           </div>
 
@@ -670,18 +684,36 @@
   </div>
 
 
-  <!-- TAB 3: PRODUK & BACKUP -->
+    <!-- TAB 3: PRODUK & BACKUP -->
   <div id="tab-produk" class="section">
     <div class="card">
-      <div class="card-title">Tambah / Edit Produk</div>
+      <div class="card-title">Tambah / Edit Nominal Pulsa per Operator</div>
       <form id="prdForm">
         <div class="grid-2">
           <div class="form-group">
-            <label>Kode Produk</label>
+            <label for="prdOperator">Operator</label>
+            <select id="prdOperator" required>
+              <option value="Telkomsel">Telkomsel</option>
+              <option value="Indosat">Indosat</option>
+              <option value="XL">XL</option>
+              <option value="AXIS">AXIS</option>
+              <option value="Tri">Tri</option>
+              <option value="Smartfren">Smartfren</option>
+              <option value="by.U">by.U</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="prdNominal">Nominal Pulsa (Rp)</label>
+            <input type="number" id="prdNominal" placeholder="Contoh: 10000" required oninput="autoFillPrdCode()">
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="prdKode">Kode Singkat</label>
             <input type="text" id="prdKode" placeholder="TSEL10" required style="text-transform:uppercase;">
           </div>
           <div class="form-group">
-            <label>Kategori</label>
+            <label for="prdKat">Kategori</label>
             <select id="prdKat">
               <option value="Pulsa">Pulsa</option>
               <option value="Data">Paket Data</option>
@@ -692,34 +724,44 @@
           </div>
         </div>
         <div class="form-group">
-          <label>Nama Produk</label>
+          <label for="prdNama">Label Tampil (Otomatis / Bisa Diedit)</label>
           <input type="text" id="prdNama" placeholder="Pulsa Telkomsel 10.000" required>
         </div>
         <div class="grid-2">
           <div class="form-group">
-            <label>Modal Pojok Bayar (Rp)</label>
+            <label for="prdModalPojok">Modal Pojok Bayar (Rp)</label>
             <input type="number" id="prdModalPojok" placeholder="10350" required>
           </div>
           <div class="form-group">
-            <label>Modal AeMitra (Rp)</label>
+            <label for="prdModalAe">Modal AeMitra (Rp)</label>
             <input type="number" id="prdModalAe" placeholder="10400 (opsional)">
           </div>
         </div>
         <div class="form-group">
-          <label>Harga Jual (Rp)</label>
+          <label for="prdJual">Harga Jual (Rp)</label>
           <input type="number" id="prdJual" placeholder="12000" required>
         </div>
         <div style="display:flex; gap:8px;">
-          <button type="submit" id="btnSavePrd" class="btn btn-primary">SIMPAN PRODUK</button>
+          <button type="submit" id="btnSavePrd" class="btn btn-primary">SIMPAN NOMINAL</button>
           <button type="button" id="btnCancelEditPrd" class="btn btn-outline" style="display:none; white-space:nowrap;" onclick="cancelEditProduk()">Batal</button>
         </div>
       </form>
     </div>
 
     <div class="card">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; border-bottom:1px solid var(--border); padding-bottom:8px;">
-        <div class="card-title" style="margin:0; border:none; padding:0;">Daftar Harga TOKO SAYA</div>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; border-bottom:1px solid var(--border); padding-bottom:8px;">
+        <div class="card-title" style="margin:0; border:none; padding:0;">Daftar Nominal per Operator</div>
         <button type="button" id="btnHapusSemuaPrd" class="btn btn-sm btn-danger" onclick="hapusSemuaProduk()">Hapus Semua</button>
+      </div>
+      <div class="chip-row" id="prdOpChips">
+        <button type="button" class="chip active" onclick="setPrdOpFilter('ALL', this)">Semua</button>
+        <button type="button" class="chip" onclick="setPrdOpFilter('Telkomsel', this)">Telkomsel</button>
+        <button type="button" class="chip" onclick="setPrdOpFilter('Indosat', this)">Indosat</button>
+        <button type="button" class="chip" onclick="setPrdOpFilter('XL', this)">XL</button>
+        <button type="button" class="chip" onclick="setPrdOpFilter('AXIS', this)">AXIS</button>
+        <button type="button" class="chip" onclick="setPrdOpFilter('Tri', this)">Tri</button>
+        <button type="button" class="chip" onclick="setPrdOpFilter('Smartfren', this)">Smartfren</button>
+        <button type="button" class="chip" onclick="setPrdOpFilter('by.U', this)">by.U</button>
       </div>
       <div id="productList"></div>
     </div>
@@ -736,7 +778,7 @@
       </div>
     </div>
   </div>
-</div>
+
 
 <nav class="bottom-nav">
   <button id="nav-kasir" class="active" onclick="switchTab('kasir', this)">
@@ -1329,6 +1371,155 @@
   function hapusSemuaProduk() {
     if (!confirm("Hapus seluruh daftar harga produk?")) return;
     products = [];
+  const OP_PREFIX = {
+    Telkomsel: "TSEL",
+    Indosat: "ISAT",
+    XL: "XL",
+    AXIS: "AXIS",
+    Tri: "TRI",
+    Smartfren: "SF",
+    "by.U": "BYU"
+  };
+
+  let kasirOpFilter = "ALL";
+  let prdOpFilter = "ALL";
+
+  function detectOperator(p) {
+    if (p && p.operator) return p.operator;
+    const text = `${p?.kode || ""} ${p?.nama || ""}`.toUpperCase();
+    if (text.includes("AXIS")) return "AXIS";
+    if (/\bXL\b/.test(text) || text.startsWith("XL")) return "XL";
+    if (text.includes("TSEL") || text.includes("TELKOMSEL") || text.includes("SIMPATI")) return "Telkomsel";
+    if (text.includes("ISAT") || text.includes("INDOSAT") || text.includes("IM3")) return "Indosat";
+    if (text.includes("BYU") || text.includes("BY.U")) return "by.U";
+    if (text.includes("SF") || text.includes("SMARTFREN")) return "Smartfren";
+    if (text.includes("TRI") || text.includes("THREE") || /\b3\b/.test(text)) return "Tri";
+    return "Telkomsel";
+  }
+
+  function extractNominal(p) {
+    if (p && Number(p.nominal) > 0) return Number(p.nominal);
+    const m = String(p?.nama || p?.kode || "").replace(/\./g, "").match(/(\d{4,7})/);
+    return m ? Number(m[1]) : 0;
+  }
+
+  function setKasirOpFilter(op, btn) {
+    kasirOpFilter = op;
+    document.querySelectorAll("#kasirOpChips .chip").forEach(c => c.classList.remove("active"));
+    btn.classList.add("active");
+    renderProductDropdown();
+  }
+
+  function setPrdOpFilter(op, btn) {
+    prdOpFilter = op;
+    document.querySelectorAll("#prdOpChips .chip").forEach(c => c.classList.remove("active"));
+    btn.classList.add("active");
+    renderProductList();
+  }
+
+  function autoFillPrdCode() {
+    if (editingProductKey) return;
+    const op = document.getElementById("prdOperator").value;
+    const nom = Number(document.getElementById("prdNominal").value || 0);
+    if (!nom) return;
+    const ribuan = nom >= 1000 ? Math.round(nom / 1000) : nom;
+    document.getElementById("prdKode").value = `${OP_PREFIX[op] || op.toUpperCase()}${ribuan}`;
+    document.getElementById("prdNama").value = `Pulsa ${op} ${nom.toLocaleString("id-ID")}`;
+  }
+
+  document.getElementById("prdOperator").addEventListener("change", autoFillPrdCode);
+
+  function renderProductDropdown() {
+    const sel = document.getElementById("produkSelect");
+    const pulsaAll = products.filter(p => (p.kat || "Pulsa") === "Pulsa");
+    const pulsaList = pulsaAll
+      .filter(p => kasirOpFilter === "ALL" || detectOperator(p) === kasirOpFilter)
+      .sort((a, b) => detectOperator(a).localeCompare(detectOperator(b)) || extractNominal(a) - extractNominal(b));
+
+    document.getElementById("emptyProductAlert").style.display = pulsaAll.length === 0 ? "flex" : "none";
+    if (pulsaList.length === 0) {
+      sel.innerHTML = `<option value="">-- Belum ada nominal untuk ${kasirOpFilter === "ALL" ? "Pulsa" : kasirOpFilter} --</option>`;
+    } else {
+      sel.innerHTML = pulsaList.map(p => {
+        const op = detectOperator(p);
+        const nom = extractNominal(p);
+        const nomLabel = nom > 0 ? nom.toLocaleString("id-ID") : p.nama;
+        return `<option value="${p.kat || 'Pulsa'}::${p.kode}">[${op}] ${nomLabel} — Jual ${formatRp(p.jual)}</option>`;
+      }).join("");
+    }
+  let editingProductKey = null;
+
+  function editProduk(kat, kode) {
+    const p = products.find(x => (x.kat || 'Pulsa') === kat && x.kode === kode) || products.find(x => x.kode === kode);
+    if (!p) return;
+    editingProductKey = { kat: p.kat || 'Pulsa', kode: p.kode };
+
+    document.getElementById("prdOperator").value = detectOperator(p);
+    document.getElementById("prdNominal").value = extractNominal(p) || '';
+    document.getElementById("prdKode").value = p.kode;
+    document.getElementById("prdKat").value = p.kat || 'Pulsa';
+    document.getElementById("prdNama").value = p.nama;
+    document.getElementById("prdModalPojok").value = p.modalPojok ?? p.modal ?? '';
+    document.getElementById("prdModalAe").value = p.modalAe ?? p.modal ?? p.modalPojok ?? '';
+    document.getElementById("prdJual").value = p.jual ?? '';
+
+    document.getElementById("btnSavePrd").textContent = "UPDATE NOMINAL";
+    document.getElementById("btnCancelEditPrd").style.display = "inline-block";
+    document.getElementById("prdForm").scrollIntoView({ behavior: "smooth", block: "start" });
+    document.getElementById("prdNominal").focus();
+  }
+
+  function cancelEditProduk() {
+    editingProductKey = null;
+    document.getElementById("prdForm").reset();
+    document.getElementById("btnSavePrd").textContent = "SIMPAN NOMINAL";
+    document.getElementById("btnCancelEditPrd").style.display = "none";
+  }
+
+  document.getElementById("prdForm").addEventListener("submit", function(e) {
+    e.preventDefault();
+    const operator = document.getElementById("prdOperator").value;
+    const nominal = Number(document.getElementById("prdNominal").value || 0);
+    const kode = document.getElementById("prdKode").value.trim().toUpperCase();
+    const kat = document.getElementById("prdKat").value;
+    const nama = document.getElementById("prdNama").value.trim();
+    const modalPojok = Number(document.getElementById("prdModalPojok").value || 0);
+    const rawModalAe = document.getElementById("prdModalAe").value;
+    const modalAe = rawModalAe !== "" ? Number(rawModalAe) : modalPojok;
+    const jual = Number(document.getElementById("prdJual").value || 0);
+
+    const newPrd = { operator, nominal, kode, kat, nama, modal: modalPojok, modalPojok, modalAe, jual };
+    if (editingProductKey) {
+      const oldIdx = products.findIndex(p => (p.kat || 'Pulsa') === editingProductKey.kat && p.kode === editingProductKey.kode);
+      if (oldIdx !== -1) products[oldIdx] = newPrd;
+      else products.push(newPrd);
+      editingProductKey = null;
+      document.getElementById("btnSavePrd").textContent = "SIMPAN NOMINAL";
+      document.getElementById("btnCancelEditPrd").style.display = "none";
+      showToast("Nominal berhasil diperbarui!");
+    } else {
+      const existIdx = products.findIndex(p => (p.kat || 'Pulsa') === kat && p.kode === kode);
+      if (existIdx !== -1) products[existIdx] = newPrd;
+      else products.push(newPrd);
+      showToast("Nominal berhasil disimpan!");
+    }
+    saveState();
+    this.reset();
+    renderProductDropdown();
+    renderProductList();
+  });
+
+  function hapusProduk(kat, kode) {
+    if (!confirm(`Hapus item ${kode} (${kat})?`)) return;
+    products = products.filter(p => !((p.kat || 'Pulsa') === kat && p.kode === kode));
+    saveState();
+    renderProductDropdown();
+    renderProductList();
+  }
+
+  function hapusSemuaProduk() {
+    if (!confirm("Hapus seluruh daftar harga produk?")) return;
+    products = [];
     saveState();
     renderProductDropdown();
     renderProductList();
@@ -1338,30 +1529,37 @@
   function renderProductList() {
     const box = document.getElementById("productList");
     document.getElementById("btnHapusSemuaPrd").style.display = products.length > 0 ? "inline-block" : "none";
-    if (products.length === 0) {
-      box.innerHTML = `<p style="text-align:center; color:#64748B; padding:18px 0; font-size:13px;">Daftar harga masih kosong.</p>`;
+
+    const visibleProducts = products
+      .filter(p => prdOpFilter === "ALL" || detectOperator(p) === prdOpFilter)
+      .sort((a, b) => detectOperator(a).localeCompare(detectOperator(b)) || extractNominal(a) - extractNominal(b));
+
+    if (visibleProducts.length === 0) {
+      box.innerHTML = `<p style="text-align:center; color:#64748B; padding:18px 0; font-size:13px;">Belum ada nominal untuk ${prdOpFilter === "ALL" ? "daftar harga" : prdOpFilter}.</p>`;
       return;
     }
-    box.innerHTML = products.map(p => {
+    box.innerHTML = visibleProducts.map(p => {
+      const op = detectOperator(p);
       const mPojok = Number(p.modalPojok ?? p.modal ?? 0);
       const mAe = Number(p.modalAe ?? p.modal ?? mPojok);
       const jual = Number(p.jual || 0);
       return `
       <div class="prd-row">
         <div>
-          <strong>${p.kode}</strong> <span style="font-size:11px; color:#64748B;">[${p.kat || 'Pulsa'}]</span> - ${p.nama}<br>
+          <span class="badge badge-tf">${op}</span> <strong>${p.kode}</strong> - ${p.nama}<br>
           <span style="color:#64748B; font-size:11.5px;">Pojok: ${formatRp(mPojok)} | AeMitra: ${formatRp(mAe)} | Jual: ${formatRp(jual)}</span>
         </div>
         <div style="text-align:right; flex-shrink:0;">
           <div style="color:#1E8449; font-weight:700; font-size:11.5px; margin-bottom:4px;">+${formatRp(jual - mPojok)} / +${formatRp(jual - mAe)}</div>
           <div style="display:flex; gap:4px; justify-content:flex-end;">
-            <button type="button" class="btn btn-sm btn-info" onclick="editProduk('${p.kat}','${p.kode}')">Edit</button>
-            <button type="button" class="btn btn-sm btn-danger" onclick="hapusProduk('${p.kat}','${p.kode}')">Hapus</button>
+            <button type="button" class="btn btn-sm btn-info" onclick="editProduk('${p.kat || 'Pulsa'}','${p.kode}')">Edit</button>
+            <button type="button" class="btn btn-sm btn-danger" onclick="hapusProduk('${p.kat || 'Pulsa'}','${p.kode}')">Hapus</button>
           </div>
         </div>
       </div>`;
     }).join("");
   }
+
 
   function exportCSV() {
     if (transactions.length === 0) { alert("Belum ada transaksi untuk diekspor."); return; }
