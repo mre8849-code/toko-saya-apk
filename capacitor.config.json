@@ -1,0 +1,8 @@
+{
+  "appId": "id.tokosaya.pos",
+  "appName": "TOKO SAYA",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}
