@@ -6,7 +6,27 @@
 <meta name="theme-color" content="#1B365D">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>TOKO SAYA v7.1 - Kasir Pulsa, PPOB, E-Wallet & Tarik Tunai</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onerror="window.__sbLoadError=true"></script>
+<script>
+  window.__bootErrors = [];
+  window.addEventListener("error", function(e) {
+    window.__bootErrors.push(e.message || "error");
+    var st = document.getElementById("splashStatusText");
+    if (st && document.getElementById("splashLogin") && document.getElementById("splashLogin").style.display !== "none") {
+      st.textContent = "Error: " + (e.message || "script error");
+    }
+    if (typeof showSplashLoginPrompt === "function") {
+      showSplashLoginPrompt("Terjadi error saat memuat. Lanjut offline atau login.");
+    }
+  });
+  window.addEventListener("unhandledrejection", function(e) {
+    var msg = (e.reason && e.reason.message) || String(e.reason || "promise rejection");
+    window.__bootErrors.push(msg);
+    if (typeof showSplashLoginPrompt === "function") {
+      showSplashLoginPrompt("Gangguan koneksi/auth. Lanjut offline atau login.");
+    }
+  });
+</script>
 <style>
   :root {
     --primary: #1B365D;
@@ -718,6 +738,7 @@
 
 <div id="splashLogin">
   <div class="splash-card">
+    <button type="button" onclick="dismissSplashLogin()" style="position:static; float:right; background:rgba(255,255,255,0.16); color:#FDE68A; border:1px solid rgba(251,191,36,0.5); border-radius:99px; padding:3px 10px; font-size:11px; font-weight:700; cursor:pointer; margin-bottom:6px;">Lewati</button>
     <div id="splashAnimBox">
       <div class="splash-loader-wrap" aria-hidden="true">
         <div class="splash-pulse-ring"></div>
@@ -1162,11 +1183,16 @@
   const PENDING_SYNC_KEY = "tokosaya_sync_pending_v5";
   const LAST_ACTIVE_KEY = "tokosaya_last_active_v5";
 
-  const sb = window.supabase
-    ? window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+  let sb = null;
+  try {
+    if (window.supabase && !window.__sbLoadError) {
+      sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
         auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false }
-      })
-    : null;
+      });
+    }
+  } catch (e) {
+    sb = null;
+  }
 
   let currentUser = null;
   let isSyncingCloud = false;
@@ -2259,6 +2285,14 @@ Cancel = Gabungkan dengan riwayat yang ada`);
     if (tabName === "produk") renderProductList();
   }
 
+  setTimeout(function() {
+    if (document.getElementById("splashLogin") && document.getElementById("splashLogin").style.display !== "none") {
+      if (typeof showSplashLoginPrompt === "function") {
+        showSplashLoginPrompt("Cek sesi terlalu lama. Lanjut offline atau login.");
+      }
+    }
+  }, 4000);
+
   document.addEventListener("DOMContentLoaded", async () => {
     document.getElementById("headerDate").textContent = new Date().toLocaleDateString("id-ID", { weekday: "long", year: "numeric", month: "long", day: "numeric" });
     document.getElementById("produkSelect").addEventListener("change", updatePricePreview);
@@ -2338,7 +2372,7 @@ Cancel = Gabungkan dengan riwayat yang ada`);
 
     const splashSafetyTimer = setTimeout(() => {
       showSplashLoginPrompt("Koneksi lambat, lanjutkan offline atau login.");
-    }, 8000);
+    }, 3500);
 
     if (sb) {
       try {
