@@ -1215,10 +1215,70 @@
     if (!q.length) return;
     isSyncingCloud = true;
     updateCloudUI();
-    const okS = await pushSaldoCloud();
-    const okP = await pushProductsCloud();
-    const okT = await pushTransactionsCloud();
-    if (okS && okP && okT) writePendingQueue([]);
+
+    const saldoPayload = {
+      user_id: currentUser.id,
+      awal_laci: Number(saldoConfig.awalLaci || 0),
+      pojok_bayar: Number(saldoConfig.POJOK_BAYAR || 0),
+      aemitra: Number(saldoConfig.AEMITRA || 0),
+      brimo: Number(saldoConfig.BRIMO || 0),
+      seabank: Number(saldoConfig.SEABANK || 0),
+      updated_at: new Date().toISOString()
+    };
+
+    const rSaldo = await sb.from("tokosaya_saldo").upsert(saldoPayload, { onConflict: "user_id" });
+    if (rSaldo.error) {
+      setCloudMsg("Saldo gagal: " + rSaldo.error.message);
+      isSyncingCloud = false;
+      updateCloudUI();
+      return;
+    }
+
+    let okP = true, okT = true;
+    if (products.length) {
+      const rowsP = products.map(p => ({
+        user_id: currentUser.id,
+        kat: p.kat || "Pulsa",
+        kode: p.kode,
+        operator: detectOperator(p),
+        nominal: Number(extractNominal(p) || 0),
+        nama: p.nama,
+        modal_pojok: Number(p.modalPojok ?? p.modal ?? 0),
+        modal_ae: Number(p.modalAe ?? p.modal ?? p.modalPojok ?? 0),
+        jual: Number(p.jual || 0),
+        updated_at: new Date().toISOString()
+      }));
+      const rPrd = await sb.from("tokosaya_products").upsert(rowsP, { onConflict: "user_id,kat,kode" });
+      if (rPrd.error) { okP = false; setCloudMsg("Produk gagal: " + rPrd.error.message); }
+    }
+
+    if (transactions.length) {
+      const rowsT = transactions.slice(0, 500).map(t => ({
+        id: t.id,
+        user_id: currentUser.id,
+        jenis: t.jenis || "PRODUK",
+        tanggal: t.tanggal,
+        kode: t.kode || null,
+        nama: t.nama,
+        modal: Number(t.modal || 0),
+        jual: Number(t.jual || 0),
+        laba: Number(t.laba || 0),
+        cara_admin: t.caraAdmin || null,
+        akun_sumber: t.akunSumber || null,
+        akun_masuk: t.akunMasuk || null,
+        metode: t.metode || null,
+        status: t.status || "Lunas",
+        catatan: t.catatan || null,
+        updated_at: new Date().toISOString()
+      }));
+      const rTrx = await sb.from("tokosaya_transactions").upsert(rowsT, { onConflict: "id" });
+      if (rTrx.error) { okT = false; setCloudMsg("Transaksi gagal: " + rTrx.error.message); }
+    }
+
+    if (okP && okT) {
+      writePendingQueue([]);
+      setCloudMsg("");
+    }
     isSyncingCloud = false;
     updateCloudUI();
   }
@@ -1228,16 +1288,16 @@
       openCloudModal();
       return;
     }
-    isSyncingCloud = true;
-    updateCloudUI();
+    setCloudMsg("");
     await flushPendingSync();
-    await pushSaldoCloud();
-    await pushProductsCloud();
-    await pushTransactionsCloud();
-    await pullCloudData();
-    isSyncingCloud = false;
-    updateCloudUI();
-    showToast("Sinkron cloud selesai!");
+    if (readPendingQueue().length === 0 && navigator.onLine) {
+      isSyncingCloud = true;
+      updateCloudUI();
+      await pullCloudData();
+      isSyncingCloud = false;
+      updateCloudUI();
+      showToast("Sinkron cloud selesai!");
+    }
   }
 
   function openSaldoModal() {
