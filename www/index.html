@@ -5,7 +5,7 @@
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#1B365D">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>TOKO SAYA v7 - Kasir Pulsa, PPOB, E-Wallet & Tarik Tunai</title>
+<title>TOKO SAYA v7.1 - Kasir Pulsa, PPOB, E-Wallet & Tarik Tunai</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
   :root {
@@ -402,6 +402,239 @@
     margin-bottom: 9px;
     background: #fff;
     color: var(--text);
+  }
+
+  /* === v7.1 Clean Modern Polish & Motion === */
+  :root {
+    --radius-card: 16px;
+    --radius-btn: 12px;
+    --shadow-card: 0 6px 24px rgba(15, 23, 42, 0.06);
+    --shadow-float: 0 14px 34px rgba(15, 23, 42, 0.16);
+    --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  body {
+    background:
+      radial-gradient(circle at 12% 0%, rgba(27, 54, 93, 0.08), transparent 42%),
+      radial-gradient(circle at 92% 18%, rgba(217, 119, 6, 0.07), transparent 38%),
+      var(--bg);
+  }
+
+  .saldo-main, .kpi-val, .acct-pill strong, .total-aset-bar strong,
+  .price-preview strong, .trx-price, .trx-profit, .tt-summary-row span:last-child {
+    font-variant-numeric: tabular-nums;
+  }
+
+  header {
+    background: linear-gradient(135deg, #0F2544 0%, #1B365D 55%, #2B5B84 100%);
+    backdrop-filter: blur(12px);
+    padding: 14px 16px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  }
+
+  .header-btn, .header-badge {
+    transition: transform 0.2s var(--ease-spring), background 0.2s ease, box-shadow 0.2s ease;
+  }
+  .header-btn:hover { background: rgba(255, 255, 255, 0.26); }
+  .header-btn:active { transform: scale(0.94); }
+
+  .header-badge.is-syncing {
+    animation: pulseSync 1.15s ease-in-out infinite;
+    background: rgba(251, 191, 36, 0.24);
+    border: 1px solid rgba(251, 191, 36, 0.65);
+    color: #FEF08A;
+  }
+  .header-badge.is-cloud-ok {
+    background: rgba(34, 197, 94, 0.22);
+    border: 1px solid rgba(74, 222, 128, 0.55);
+    color: #DCFCE7;
+  }
+  .header-badge.is-queued {
+    background: rgba(245, 158, 11, 0.24);
+    border: 1px solid rgba(251, 191, 36, 0.6);
+    color: #FDE68A;
+  }
+  @keyframes pulseSync {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.04); opacity: 0.72; }
+  }
+
+  .saldo-card {
+    position: relative;
+    overflow: hidden;
+    border-radius: 18px;
+    background: linear-gradient(145deg, #0B1324 0%, #16243E 58%, #1E3354 100%);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 12px 28px rgba(15, 23, 42, 0.22);
+  }
+  .saldo-card::before {
+    content: "";
+    position: absolute;
+    top: -40%;
+    left: -60%;
+    width: 60%;
+    height: 180%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.06), transparent);
+    transform: rotate(22deg);
+    animation: sheenSweep 7s ease-in-out infinite;
+    pointer-events: none;
+  }
+  @keyframes sheenSweep {
+    0%, 72% { left: -65%; }
+    100% { left: 135%; }
+  }
+
+  .laci-highlight {
+    background: linear-gradient(135deg, rgba(245, 158, 11, 0.24), rgba(217, 119, 6, 0.12));
+    border: 1.5px solid rgba(251, 191, 36, 0.85);
+    border-radius: 14px;
+    padding: 10px 14px;
+    box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.35);
+    transition: transform 0.25s var(--ease-spring);
+  }
+  .laci-highlight.bump {
+    animation: laciBump 0.65s var(--ease-spring);
+  }
+  @keyframes laciBump {
+    0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.7); }
+    45% { transform: scale(1.03); box-shadow: 0 0 0 10px rgba(251, 191, 36, 0); }
+    100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(251, 191, 36, 0); }
+  }
+
+  .acct-pill {
+    border-radius: 11px;
+    padding: 8px 10px;
+    transition: transform 0.2s var(--ease-spring), background 0.2s ease;
+  }
+  .acct-pill:hover {
+    background: rgba(255, 255, 255, 0.12);
+    transform: translateY(-1px);
+  }
+
+  .kpi-card {
+    border-radius: 14px;
+    box-shadow: var(--shadow-card);
+    transition: transform 0.22s var(--ease-spring), box-shadow 0.22s ease;
+  }
+  .kpi-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 22px rgba(15, 23, 42, 0.09);
+  }
+
+  .card {
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-card);
+    padding: 16px;
+  }
+
+  .mode-switch {
+    border-radius: 13px;
+    padding: 4px;
+    background: #E2E8F0;
+  }
+  .mode-btn {
+    border-radius: 10px;
+    transition: transform 0.2s var(--ease-spring), background 0.22s ease, color 0.2s ease, box-shadow 0.22s ease;
+  }
+  .mode-btn:active { transform: scale(0.96); }
+
+  .chip {
+    transition: transform 0.18s var(--ease-spring), background 0.2s ease, color 0.2s ease;
+  }
+  .chip:active { transform: scale(0.94); }
+
+  .btn, .btn-outline, .btn-saldo-edit {
+    border-radius: var(--radius-btn);
+    transition: transform 0.18s var(--ease-spring), filter 0.2s ease, box-shadow 0.2s ease;
+  }
+  .btn:hover { filter: brightness(1.04); }
+  .btn:active, .btn-outline:active, .btn-saldo-edit:active { transform: scale(0.97); }
+
+  .section.active {
+    animation: tabFadeSlide 0.28s var(--ease-spring) both;
+  }
+  @keyframes tabFadeSlide {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .panel-reveal {
+    animation: panelPop 0.26s var(--ease-spring) both;
+  }
+  @keyframes panelPop {
+    from { opacity: 0; transform: translateY(6px) scale(0.99); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  .trx-item, .prd-row {
+    border-radius: 10px;
+    padding-left: 6px;
+    padding-right: 6px;
+    transition: background 0.18s ease, transform 0.18s var(--ease-spring);
+  }
+  .trx-item:hover, .prd-row:hover {
+    background: #F8FAFC;
+  }
+
+  .modal-backdrop {
+    opacity: 0;
+    backdrop-filter: blur(0px);
+    transition: opacity 0.24s ease, backdrop-filter 0.24s ease;
+  }
+  .modal-backdrop.open {
+    display: flex;
+    opacity: 1;
+    backdrop-filter: blur(5px);
+  }
+  .receipt-box {
+    border-radius: 18px;
+    box-shadow: var(--shadow-float);
+    transform: translateY(16px) scale(0.96);
+    transition: transform 0.28s var(--ease-spring);
+  }
+  .modal-backdrop.open .receipt-box {
+    transform: translateY(0) scale(1);
+  }
+
+  .toast.show {
+    display: block !important;
+    animation: toastDrop 0.3s var(--ease-spring) both;
+  }
+  @keyframes toastDrop {
+    from { opacity: 0; transform: translate(-50%, -12px) scale(0.94); }
+    to { opacity: 1; transform: translate(-50%, 0) scale(1); }
+  }
+
+  nav.bottom-nav {
+    backdrop-filter: blur(12px);
+    background: rgba(255, 255, 255, 0.94);
+    border-radius: 18px 18px 0 0;
+  }
+  nav.bottom-nav button {
+    transition: transform 0.2s var(--ease-spring), color 0.2s ease;
+  }
+  nav.bottom-nav button:active { transform: scale(0.92); }
+  nav.bottom-nav button.active svg {
+    transform: translateY(-2px);
+    transition: transform 0.25s var(--ease-spring);
+  }
+
+  .splash-card {
+    border-radius: 22px;
+    box-shadow: 0 20px 45px rgba(0, 0, 0, 0.32);
+    animation: splashFloat 0.45s var(--ease-spring) both;
+  }
+  @keyframes splashFloat {
+    from { opacity: 0; transform: translateY(14px) scale(0.97); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
   }
 </style>
 </head>
@@ -883,11 +1116,15 @@
     const d = new Date();
     return new Date(d.getTime() - (d.getTimezoneOffset() * 60000)).toISOString().split("T")[0];
   }
+  let toastTimer = null;
   function showToast(msg) {
     const t = document.getElementById("toast");
     t.textContent = msg;
-    t.style.display = "block";
-    setTimeout(() => { t.style.display = "none"; }, 2200);
+    t.classList.remove("show");
+    void t.offsetWidth;
+    t.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { t.classList.remove("show"); }, 2250);
   }
   function readPendingQueue() {
     try { return JSON.parse(localStorage.getItem(PENDING_SYNC_KEY) || "[]"); } catch { return []; }
@@ -1025,6 +1262,7 @@
     const info = document.getElementById("cloudModalInfo");
     const qLen = readPendingQueue().length;
 
+    badge.classList.remove("is-syncing", "is-cloud-ok", "is-queued");
     if (!sb) {
       badge.textContent = "SDK Off";
       btnAuth.textContent = "Cloud";
@@ -1032,7 +1270,21 @@
     }
     if (currentUser) {
       btnAuth.textContent = "Akun";
-      badge.textContent = isSyncingCloud ? "Sync..." : (navigator.onLine ? (qLen ? `Antre ${qLen}` : "Cloud OK") : `Off (${qLen})`);
+      if (isSyncingCloud) {
+        badge.textContent = "Sync...";
+        badge.classList.add("is-syncing");
+      } else if (navigator.onLine) {
+        if (qLen) {
+          badge.textContent = `Antre ${qLen}`;
+          badge.classList.add("is-queued");
+        } else {
+          badge.textContent = "Cloud OK";
+          badge.classList.add("is-cloud-ok");
+        }
+      } else {
+        badge.textContent = `Off (${qLen})`;
+        badge.classList.add("is-queued");
+      }
       if (outBox) outBox.style.display = "none";
       if (inBox) inBox.style.display = "block";
       if (info) info.textContent = `Login sebagai ${currentUser.email || currentUser.id}. Antrean tertunda: ${qLen}.`;
@@ -1324,7 +1576,14 @@
     const map = { PRODUK: ["btnModeProduk", "panelProduk"], NON_PULSA: ["btnModeNonPulsa", "panelNonPulsa"], TARIK: ["btnModeTarik", "panelTarik"] };
     Object.keys(map).forEach(k => {
       document.getElementById(map[k][0]).classList.toggle("active", k === mode);
-      document.getElementById(map[k][1]).style.display = k === mode ? "block" : "none";
+      const panel = document.getElementById(map[k][1]);
+      const isMatch = k === mode;
+      panel.style.display = isMatch ? "block" : "none";
+      panel.classList.remove("panel-reveal");
+      if (isMatch) {
+        void panel.offsetWidth;
+        panel.classList.add("panel-reveal");
+      }
     });
     if (mode === "TARIK") updateTarikPreview();
     if (mode === "NON_PULSA") updateNpPreview();
@@ -1454,16 +1713,55 @@
       }
     });
     const totalAkun = accts.POJOK_BAYAR + accts.AEMITRA + accts.BRIMO + accts.SEABANK;
-    document.getElementById("dispSaldoTunai").textContent = formatRp(laci);
-    document.getElementById("dispPojok").textContent = formatRp(accts.POJOK_BAYAR);
-    document.getElementById("dispAe").textContent = formatRp(accts.AEMITRA);
-    document.getElementById("dispBrimo").textContent = formatRp(accts.BRIMO);
-    document.getElementById("dispSea").textContent = formatRp(accts.SEABANK);
-    document.getElementById("dispTotalAset").textContent = formatRp(laci + totalAkun + hutang);
-    document.getElementById("kpiOmzet").textContent = formatRp(omzet);
-    document.getElementById("kpiLaba").textContent = formatRp(laba);
+    animateCurrencyEl(document.getElementById("dispSaldoTunai"), laci);
+    animateCurrencyEl(document.getElementById("dispPojok"), accts.POJOK_BAYAR);
+    animateCurrencyEl(document.getElementById("dispAe"), accts.AEMITRA);
+    animateCurrencyEl(document.getElementById("dispBrimo"), accts.BRIMO);
+    animateCurrencyEl(document.getElementById("dispSea"), accts.SEABANK);
+    animateCurrencyEl(document.getElementById("dispTotalAset"), laci + totalAkun + hutang);
+    animateCurrencyEl(document.getElementById("kpiOmzet"), omzet);
+    animateCurrencyEl(document.getElementById("kpiLaba"), laba);
     document.getElementById("kpiCount").textContent = count + " Trx";
-    document.getElementById("kpiHutang").textContent = formatRp(hutang);
+    animateCurrencyEl(document.getElementById("kpiHutang"), hutang);
+    const laciBox = document.querySelector(".laci-highlight");
+    if (laciBox) {
+      laciBox.classList.remove("bump");
+      void laciBox.offsetWidth;
+      laciBox.classList.add("bump");
+    }
+  }
+  const _animFrames = new WeakMap();
+  function animateCurrencyEl(el, target) {
+    if (!el) return;
+    const toVal = Number(target || 0);
+    const prevAttr = el.dataset.numVal;
+    if (prevAttr === undefined) {
+      el.dataset.numVal = String(toVal);
+      el.textContent = formatRp(toVal);
+      return;
+    }
+    const fromVal = Number(prevAttr || 0);
+    if (fromVal === toVal) {
+      el.textContent = formatRp(toVal);
+      return;
+    }
+    const prevRaf = _animFrames.get(el);
+    if (prevRaf) cancelAnimationFrame(prevRaf);
+    const start = performance.now();
+    const dur = 420;
+    const step = (now) => {
+      const p = Math.min(1, (now - start) / dur);
+      const eased = 1 - Math.pow(1 - p, 3);
+      const cur = Math.round(fromVal + (toVal - fromVal) * eased);
+      el.textContent = formatRp(cur);
+      if (p < 1) {
+        _animFrames.set(el, requestAnimationFrame(step));
+      } else {
+        el.dataset.numVal = String(toVal);
+        el.textContent = formatRp(toVal);
+      }
+    };
+    _animFrames.set(el, requestAnimationFrame(step));
   }
 
   function populateYearFilter() {
