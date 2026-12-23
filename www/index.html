@@ -388,16 +388,78 @@
     padding: 22px 18px;
     text-align: center;
   }
-  .splash-spinner {
-    width: 38px;
-    height: 38px;
-    margin: 0 auto 12px;
-    border: 3px solid rgba(255,255,255,0.22);
-    border-top-color: #FBBF24;
-    border-radius: 50%;
-    animation: spinSplash 0.8s linear infinite;
+  .splash-loader-wrap {
+    position: relative;
+    width: 66px;
+    height: 66px;
+    margin: 0 auto 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
   }
-  @keyframes spinSplash { to { transform: rotate(360deg); } }
+  .splash-orbit {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    border: 2px solid rgba(251, 191, 36, 0.22);
+    border-top-color: #FBBF24;
+    border-right-color: rgba(56, 189, 248, 0.75);
+    animation: orbitSpin 1.4s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+  }
+  .splash-pulse-ring {
+    position: absolute;
+    inset: 6px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(251, 191, 36, 0.45);
+    animation: ringPulse 2.1s ease-out infinite;
+  }
+  .splash-emblem {
+    position: relative;
+    z-index: 1;
+    width: 44px;
+    height: 44px;
+    border-radius: 14px;
+    background: linear-gradient(145deg, #FBBF24, #D97706);
+    color: #0F172A;
+    font-weight: 900;
+    font-size: 16px;
+    letter-spacing: -0.5px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 8px 20px rgba(245, 158, 11, 0.35);
+    animation: emblemBreath 2.1s ease-in-out infinite;
+  }
+  .splash-dots {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    margin-top: 8px;
+  }
+  .splash-dots span {
+    width: 6px;
+    height: 6px;
+    border-radius: 99px;
+    background: #FBBF24;
+    opacity: 0.35;
+    animation: dotWave 1.2s ease-in-out infinite;
+  }
+  .splash-dots span:nth-child(2) { animation-delay: 0.18s; background: #38BDF8; }
+  .splash-dots span:nth-child(3) { animation-delay: 0.36s; background: #4ADE80; }
+  @keyframes orbitSpin { to { transform: rotate(360deg); } }
+  @keyframes ringPulse {
+    0% { transform: scale(0.86); opacity: 0.85; }
+    100% { transform: scale(1.32); opacity: 0; }
+  }
+  @keyframes emblemBreath {
+    0%, 100% { transform: scale(0.96); }
+    50% { transform: scale(1.05); }
+  }
+  @keyframes dotWave {
+    0%, 100% { transform: translateY(0); opacity: 0.35; }
+    50% { transform: translateY(-4px); opacity: 1; }
+  }
   .splash-card input {
     margin-bottom: 9px;
     background: #fff;
@@ -657,9 +719,14 @@
 <div id="splashLogin">
   <div class="splash-card">
     <div id="splashAnimBox">
-      <div class="splash-spinner"></div>
-      <div style="font-size:18px; font-weight:800; letter-spacing:0.4px;">TOKO SAYA</div>
-      <div id="splashStatusText" style="font-size:12px; opacity:0.85; margin-top:4px;">Memeriksa sesi login...</div>
+      <div class="splash-loader-wrap" aria-hidden="true">
+        <div class="splash-pulse-ring"></div>
+        <div class="splash-orbit"></div>
+        <div class="splash-emblem">TS</div>
+      </div>
+      <div style="font-size:19px; font-weight:800; letter-spacing:0.5px;">TOKO SAYA</div>
+      <div id="splashStatusText" style="font-size:12px; opacity:0.88; margin-top:4px;">Memeriksa sesi login...</div>
+      <div class="splash-dots" aria-hidden="true"><span></span><span></span><span></span></div>
     </div>
 
     <div id="splashFormBox" style="display:none; margin-top:12px; text-align:left;">
@@ -1385,9 +1452,9 @@
     const { error } = await sb.from("tokosaya_products").upsert(rows, { onConflict: "user_id,kat,kode" });
     return !error;
   }
-  async function pushTransactionsCloud() {
-    if (!sb || !currentUser || !navigator.onLine || !transactions.length) return true;
-    const rows = transactions.slice(0, 500).map(t => ({
+  function mapTransactionRows(batch) {
+    const nowIso = new Date().toISOString();
+    return batch.map(t => ({
       id: t.id,
       user_id: currentUser.id,
       jenis: t.jenis || "PRODUK",
@@ -1403,10 +1470,21 @@
       metode: t.metode || null,
       status: t.status || "Lunas",
       catatan: t.catatan || null,
-      updated_at: new Date().toISOString()
+      updated_at: nowIso
     }));
-    const { error } = await sb.from("tokosaya_transactions").upsert(rows, { onConflict: "id" });
-    return !error;
+  }
+  async function upsertTransactionsBatched(batchSize = 500) {
+    if (!sb || !currentUser || !navigator.onLine || !transactions.length) return { ok: true, error: null };
+    for (let i = 0; i < transactions.length; i += batchSize) {
+      const rows = mapTransactionRows(transactions.slice(i, i + batchSize));
+      const { error } = await sb.from("tokosaya_transactions").upsert(rows, { onConflict: "id" });
+      if (error) return { ok: false, error };
+    }
+    return { ok: true, error: null };
+  }
+  async function pushTransactionsCloud() {
+    const res = await upsertTransactionsBatched(500);
+    return res.ok;
   }
   async function pullCloudData() {
     if (!sb || !currentUser || !navigator.onLine) return;
@@ -1505,26 +1583,8 @@
     }
 
     if (transactions.length) {
-      const rowsT = transactions.slice(0, 500).map(t => ({
-        id: t.id,
-        user_id: currentUser.id,
-        jenis: t.jenis || "PRODUK",
-        tanggal: t.tanggal,
-        kode: t.kode || null,
-        nama: t.nama,
-        modal: Number(t.modal || 0),
-        jual: Number(t.jual || 0),
-        laba: Number(t.laba || 0),
-        cara_admin: t.caraAdmin || null,
-        akun_sumber: t.akunSumber || null,
-        akun_masuk: t.akunMasuk || null,
-        metode: t.metode || null,
-        status: t.status || "Lunas",
-        catatan: t.catatan || null,
-        updated_at: new Date().toISOString()
-      }));
-      const rTrx = await sb.from("tokosaya_transactions").upsert(rowsT, { onConflict: "id" });
-      if (rTrx.error) { okT = false; setCloudMsg("Transaksi gagal: " + rTrx.error.message); }
+      const rTrx = await upsertTransactionsBatched(500);
+      if (!rTrx.ok) { okT = false; setCloudMsg("Transaksi gagal: " + (rTrx.error?.message || "unknown error")); }
     }
 
     if (okP && okT) {
