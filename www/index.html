@@ -1008,7 +1008,7 @@
     <div class="card">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; gap:6px;">
         <div class="card-title" style="margin:0; border:none; padding:0;">Riwayat Transaksi</div>
-        <button type="button" class="btn-outline" onclick="exportCSV()">Ekspor CSV</button>
+        <button type="button" id="btnExportCsv" class="btn-outline" style="flex-shrink:0; white-space:nowrap;" onclick="exportCSV()">Ekspor CSV</button>
       </div>
       <div class="grid-2" style="margin-bottom:8px;">
         <input type="text" id="searchTrx" placeholder="Cari Layanan / Nama..." oninput="renderHistory()">
@@ -1118,13 +1118,20 @@
 
     <div class="card">
       <div class="card-title">Cadangkan &amp; Pulihkan Data</div>
-      <p style="font-size:12px; color:var(--muted); margin-bottom:10px;">Salin teks JSON backup ke catatan/WA/Drive, lalu pulihkan lewat file atau tempel langsung.</p>
-      <div class="grid-3">
+      <p style="font-size:12px; color:var(--muted); margin-bottom:10px;">Salin teks JSON backup ke catatan/WA/Drive, pulihkan lewat file/teks, atau ekspor &amp; impor Excel (.csv/.xls).</p>
+      <div class="grid-3" style="margin-bottom:8px;">
         <button type="button" class="btn-outline" style="width:100%;" onclick="backupJSON()">Salin JSON</button>
         <button type="button" class="btn-outline" style="width:100%;" onclick="restoreFromText()">Tempel JSON</button>
         <label class="btn-outline" style="width:100%; text-align:center; margin:0; cursor:pointer;">
           File JSON
           <input type="file" accept=".json" style="display:none;" onchange="restoreJSON(event)">
+        </label>
+      </div>
+      <div class="grid-2">
+        <button type="button" class="btn-outline" style="width:100%; border-color:#1E8449; color:#1E8449;" onclick="exportExcelWorkbook()">Backup Excel (.xls)</button>
+        <label class="btn-outline" style="width:100%; text-align:center; margin:0; cursor:pointer; border-color:#0284C7; color:#0284C7;">
+          Impor Excel (.csv)
+          <input type="file" accept=".csv,.txt" style="display:none;" onchange="importExcelCSV(event)">
         </label>
       </div>
     </div>
@@ -1949,15 +1956,77 @@
   }
 
   function exportCSV() {
-    if (!transactions.length) { alert("Belum ada transaksi untuk diekspor."); return; }
-    let csv = "Tanggal,Jenis,Nama_Transaksi,Akun_Sumber,Modal_Atau_Tarik,Total_Bayar,Laba_Admin,Metode,Status,Catatan\n";
-    transactions.forEach(t => {
-      csv += [csvEscape(t.tanggal), csvEscape(t.jenis || "PRODUK"), csvEscape(t.nama), csvEscape(t.akunSumber ? (ACCT_LABELS[t.akunSumber] || t.akunSumber) : "-"), Number(t.modal || 0), Number(t.jual || 0), Number(t.laba || 0), csvEscape(t.metode), csvEscape(t.status), csvEscape(t.catatan || "")].join(",") + "\n";
-    });
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
-    a.download = `Laporan_TOKO_SAYA_${getTodayStr()}.csv`;
-    a.click();
+    try {
+      if (!Array.isArray(transactions) || !transactions.length) {
+        showToast("Belum ada transaksi untuk diekspor.");
+        return;
+      }
+      const rows = ["Tanggal,Jenis,Nama_Transaksi,Akun_Sumber,Modal_Atau_Tarik,Total_Bayar,Laba_Admin,Metode,Status,Catatan"];
+      transactions.forEach(t => {
+        rows.push([
+          csvEscape(t.tanggal),
+          csvEscape(t.jenis || "PRODUK"),
+          csvEscape(t.nama),
+          csvEscape(t.akunSumber ? (ACCT_LABELS[t.akunSumber] || t.akunSumber) : "-"),
+          Number(t.modal || 0),
+          Number(t.jual || 0),
+          Number(t.laba || 0),
+          csvEscape(t.metode),
+          csvEscape(t.status),
+          csvEscape(t.catatan || "")
+        ].join(","));
+      });
+      const csvContent = "\uFEFF" + rows.join("\n");
+      const filename = `Laporan_TOKO_SAYA_${getTodayStr()}.csv`;
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      a.style.display = "none";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+
+      setTimeout(() => {
+        try { URL.revokeObjectURL(url); } catch (_) {}
+      }, 4000);
+
+      if (navigator.share && navigator.canShare) {
+        const file = new File([blob], filename, { type: "text/csv;charset=utf-8;" });
+        if (navigator.canShare({ files: [file] })) {
+          navigator.share({ title: filename, files: [file] }).catch(() => {});
+        }
+      }
+      showToast("CSV siap diunduh / dibagikan!");
+    } catch (err) {
+      try {
+        const fallbackRows = ["Tanggal,Jenis,Nama_Transaksi,Akun_Sumber,Modal_Atau_Tarik,Total_Bayar,Laba_Admin,Metode,Status,Catatan"];
+        transactions.forEach(t => {
+          fallbackRows.push([
+            csvEscape(t.tanggal),
+            csvEscape(t.jenis || "PRODUK"),
+            csvEscape(t.nama),
+            csvEscape(t.akunSumber ? (ACCT_LABELS[t.akunSumber] || t.akunSumber) : "-"),
+            Number(t.modal || 0),
+            Number(t.jual || 0),
+            Number(t.laba || 0),
+            csvEscape(t.metode),
+            csvEscape(t.status),
+            csvEscape(t.catatan || "")
+          ].join(","));
+        });
+        const text = fallbackRows.join("\n");
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => showToast("CSV disalin ke clipboard!")).catch(() => alert(text));
+        } else {
+          alert(text);
+        }
+      } catch (_) {
+        alert("Gagal mengekspor CSV: " + (err?.message || err));
+      }
+    }
   }
   async function backupJSON() {
     const payload = JSON.stringify(
@@ -2003,6 +2072,183 @@
       catch { alert("Gagal membaca file backup."); }
     };
     reader.readAsText(file);
+    event.target.value = "";
+  }
+  function xmlEsc(v) {
+    return String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+  function exportExcelWorkbook() {
+    try {
+      const saldoRows = [
+        ["Akun", "Saldo"],
+        ["awalLaci", Number(saldoConfig.awalLaci || 0)],
+        ["POJOK_BAYAR", Number(saldoConfig.POJOK_BAYAR || 0)],
+        ["AEMITRA", Number(saldoConfig.AEMITRA || 0)],
+        ["BRIMO", Number(saldoConfig.BRIMO || 0)],
+        ["SEABANK", Number(saldoConfig.SEABANK || 0)]
+      ];
+      const prdRows = [
+        ["Operator", "Nominal", "Kode", "Kategori", "Nama", "Modal_Pojok", "Modal_AeMitra", "Jual"],
+        ...products.map(p => [
+          detectOperator(p),
+          Number(extractNominal(p) || 0),
+          p.kode || "",
+          p.kat || "Pulsa",
+          p.nama || "",
+          Number(p.modalPojok ?? p.modal ?? 0),
+          Number(p.modalAe ?? p.modal ?? p.modalPojok ?? 0),
+          Number(p.jual || 0)
+        ])
+      ];
+      const trxRows = [
+        ["ID", "Tanggal", "Jenis", "Kode", "Nama", "Modal", "Jual", "Laba", "Cara_Admin", "Akun_Sumber", "Akun_Masuk", "Metode", "Status", "Catatan"],
+        ...transactions.map(t => [
+          Number(t.id || Date.now()),
+          t.tanggal || "",
+          t.jenis || "PRODUK",
+          t.kode || "",
+          t.nama || "",
+          Number(t.modal || 0),
+          Number(t.jual || 0),
+          Number(t.laba || 0),
+          t.caraAdmin || "",
+          t.akunSumber || "",
+          t.akunMasuk || "",
+          t.metode || "",
+          t.status || "Lunas",
+          t.catatan || ""
+        ])
+      ];
+      const buildSheet = (name, rows) => {
+        const xmlRows = rows.map(r => "<Row>" + r.map(c => {
+          const isNum = typeof c === "number" && Number.isFinite(c);
+          return `<Cell><Data ss:Type="${isNum ? "Number" : "String"}">${xmlEsc(c)}</Data></Cell>`;
+        }).join("") + "</Row>").join("");
+        return `<Worksheet ss:Name="${xmlEsc(name)}"><Table>${xmlRows}</Table></Worksheet>`;
+      };
+      const xml = `<?xml version="1.0"?>
+<?mso-application progid="Excel.Sheet"?>
+<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet"
+ xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">
+${buildSheet("Saldo", saldoRows)}
+${buildSheet("Produk", prdRows)}
+${buildSheet("Transaksi", trxRows)}
+</Workbook>`;
+      const filename = `Backup_TOKO_SAYA_${getTodayStr()}.xls`;
+      const blob = new Blob(["﻿" + xml], { type: "application/vnd.ms-excel;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      a.style.display = "none";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 4000);
+      showToast("Backup Excel (.xls) diunduh!");
+    } catch (err) {
+      alert("Gagal membuat backup Excel: " + (err?.message || err));
+    }
+  }
+  function parseCSVLine(line, sep) {
+    const out = [];
+    let cur = "", inQ = false;
+    for (let i = 0; i < line.length; i++) {
+      const ch = line[i];
+      if (ch === '"') {
+        if (inQ && line[i + 1] === '"') { cur += '"'; i++; }
+        else inQ = !inQ;
+      } else if (ch === sep && !inQ) {
+        out.push(cur.trim());
+        cur = "";
+      } else {
+        cur += ch;
+      }
+    }
+    out.push(cur.trim());
+    return out;
+  }
+  function importExcelCSV(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = e => {
+      try {
+        const raw = String(e.target.result || "").replace(/^﻿/, "");
+        const lines = raw.split(/
+?
+/).map(l => l.trim()).filter(Boolean);
+        if (lines.length < 2) return alert("File CSV kosong atau tidak memiliki data.");
+        const sep = lines[0].includes(";") && !lines[0].includes(",") ? ";" : ",";
+        const headers = parseCSVLine(lines[0], sep).map(h => h.toLowerCase());
+        const idxOf = (names) => {
+          for (const n of names) {
+            const i = headers.indexOf(n.toLowerCase());
+            if (i !== -1) return i;
+          }
+          return -1;
+        };
+        const iTgl = idxOf(["tanggal", "date"]);
+        const iJenis = idxOf(["jenis", "type"]);
+        const iNama = idxOf(["nama_transaksi", "nama", "layanan"]);
+        const iSumber = idxOf(["akun_sumber", "sumber"]);
+        const iModal = idxOf(["modal_atau_tarik", "modal"]);
+        const iJual = idxOf(["total_bayar", "jual", "nominal"]);
+        const iLaba = idxOf(["laba_admin", "laba", "admin"]);
+        const iMetode = idxOf(["metode", "pembayaran"]);
+        const iStatus = idxOf(["status"]);
+        const iCatatan = idxOf(["catatan", "keterangan"]);
+        if (iNama === -1 && iTgl === -1) return alert("Header CSV tidak dikenali. Gunakan hasil Ekspor CSV TOKO SAYA.");
+
+        const imported = [];
+        const baseTs = Date.now();
+        for (let r = 1; r < lines.length; r++) {
+          const cols = parseCSVLine(lines[r], sep);
+          if (!cols.some(Boolean)) continue;
+          const nama = iNama !== -1 ? cols[iNama] : "Transaksi Impor";
+          if (!nama) continue;
+          const rawSrc = iSumber !== -1 ? (cols[iSumber] || "") : "";
+          const mapSrc = rawSrc === "Pojok Bayar" ? "POJOK_BAYAR" : rawSrc === "AeMitra" ? "AEMITRA" : rawSrc === "BRImo" ? "BRIMO" : rawSrc === "SeaBank" ? "SEABANK" : (rawSrc || null);
+          const modal = Number(String(iModal !== -1 ? cols[iModal] : 0).replace(/[^\d.-]/g, "") || 0);
+          const jual = Number(String(iJual !== -1 ? cols[iJual] : 0).replace(/[^\d.-]/g, "") || 0);
+          const laba = Number(String(iLaba !== -1 ? cols[iLaba] : 0).replace(/[^\d.-]/g, "") || 0);
+          imported.push({
+            id: baseTs + r,
+            tanggal: (iTgl !== -1 && cols[iTgl]) ? cols[iTgl] : getTodayStr(),
+            jenis: (iJenis !== -1 && cols[iJenis]) ? cols[iJenis] : "PRODUK",
+            kode: "IMPORT",
+            nama,
+            modal,
+            jual,
+            laba,
+            akunSumber: mapSrc === "-" ? null : mapSrc,
+            akunMasuk: null,
+            metode: (iMetode !== -1 && cols[iMetode]) ? cols[iMetode] : "Cash",
+            status: (iStatus !== -1 && cols[iStatus]) ? cols[iStatus] : "Lunas",
+            catatan: iCatatan !== -1 ? (cols[iCatatan] || "") : ""
+          });
+        }
+        if (!imported.length) return alert("Tidak ada baris transaksi valid untuk diimpor.");
+        const replaceMode = confirm(`Ditemukan ${imported.length} transaksi di CSV.
+OK = Ganti riwayat saat ini
+Cancel = Gabungkan dengan riwayat yang ada`);
+        if (replaceMode) {
+          transactions = imported;
+        } else {
+          const existingKeys = new Set(transactions.map(t => `${t.tanggal}|${t.nama}|${t.jual}|${t.modal}`));
+          const merged = imported.filter(t => !existingKeys.has(`${t.tanggal}|${t.nama}|${t.jual}|${t.modal}`));
+          transactions = [...merged, ...transactions];
+        }
+        saveState();
+        updateDashboard();
+        if (document.getElementById("tab-riwayat").classList.contains("active")) renderHistory();
+        showToast(`Impor Excel/CSV berhasil (${imported.length} baris)!`);
+      } catch (err) {
+        alert("Gagal mengimpor CSV: " + (err?.message || err));
+      }
+    };
+    reader.readAsText(file);
+    event.target.value = "";
   }
   function switchTab(tabName, btn) {
     document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
