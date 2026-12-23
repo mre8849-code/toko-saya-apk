@@ -267,4 +267,1250 @@
     border: none;
     background: none;
     font-size: 11px;
-    
+    font-weight: 600;
+    color: var(--muted);
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+  }
+  nav.bottom-nav button.active { color: var(--primary); font-weight: 800; border-top: 3px solid var(--primary); }
+  nav.bottom-nav svg { width: 20px; height: 20px; }
+
+  .trx-item {
+    border-bottom: 1px solid var(--border);
+    padding: 11px 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .trx-item:last-child { border-bottom: none; }
+  .trx-hp { font-weight: 700; font-size: 13.5px; }
+  .trx-meta { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+  .badge {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 99px;
+    font-size: 10px;
+    font-weight: 700;
+    vertical-align: middle;
+  }
+  .badge-lunas { background: #DCFCE7; color: #166534; }
+  .badge-hutang { background: #FEE2E2; color: #991B1B; }
+  .badge-tt { background: #EDE9FE; color: #5B21B6; }
+  .badge-tf { background: #E0F2FE; color: #075985; }
+  .trx-right { text-align: right; flex-shrink: 0; }
+  .trx-price { font-weight: 700; font-size: 13.5px; }
+  .trx-profit { font-size: 11px; color: var(--accent); font-weight: 600; }
+
+  .prd-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+    gap: 8px;
+  }
+  .toast {
+    position: fixed;
+    top: 70px; left: 50%; transform: translateX(-50%);
+    background: #1E293B; color: #fff;
+    padding: 10px 18px; border-radius: 99px;
+    font-size: 13px; font-weight: 600;
+    z-index: 999; display: none;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+  }
+  .empty-banner {
+    background: #FEF9C3;
+    border: 1px solid #FDE047;
+    color: #854D0E;
+    padding: 10px 12px;
+    border-radius: 8px;
+    font-size: 12px;
+    margin-bottom: 10px;
+    display: none;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(15,23,42,0.6);
+    display: none; align-items: center; justify-content: center;
+    padding: 16px; z-index: 200;
+  }
+  .modal-backdrop.open { display: flex; }
+  .receipt-box {
+    background: #fff; width: 100%; max-width: 380px;
+    border-radius: 12px; padding: 18px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    max-height: 92vh; overflow-y: auto;
+  }
+  .receipt-paper {
+    font-family: "Courier New", Courier, monospace;
+    background: #F8FAFC;
+    border: 1px dashed #94A3B8;
+    padding: 14px;
+    font-size: 12px;
+    line-height: 1.55;
+    color: #0F172A;
+    white-space: pre-wrap;
+    margin-bottom: 12px;
+  }
+  .modal-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>TOKO SAYA</h1>
+    <p id="headerDate">Kasir Pulsa, PPOB, E-Wallet & Tarik Tunai</p>
+  </div>
+  <div class="header-actions">
+    <button type="button" id="btnCloudAuth" class="header-btn" onclick="openCloudModal()">Cloud</button>
+    <button type="button" id="btnCloudSync" class="header-btn" onclick="syncCloudNow()">Sync</button>
+    <div id="cloudStatusBadge" class="header-badge">Offline</div>
+  </div>
+</header>
+
+<div id="toast" class="toast">Tersimpan!</div>
+
+<!-- MODAL CLOUD AUTH & SYNC -->
+<div id="cloudModal" class="modal-backdrop">
+  <div class="receipt-box">
+    <div style="font-weight:800; font-size:15px; color:var(--primary); margin-bottom:4px;">Sinkronisasi Cloud Supabase</div>
+    <p id="cloudModalInfo" style="font-size:12px; color:var(--muted); margin-bottom:12px;">Login untuk menyinkronkan saldo, harga, dan transaksi antar perangkat.</p>
+    <div id="cloudLoggedOutBox">
+      <div class="form-group">
+        <label for="cloudEmail">Email</label>
+        <input type="email" id="cloudEmail" placeholder="kasir@tokosaya.id" autocomplete="email">
+      </div>
+      <div class="form-group">
+        <label for="cloudPassword">Password</label>
+        <input type="password" id="cloudPassword" placeholder="Minimal 6 karakter" autocomplete="current-password">
+      </div>
+      <div class="modal-actions" style="margin-top:6px;">
+        <button type="button" class="btn btn-primary btn-sm" style="padding:10px;" onclick="cloudSignIn()">Masuk</button>
+        <button type="button" class="btn btn-sm" style="padding:10px;" onclick="cloudSignUp()">Daftar</button>
+      </div>
+    </div>
+    <div id="cloudLoggedInBox" style="display:none;">
+      <div class="modal-actions" style="margin-bottom:8px;">
+        <button type="button" class="btn btn-primary btn-sm" style="padding:10px;" onclick="syncCloudNow()">Sinkron Sekarang</button>
+        <button type="button" class="btn btn-danger btn-sm" style="padding:10px;" onclick="cloudSignOut()">Keluar</button>
+      </div>
+    </div>
+    <p id="cloudModalMsg" style="font-size:12px; color:#B91C1C; margin-top:8px;"></p>
+    <button type="button" class="btn btn-outline" style="width:100%; margin-top:10px;" onclick="closeCloudModal()">Tutup</button>
+  </div>
+</div>
+
+<!-- MODAL SALDO AWAL -->
+<div id="saldoModal" class="modal-backdrop">
+  <div class="receipt-box">
+    <div style="font-weight:800; font-size:15px; color:var(--primary); margin-bottom:4px;">Atur Saldo Awal Konter</div>
+    <p style="font-size:12px; color:var(--muted); margin-bottom:12px;">Masukkan modal awal laci dan masing-masing akun/server.</p>
+    <div class="form-group">
+      <label style="color:var(--laci-text);">Uang Laci / Tunai (Rp)</label>
+      <input type="number" id="inAwalLaci" placeholder="Contoh: 1000000">
+    </div>
+    <div class="grid-2">
+      <div class="form-group"><label>Pojok Bayar (Rp)</label><input type="number" id="inAwalPojok" placeholder="0"></div>
+      <div class="form-group"><label>AeMitra (Rp)</label><input type="number" id="inAwalAe" placeholder="0"></div>
+      <div class="form-group"><label>BRImo (Rp)</label><input type="number" id="inAwalBrimo" placeholder="0"></div>
+      <div class="form-group"><label>SeaBank (Rp)</label><input type="number" id="inAwalSea" placeholder="0"></div>
+    </div>
+    <div class="modal-actions" style="margin-top:6px;">
+      <button type="button" class="btn btn-outline" style="width:100%;" onclick="closeSaldoModal()">Batal</button>
+      <button type="button" class="btn btn-primary btn-sm" style="padding:10px;" onclick="saveSaldoAwal()">Simpan Saldo</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL STRUK -->
+<div id="receiptModal" class="modal-backdrop">
+  <div class="receipt-box">
+    <div style="font-weight:800; font-size:15px; color:var(--primary); margin-bottom:10px; text-align:center;">STRUK TRANSAKSI</div>
+    <div id="receiptContent" class="receipt-paper"></div>
+    <div class="modal-actions">
+      <button type="button" class="btn btn-primary btn-sm" style="padding:10px;" onclick="copyReceipt()">Salin Struk</button>
+      <button type="button" class="btn btn-sm" style="padding:10px; background:#16A34A;" onclick="shareWhatsApp()">Kirim WA</button>
+    </div>
+    <button type="button" class="btn btn-outline" style="width:100%; margin-top:8px;" onclick="closeReceipt()">Tutup</button>
+  </div>
+</div>
+
+<div class="container">
+  <!-- TAB 1: KASIR -->
+  <div id="tab-kasir" class="section active">
+    <div class="saldo-card">
+      <div class="saldo-top">
+        <div class="laci-highlight">
+          <div class="saldo-title">Total Uang Laci (Tunai)</div>
+          <div class="saldo-main" id="dispSaldoTunai">Rp 0</div>
+        </div>
+        <button type="button" class="btn-saldo-edit" onclick="openSaldoModal()">Atur Saldo</button>
+      </div>
+      <div class="acct-grid">
+        <div class="acct-pill"><span>Pojok Bayar</span><strong id="dispPojok">Rp 0</strong></div>
+        <div class="acct-pill"><span>AeMitra</span><strong id="dispAe">Rp 0</strong></div>
+        <div class="acct-pill"><span>BRImo</span><strong id="dispBrimo">Rp 0</strong></div>
+        <div class="acct-pill"><span>SeaBank</span><strong id="dispSea">Rp 0</strong></div>
+      </div>
+      <div class="total-aset-bar">
+        <span>Total Aset (Laci + Akun + Piutang)</span>
+        <strong id="dispTotalAset">Rp 0</strong>
+      </div>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi-card blue"><div class="kpi-lbl">Omzet Hari Ini</div><div class="kpi-val" id="kpiOmzet">Rp 0</div></div>
+      <div class="kpi-card green"><div class="kpi-lbl">Laba + Admin Hari Ini</div><div class="kpi-val" id="kpiLaba">Rp 0</div></div>
+      <div class="kpi-card amber"><div class="kpi-lbl">Trx Hari Ini</div><div class="kpi-val" id="kpiCount">0 Trx</div></div>
+      <div class="kpi-card red"><div class="kpi-lbl">Total Piutang</div><div class="kpi-val" id="kpiHutang">Rp 0</div></div>
+    </div>
+
+    <div class="card">
+      <div class="mode-switch">
+        <button type="button" id="btnModeProduk" class="mode-btn active" onclick="switchInputMode('PRODUK')">Pulsa (Harga)</button>
+        <button type="button" id="btnModeNonPulsa" class="mode-btn tf" onclick="switchInputMode('NON_PULSA')">Non-Pulsa (Bebas)</button>
+        <button type="button" id="btnModeTarik" class="mode-btn tt" onclick="switchInputMode('TARIK')">Tarik Tunai</button>
+      </div>
+
+      <!-- FORM 1: PULSA -->
+      <div id="panelProduk">
+        <div id="emptyProductAlert" class="empty-banner">
+          <span>Daftar harga Pulsa masih kosong. Silakan isi di Harga &amp; Data.</span>
+          <button type="button" class="btn btn-primary btn-sm" onclick="goToProduk()">Isi Harga</button>
+        </div>
+
+        <form id="trxForm">
+          <div class="form-group">
+            <label>Pilih Operator</label>
+            <div class="chip-row" id="kasirOpChips" style="margin-bottom:2px;">
+              <button type="button" class="chip active" onclick="setKasirOpFilter('ALL', this)">Semua</button>
+              <button type="button" class="chip" onclick="setKasirOpFilter('Telkomsel', this)">Telkomsel</button>
+              <button type="button" class="chip" onclick="setKasirOpFilter('Indosat', this)">Indosat</button>
+              <button type="button" class="chip" onclick="setKasirOpFilter('XL', this)">XL</button>
+              <button type="button" class="chip" onclick="setKasirOpFilter('AXIS', this)">AXIS</button>
+              <button type="button" class="chip" onclick="setKasirOpFilter('Tri', this)">Tri</button>
+              <button type="button" class="chip" onclick="setKasirOpFilter('Smartfren', this)">Smartfren</button>
+              <button type="button" class="chip" onclick="setKasirOpFilter('by.U', this)">by.U</button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="produkSelect">Pilih Nominal Pulsa</label>
+            <select id="produkSelect"></select>
+          </div>
+
+          <div class="price-preview">
+            <div><span>Modal</span><strong id="prevModal">Rp 0</strong></div>
+            <div><span>Harga Jual</span><strong id="prevJual">Rp 0</strong></div>
+            <div class="profit"><span>Laba</span><strong id="prevLaba">Rp 0</strong></div>
+          </div>
+
+          <div class="grid-2">
+            <div class="form-group">
+              <label for="sumberAkunPrd">Akun Server / Modal</label>
+              <select id="sumberAkunPrd" onchange="updatePricePreview()">
+                <option value="POJOK_BAYAR">Pojok Bayar</option>
+                <option value="AEMITRA">AeMitra</option>
+                <option value="BRIMO">BRImo</option>
+                <option value="SEABANK">SeaBank</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="metodeBayar">Pembayaran Pelanggan</label>
+              <select id="metodeBayar">
+                <option value="Cash">Cash (Uang Laci)</option>
+                <option value="BRIMO">Transfer / QRIS → BRImo</option>
+                <option value="SEABANK">Transfer / QRIS → SeaBank</option>
+                <option value="Hutang">Hutang (Belum Bayar)</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="catatan">Nama Pembeli / Keterangan (Opsional)</label>
+            <input type="text" id="catatan" placeholder="Contoh: Pak Budi">
+          </div>
+          <button type="submit" class="btn">SIMPAN &amp; BUAT STRUK</button>
+        </form>
+      </div>
+
+      <!-- FORM 2: NON-PULSA -->
+      <div id="panelNonPulsa" style="display:none;">
+        <form id="npForm">
+          <div class="grid-2">
+            <div class="form-group">
+              <label for="npKategori">Jenis Transaksi</label>
+              <select id="npKategori">
+                <option value="Paket Data">Paket Data</option>
+                <option value="Token PLN">Token PLN</option>
+                <option value="Tagihan Listrik">Tagihan Listrik</option>
+                <option value="E-Wallet">Top Up E-Wallet</option>
+                <option value="BPJS">BPJS</option>
+                <option value="Transfer Bank">Transfer Bank</option>
+                <option value="Lainnya">Lainnya</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="npSumber">Akun Sumber Modal</label>
+              <select id="npSumber">
+                <option value="POJOK_BAYAR">Pojok Bayar</option>
+                <option value="AEMITRA">AeMitra</option>
+                <option value="BRIMO">BRImo</option>
+                <option value="SEABANK">SeaBank</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="npNama">Nama Transaksi / Item</label>
+            <input type="text" id="npNama" placeholder="Contoh: Paket Data 10GB / Token 50rb" required>
+          </div>
+          <div class="grid-2">
+            <div class="form-group"><label for="npModal">Modal (Rp)</label><input type="number" id="npModal" placeholder="50500" required oninput="updateNpPreview()"></div>
+            <div class="form-group"><label for="npNominal">Nominal / Harga Jual (Rp)</label><input type="number" id="npNominal" placeholder="53000" required oninput="updateNpPreview()"></div>
+          </div>
+          <div class="form-group">
+            <label for="npBayar">Pembayaran Pelanggan</label>
+            <select id="npBayar">
+              <option value="Cash">Cash (Uang Laci)</option>
+              <option value="BRIMO">Transfer / QRIS → BRImo</option>
+              <option value="SEABANK">Transfer / QRIS → SeaBank</option>
+              <option value="Hutang">Hutang (Belum Bayar)</option>
+            </select>
+          </div>
+          <div class="tt-summary blue">
+            <div class="tt-summary-row"><span>Modal Keluar Akun:</span><span id="npPrevModal">Rp 0</span></div>
+            <div class="tt-summary-row"><span>Nominal / Bayar Pelanggan:</span><span id="npPrevNominal">Rp 0</span></div>
+            <div class="tt-summary-row"><span>Estimasi Laba:</span><span id="npPrevLaba">Rp 0</span></div>
+          </div>
+          <div class="form-group">
+            <label for="npCatatan">Nama Pembeli / Keterangan (Opsional)</label>
+            <input type="text" id="npCatatan" placeholder="Contoh: Pak Budi">
+          </div>
+          <button type="submit" class="btn btn-sky">SIMPAN NON-PULSA &amp; STRUK</button>
+        </form>
+      </div>
+
+      <!-- FORM 3: TARIK TUNAI -->
+      <div id="panelTarik" style="display:none;">
+        <form id="tarikForm">
+          <div class="grid-2">
+            <div class="form-group"><label for="ttNominal">Nominal Tarik Tunai (Rp)</label><input type="number" id="ttNominal" placeholder="100000" required oninput="updateTarikPreview()"></div>
+            <div class="form-group"><label for="ttAdmin">Biaya Admin / Jasa (Rp)</label><input type="number" id="ttAdmin" placeholder="5000" required oninput="updateTarikPreview()"></div>
+          </div>
+          <div class="grid-2">
+            <div class="form-group">
+              <label for="ttCaraAdmin">Pembayaran Admin</label>
+              <select id="ttCaraAdmin" onchange="updateTarikPreview()">
+                <option value="SEKALIAN">Sekalian Transfer/QRIS</option>
+                <option value="ADMIN_CASH">Admin Cash ke Laci</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="ttAkunMasuk">Dana Masuk Ke Akun</label>
+              <select id="ttAkunMasuk">
+                <option value="BRIMO">BRImo</option>
+                <option value="SEABANK">SeaBank</option>
+                <option value="POJOK_BAYAR">Pojok Bayar</option>
+                <option value="AEMITRA">AeMitra</option>
+              </select>
+            </div>
+          </div>
+          <div class="tt-summary">
+            <div class="tt-summary-row"><span>Uang Tunai Keluar Laci:</span><span id="ttPrevKeluar">Rp 0</span></div>
+            <div class="tt-summary-row"><span>Admin Masuk (Laba):</span><span id="ttPrevLaba">Rp 0</span></div>
+            <div class="tt-summary-row"><span>Dana Masuk ke Akun:</span><span id="ttPrevRek">Rp 0</span></div>
+          </div>
+          <div class="form-group">
+            <label for="ttCatatan">Nama Pelanggan / Keterangan (Opsional)</label>
+            <input type="text" id="ttCatatan" placeholder="Contoh: Ibu Ani">
+          </div>
+          <button type="submit" class="btn btn-purple">SIMPAN TARIK TUNAI</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 2: RIWAYAT & PIUTANG -->
+  <div id="tab-riwayat" class="section">
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; gap:6px;">
+        <div class="card-title" style="margin:0; border:none; padding:0;">Riwayat Transaksi</div>
+        <button type="button" class="btn-outline" onclick="exportCSV()">Ekspor CSV</button>
+      </div>
+      <div class="grid-2" style="margin-bottom:8px;">
+        <input type="text" id="searchTrx" placeholder="Cari Layanan / Nama..." oninput="renderHistory()">
+        <select id="filterStatus" onchange="renderHistory()">
+          <option value="ALL">Semua Transaksi</option>
+          <option value="TODAY">Hari Ini</option>
+          <option value="NON_PULSA">Non-Pulsa</option>
+          <option value="TARIK">Tarik Tunai Saja</option>
+          <option value="HUTANG">Belum Lunas (Hutang)</option>
+        </select>
+      </div>
+      <div class="grid-2" style="margin-bottom:8px;">
+        <select id="filterAccount" onchange="renderHistory()">
+          <option value="ALL">Semua Aplikasi / Akun</option>
+          <option value="SEABANK">SeaBank</option>
+          <option value="BRIMO">BRImo</option>
+          <option value="POJOK_BAYAR">Pojok Bayar</option>
+          <option value="AEMITRA">AeMitra</option>
+          <option value="CASH">Cash / Laci</option>
+        </select>
+        <input type="date" id="filterDate" onchange="renderHistory()">
+      </div>
+      <div class="grid-2" style="margin-bottom:8px;">
+        <select id="filterYear" onchange="renderHistory()"><option value="">Semua Tahun</option></select>
+        <select id="filterMonth" onchange="renderHistory()">
+          <option value="">Semua Bulan</option>
+          <option value="01">Januari</option><option value="02">Februari</option><option value="03">Maret</option>
+          <option value="04">April</option><option value="05">Mei</option><option value="06">Juni</option>
+          <option value="07">Juli</option><option value="08">Agustus</option><option value="09">September</option>
+          <option value="10">Oktober</option><option value="11">November</option><option value="12">Desember</option>
+        </select>
+      </div>
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
+        <div id="historySummary" style="font-size:11.5px; color:var(--muted); font-weight:600;"></div>
+        <button type="button" class="btn-outline btn-sm" onclick="resetHistoryFilters()">Reset</button>
+      </div>
+      <div id="historyList"></div>
+    </div>
+  </div>
+
+  <!-- TAB 3: PRODUK & BACKUP -->
+  <div id="tab-produk" class="section">
+    <div class="card">
+      <div class="card-title">Tambah / Edit Nominal Pulsa per Operator</div>
+      <form id="prdForm">
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="prdOperator">Operator</label>
+            <select id="prdOperator" required>
+              <option value="Telkomsel">Telkomsel</option>
+              <option value="Indosat">Indosat</option>
+              <option value="XL">XL</option>
+              <option value="AXIS">AXIS</option>
+              <option value="Tri">Tri</option>
+              <option value="Smartfren">Smartfren</option>
+              <option value="by.U">by.U</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="prdNominal">Nominal Pulsa (Rp)</label>
+            <input type="number" id="prdNominal" placeholder="Contoh: 10000" required oninput="autoFillPrdCode()">
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="form-group"><label for="prdKode">Kode Singkat</label><input type="text" id="prdKode" placeholder="TSEL10" required style="text-transform:uppercase;"></div>
+          <div class="form-group">
+            <label for="prdKat">Kategori</label>
+            <select id="prdKat">
+              <option value="Pulsa">Pulsa</option>
+              <option value="Data">Paket Data</option>
+              <option value="PLN">Token/Tagihan PLN</option>
+              <option value="E-Wallet">E-Wallet</option>
+              <option value="BPJS">BPJS</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group"><label for="prdNama">Label Tampil</label><input type="text" id="prdNama" placeholder="Pulsa Telkomsel 10.000" required></div>
+        <div class="grid-2">
+          <div class="form-group"><label for="prdModalPojok">Modal Pojok Bayar (Rp)</label><input type="number" id="prdModalPojok" placeholder="10350" required></div>
+          <div class="form-group"><label for="prdModalAe">Modal AeMitra (Rp)</label><input type="number" id="prdModalAe" placeholder="10400 (opsional)"></div>
+        </div>
+        <div class="form-group"><label for="prdJual">Harga Jual (Rp)</label><input type="number" id="prdJual" placeholder="12000" required></div>
+        <div style="display:flex; gap:8px;">
+          <button type="submit" id="btnSavePrd" class="btn btn-primary">SIMPAN NOMINAL</button>
+          <button type="button" id="btnCancelEditPrd" class="btn-outline" style="display:none; white-space:nowrap;" onclick="cancelEditProduk()">Batal</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; border-bottom:1px solid var(--border); padding-bottom:8px;">
+        <div class="card-title" style="margin:0; border:none; padding:0;">Daftar Nominal per Operator</div>
+        <button type="button" id="btnHapusSemuaPrd" class="btn btn-sm btn-danger" onclick="hapusSemuaProduk()">Hapus Semua</button>
+      </div>
+      <div class="chip-row" id="prdOpChips">
+        <button type="button" class="chip active" onclick="setPrdOpFilter('ALL', this)">Semua</button>
+        <button type="button" class="chip" onclick="setPrdOpFilter('Telkomsel', this)">Telkomsel</button>
+        <button type="button" class="chip" onclick="setPrdOpFilter('Indosat', this)">Indosat</button>
+        <button type="button" class="chip" onclick="setPrdOpFilter('XL', this)">XL</button>
+        <button type="button" class="chip" onclick="setPrdOpFilter('AXIS', this)">AXIS</button>
+        <button type="button" class="chip" onclick="setPrdOpFilter('Tri', this)">Tri</button>
+        <button type="button" class="chip" onclick="setPrdOpFilter('Smartfren', this)">Smartfren</button>
+        <button type="button" class="chip" onclick="setPrdOpFilter('by.U', this)">by.U</button>
+      </div>
+      <div id="productList"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Cadangkan &amp; Pulihkan Data</div>
+      <p style="font-size:12px; color:var(--muted); margin-bottom:10px;">Salin teks JSON backup ke catatan/WA/Drive, lalu pulihkan lewat file atau tempel langsung.</p>
+      <div class="grid-3">
+        <button type="button" class="btn-outline" style="width:100%;" onclick="backupJSON()">Salin JSON</button>
+        <button type="button" class="btn-outline" style="width:100%;" onclick="restoreFromText()">Tempel JSON</button>
+        <label class="btn-outline" style="width:100%; text-align:center; margin:0; cursor:pointer;">
+          File JSON
+          <input type="file" accept=".json" style="display:none;" onchange="restoreJSON(event)">
+        </label>
+      </div>
+    </div>
+  </div>
+</div>
+
+<nav class="bottom-nav">
+  <button type="button" id="nav-kasir" class="active" onclick="switchTab('kasir', this)">
+    <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+    Kasir
+  </button>
+  <button type="button" id="nav-riwayat" onclick="switchTab('riwayat', this)">
+    <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+    Riwayat &amp; Hutang
+  </button>
+  <button type="button" id="nav-produk" onclick="switchTab('produk', this)">
+    <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"/></svg>
+    Harga &amp; Data
+  </button>
+</nav>
+
+<script>
+  const ACCT_LABELS = { POJOK_BAYAR: "Pojok Bayar", AEMITRA: "AeMitra", BRIMO: "BRImo", SEABANK: "SeaBank" };
+  const OP_PREFIX = { Telkomsel: "TSEL", Indosat: "ISAT", XL: "XL", AXIS: "AXIS", Tri: "TRI", Smartfren: "SF", "by.U": "BYU" };
+
+  const SUPABASE_URL = "https://uttklbmknsbfoplrmlic.supabase.co";
+  const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_mkVnFaBw1isyanNqoyGO_w_aivVPKWi";
+  const PENDING_SYNC_KEY = "tokosaya_sync_pending_v5";
+
+  const sb = window.supabase
+    ? window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+        auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false }
+      })
+    : null;
+
+  let currentUser = null;
+  let isSyncingCloud = false;
+
+  let products = JSON.parse(localStorage.getItem("tokosaya_products_v5")) || JSON.parse(localStorage.getItem("tokosaya_products_v3")) || [];
+  let transactions = JSON.parse(localStorage.getItem("tokosaya_trx_v5")) || JSON.parse(localStorage.getItem("tokosaya_trx_v4")) || [];
+  let saldoConfig = JSON.parse(localStorage.getItem("tokosaya_saldo_v5")) || { awalLaci: 0, POJOK_BAYAR: 0, AEMITRA: 0, BRIMO: 0, SEABANK: 0 };
+
+  let kasirOpFilter = "ALL";
+  let prdOpFilter = "ALL";
+  let editingProductKey = null;
+  let activeReceiptText = "";
+
+  function formatRp(num) {
+    const n = Number(num || 0);
+    return (n < 0 ? "-Rp " : "Rp ") + Math.abs(n).toLocaleString("id-ID");
+  }
+  function getTodayStr() {
+    const d = new Date();
+    return new Date(d.getTime() - (d.getTimezoneOffset() * 60000)).toISOString().split("T")[0];
+  }
+  function showToast(msg) {
+    const t = document.getElementById("toast");
+    t.textContent = msg;
+    t.style.display = "block";
+    setTimeout(() => { t.style.display = "none"; }, 2200);
+  }
+  function readPendingQueue() {
+    try { return JSON.parse(localStorage.getItem(PENDING_SYNC_KEY) || "[]"); } catch { return []; }
+  }
+  function writePendingQueue(q) {
+    localStorage.setItem(PENDING_SYNC_KEY, JSON.stringify(q));
+  }
+  function enqueueSync(type) {
+    const q = readPendingQueue();
+    if (!q.some(x => x.type === type)) q.push({ type, ts: Date.now() });
+    writePendingQueue(q);
+    updateCloudUI();
+  }
+  function saveState(skipQueue = false) {
+    localStorage.setItem("tokosaya_products_v5", JSON.stringify(products));
+    localStorage.setItem("tokosaya_trx_v5", JSON.stringify(transactions));
+    localStorage.setItem("tokosaya_saldo_v5", JSON.stringify(saldoConfig));
+    if (!skipQueue) {
+      enqueueSync("saldo");
+      enqueueSync("products");
+      enqueueSync("transactions");
+      if (currentUser && navigator.onLine) flushPendingSync();
+    }
+  }
+  function csvEscape(val) { return '"' + String(val ?? '').replace(/"/g, '""') + '"'; }
+
+  function updateCloudUI() {
+    const badge = document.getElementById("cloudStatusBadge");
+    const btnAuth = document.getElementById("btnCloudAuth");
+    const outBox = document.getElementById("cloudLoggedOutBox");
+    const inBox = document.getElementById("cloudLoggedInBox");
+    const info = document.getElementById("cloudModalInfo");
+    const qLen = readPendingQueue().length;
+
+    if (!sb) {
+      badge.textContent = "SDK Off";
+      btnAuth.textContent = "Cloud";
+      return;
+    }
+    if (currentUser) {
+      btnAuth.textContent = "Akun";
+      badge.textContent = isSyncingCloud ? "Sync..." : (navigator.onLine ? (qLen ? `Antre ${qLen}` : "Cloud OK") : `Off (${qLen})`);
+      if (outBox) outBox.style.display = "none";
+      if (inBox) inBox.style.display = "block";
+      if (info) info.textContent = `Login sebagai ${currentUser.email || currentUser.id}. Antrean tertunda: ${qLen}.`;
+    } else {
+      btnAuth.textContent = "Login";
+      badge.textContent = navigator.onLine ? (qLen ? `Antre ${qLen}` : "Guest") : "Offline";
+      if (outBox) outBox.style.display = "block";
+      if (inBox) inBox.style.display = "none";
+      if (info) info.textContent = `Belum login. Data tetap aman di HP (${qLen} antrean tertunda).`;
+    }
+  }
+  function setCloudMsg(msg) {
+    const el = document.getElementById("cloudModalMsg");
+    if (el) el.textContent = msg || "";
+  }
+  function openCloudModal() {
+    setCloudMsg("");
+    updateCloudUI();
+    document.getElementById("cloudModal").classList.add("open");
+  }
+  function closeCloudModal() {
+    document.getElementById("cloudModal").classList.remove("open");
+  }
+  async function cloudSignIn() {
+    if (!sb) return;
+    setCloudMsg("");
+    const email = (document.getElementById("cloudEmail").value || "").trim();
+    const password = document.getElementById("cloudPassword").value || "";
+    const { data, error } = await sb.auth.signInWithPassword({ email, password });
+    if (error) return setCloudMsg(error.message);
+    currentUser = data.user;
+    updateCloudUI();
+    await syncCloudNow();
+    closeCloudModal();
+    showToast("Login cloud berhasil!");
+  }
+  async function cloudSignUp() {
+    if (!sb) return;
+    setCloudMsg("");
+    const email = (document.getElementById("cloudEmail").value || "").trim();
+    const password = document.getElementById("cloudPassword").value || "";
+    const { data, error } = await sb.auth.signUp({ email, password });
+    if (error) return setCloudMsg(error.message);
+    if (!data.session) {
+      setCloudMsg("Akun dibuat. Cek email konfirmasi atau matikan Confirm email di Supabase.");
+    } else {
+      currentUser = data.user;
+      updateCloudUI();
+      await syncCloudNow();
+      closeCloudModal();
+      showToast("Akun cloud aktif!");
+    }
+  }
+  async function cloudSignOut() {
+    if (!sb) return;
+    await sb.auth.signOut();
+    currentUser = null;
+    updateCloudUI();
+    closeCloudModal();
+    showToast("Keluar dari cloud");
+  }
+
+  async function pushSaldoCloud() {
+    if (!sb || !currentUser || !navigator.onLine) return false;
+    const payload = {
+      user_id: currentUser.id,
+      awal_laci: Number(saldoConfig.awalLaci || 0),
+      pojok_bayar: Number(saldoConfig.POJOK_BAYAR || 0),
+      aemitra: Number(saldoConfig.AEMITRA || 0),
+      brimo: Number(saldoConfig.BRIMO || 0),
+      seabank: Number(saldoConfig.SEABANK || 0),
+      updated_at: new Date().toISOString()
+    };
+    const { error } = await sb.from("tokosaya_saldo").upsert(payload, { onConflict: "user_id" });
+    return !error;
+  }
+  async function pushProductsCloud() {
+    if (!sb || !currentUser || !navigator.onLine || !products.length) return true;
+    const rows = products.map(p => ({
+      user_id: currentUser.id,
+      kat: p.kat || "Pulsa",
+      kode: p.kode,
+      operator: detectOperator(p),
+      nominal: Number(extractNominal(p) || 0),
+      nama: p.nama,
+      modal_pojok: Number(p.modalPojok ?? p.modal ?? 0),
+      modal_ae: Number(p.modalAe ?? p.modal ?? p.modalPojok ?? 0),
+      jual: Number(p.jual || 0),
+      updated_at: new Date().toISOString()
+    }));
+    const { error } = await sb.from("tokosaya_products").upsert(rows, { onConflict: "user_id,kat,kode" });
+    return !error;
+  }
+  async function pushTransactionsCloud() {
+    if (!sb || !currentUser || !navigator.onLine || !transactions.length) return true;
+    const rows = transactions.slice(0, 500).map(t => ({
+      id: t.id,
+      user_id: currentUser.id,
+      jenis: t.jenis || "PRODUK",
+      tanggal: t.tanggal,
+      kode: t.kode || null,
+      nama: t.nama,
+      modal: Number(t.modal || 0),
+      jual: Number(t.jual || 0),
+      laba: Number(t.laba || 0),
+      cara_admin: t.caraAdmin || null,
+      akun_sumber: t.akunSumber || null,
+      akun_masuk: t.akunMasuk || null,
+      metode: t.metode || null,
+      status: t.status || "Lunas",
+      catatan: t.catatan || null,
+      updated_at: new Date().toISOString()
+    }));
+    const { error } = await sb.from("tokosaya_transactions").upsert(rows, { onConflict: "id" });
+    return !error;
+  }
+  async function pullCloudData() {
+    if (!sb || !currentUser || !navigator.onLine) return;
+    const [sRes, pRes, tRes] = await Promise.all([
+      sb.from("tokosaya_saldo").select("*").eq("user_id", currentUser.id).maybeSingle(),
+      sb.from("tokosaya_products").select("*").eq("user_id", currentUser.id),
+      sb.from("tokosaya_transactions").select("*").eq("user_id", currentUser.id).order("id", { ascending: false })
+    ]);
+    if (!sRes.error && sRes.data) {
+      saldoConfig = {
+        awalLaci: Number(sRes.data.awal_laci ?? saldoConfig.awalLaci ?? 0),
+        POJOK_BAYAR: Number(sRes.data.pojok_bayar ?? saldoConfig.POJOK_BAYAR ?? 0),
+        AEMITRA: Number(sRes.data.aemitra ?? saldoConfig.AEMITRA ?? 0),
+        BRIMO: Number(sRes.data.brimo ?? saldoConfig.BRIMO ?? 0),
+        SEABANK: Number(sRes.data.seabank ?? saldoConfig.SEABANK ?? 0)
+      };
+    }
+    if (!pRes.error && Array.isArray(pRes.data) && pRes.data.length) {
+      products = pRes.data.map(r => ({
+        operator: r.operator || "Telkomsel",
+        nominal: Number(r.nominal || 0),
+        kode: r.kode,
+        kat: r.kat || "Pulsa",
+        nama: r.nama,
+        modal: Number(r.modal_pojok || 0),
+        modalPojok: Number(r.modal_pojok || 0),
+        modalAe: Number(r.modal_ae ?? r.modal_pojok ?? 0),
+        jual: Number(r.jual || 0)
+      }));
+    }
+    if (!tRes.error && Array.isArray(tRes.data)) {
+      transactions = tRes.data.map(r => ({
+        id: Number(r.id),
+        jenis: r.jenis || "PRODUK",
+        tanggal: r.tanggal,
+        kode: r.kode || "",
+        nama: r.nama,
+        modal: Number(r.modal || 0),
+        jual: Number(r.jual || 0),
+        laba: Number(r.laba || 0),
+        caraAdmin: r.cara_admin || null,
+        akunSumber: r.akun_sumber || null,
+        akunMasuk: r.akun_masuk || null,
+        metode: r.metode || "Cash",
+        status: r.status || "Lunas",
+        catatan: r.catatan || ""
+      }));
+    }
+    saveState(true);
+    renderProductDropdown();
+    renderProductList();
+    updateDashboard();
+    if (document.getElementById("tab-riwayat").classList.contains("active")) renderHistory();
+  }
+  async function flushPendingSync() {
+    if (!sb || !currentUser || !navigator.onLine || isSyncingCloud) return;
+    const q = readPendingQueue();
+    if (!q.length) return;
+    isSyncingCloud = true;
+    updateCloudUI();
+    const okS = await pushSaldoCloud();
+    const okP = await pushProductsCloud();
+    const okT = await pushTransactionsCloud();
+    if (okS && okP && okT) writePendingQueue([]);
+    isSyncingCloud = false;
+    updateCloudUI();
+  }
+  async function syncCloudNow() {
+    if (!sb) return showToast("SDK Supabase belum siap");
+    if (!currentUser) {
+      openCloudModal();
+      return;
+    }
+    isSyncingCloud = true;
+    updateCloudUI();
+    await flushPendingSync();
+    await pushSaldoCloud();
+    await pushProductsCloud();
+    await pushTransactionsCloud();
+    await pullCloudData();
+    isSyncingCloud = false;
+    updateCloudUI();
+    showToast("Sinkron cloud selesai!");
+  }
+
+  function openSaldoModal() {
+    document.getElementById("inAwalLaci").value = saldoConfig.awalLaci || "";
+    document.getElementById("inAwalPojok").value = saldoConfig.POJOK_BAYAR || "";
+    document.getElementById("inAwalAe").value = saldoConfig.AEMITRA || "";
+    document.getElementById("inAwalBrimo").value = saldoConfig.BRIMO || "";
+    document.getElementById("inAwalSea").value = saldoConfig.SEABANK || "";
+    document.getElementById("saldoModal").classList.add("open");
+  }
+  function closeSaldoModal() { document.getElementById("saldoModal").classList.remove("open"); }
+  function saveSaldoAwal() {
+    saldoConfig = {
+      awalLaci: Number(document.getElementById("inAwalLaci").value || 0),
+      POJOK_BAYAR: Number(document.getElementById("inAwalPojok").value || 0),
+      AEMITRA: Number(document.getElementById("inAwalAe").value || 0),
+      BRIMO: Number(document.getElementById("inAwalBrimo").value || 0),
+      SEABANK: Number(document.getElementById("inAwalSea").value || 0)
+    };
+    saveState(); updateDashboard(); closeSaldoModal(); showToast("Saldo awal tersimpan!");
+  }
+
+  function switchInputMode(mode) {
+    const map = { PRODUK: ["btnModeProduk", "panelProduk"], NON_PULSA: ["btnModeNonPulsa", "panelNonPulsa"], TARIK: ["btnModeTarik", "panelTarik"] };
+    Object.keys(map).forEach(k => {
+      document.getElementById(map[k][0]).classList.toggle("active", k === mode);
+      document.getElementById(map[k][1]).style.display = k === mode ? "block" : "none";
+    });
+    if (mode === "TARIK") updateTarikPreview();
+    if (mode === "NON_PULSA") updateNpPreview();
+  }
+  function updateNpPreview() {
+    const modal = Number(document.getElementById("npModal").value || 0);
+    const nominal = Number(document.getElementById("npNominal").value || 0);
+    document.getElementById("npPrevModal").textContent = formatRp(modal);
+    document.getElementById("npPrevNominal").textContent = formatRp(nominal);
+    document.getElementById("npPrevLaba").textContent = formatRp(nominal - modal);
+  }
+  function updateTarikPreview() {
+    const nom = Number(document.getElementById("ttNominal").value || 0);
+    const adm = Number(document.getElementById("ttAdmin").value || 0);
+    const cara = document.getElementById("ttCaraAdmin").value;
+    document.getElementById("ttPrevKeluar").textContent = formatRp(cara === "ADMIN_CASH" ? nom - adm : nom);
+    document.getElementById("ttPrevLaba").textContent = formatRp(adm);
+    document.getElementById("ttPrevRek").textContent = formatRp(cara === "SEKALIAN" ? nom + adm : nom);
+  }
+  function goToProduk() { switchTab("produk", document.getElementById("nav-produk")); document.getElementById("prdNominal").focus(); }
+
+  function detectOperator(p) {
+    if (p && p.operator) return p.operator;
+    const text = `${p?.kode || ""} ${p?.nama || ""}`.toUpperCase();
+    if (text.includes("AXIS")) return "AXIS";
+    if (/\bXL\b/.test(text) || text.startsWith("XL")) return "XL";
+    if (text.includes("TSEL") || text.includes("TELKOMSEL")) return "Telkomsel";
+    if (text.includes("ISAT") || text.includes("INDOSAT")) return "Indosat";
+    if (text.includes("BYU") || text.includes("BY.U")) return "by.U";
+    if (text.includes("SF") || text.includes("SMARTFREN")) return "Smartfren";
+    if (text.includes("TRI") || text.includes("THREE")) return "Tri";
+    return "Telkomsel";
+  }
+  function extractNominal(p) {
+    if (p && Number(p.nominal) > 0) return Number(p.nominal);
+    const m = String(p?.nama || p?.kode || "").replace(/\./g, "").match(/(\d{4,7})/);
+    return m ? Number(m[1]) : 0;
+  }
+  function setKasirOpFilter(op, btn) {
+    kasirOpFilter = op;
+    document.querySelectorAll("#kasirOpChips .chip").forEach(c => c.classList.remove("active"));
+    btn.classList.add("active");
+    renderProductDropdown();
+  }
+  function setPrdOpFilter(op, btn) {
+    prdOpFilter = op;
+    document.querySelectorAll("#prdOpChips .chip").forEach(c => c.classList.remove("active"));
+    btn.classList.add("active");
+    renderProductList();
+  }
+  function autoFillPrdCode() {
+    if (editingProductKey) return;
+    const op = document.getElementById("prdOperator").value;
+    const nom = Number(document.getElementById("prdNominal").value || 0);
+    if (!nom) return;
+    const ribuan = nom >= 1000 ? Math.round(nom / 1000) : nom;
+    document.getElementById("prdKode").value = `${OP_PREFIX[op] || op.toUpperCase()}${ribuan}`;
+    document.getElementById("prdNama").value = `Pulsa ${op} ${nom.toLocaleString("id-ID")}`;
+  }
+  function findProductByKey(key) {
+    const [kat, kode] = (key || "").split("::");
+    return products.find(x => (x.kat || "Pulsa") === kat && x.kode === kode) || products.find(x => x.kode === kode);
+  }
+  function getProductModal(p, akun) {
+    if (!p) return 0;
+    if (akun === "AEMITRA") return Number(p.modalAe ?? p.modal ?? p.modalPojok ?? 0);
+    return Number(p.modalPojok ?? p.modal ?? p.modalAe ?? 0);
+  }
+  function updatePricePreview() {
+    const p = findProductByKey(document.getElementById("produkSelect").value);
+    const akun = document.getElementById("sumberAkunPrd").value;
+    const modal = getProductModal(p, akun);
+    const jual = p ? Number(p.jual || 0) : 0;
+    document.getElementById("prevModal").textContent = p ? formatRp(modal) : "Rp 0";
+    document.getElementById("prevJual").textContent = p ? formatRp(jual) : "Rp 0";
+    document.getElementById("prevLaba").textContent = p ? formatRp(jual - modal) : "Rp 0";
+  }
+  function renderProductDropdown() {
+    const sel = document.getElementById("produkSelect");
+    const pulsaAll = products.filter(p => (p.kat || "Pulsa") === "Pulsa");
+    const pulsaList = pulsaAll
+      .filter(p => kasirOpFilter === "ALL" || detectOperator(p) === kasirOpFilter)
+      .sort((a, b) => detectOperator(a).localeCompare(detectOperator(b)) || extractNominal(a) - extractNominal(b));
+    document.getElementById("emptyProductAlert").style.display = pulsaAll.length === 0 ? "flex" : "none";
+    if (!pulsaList.length) {
+      sel.innerHTML = `<option value="">-- Belum ada nominal untuk ${kasirOpFilter === "ALL" ? "Pulsa" : kasirOpFilter} --</option>`;
+    } else {
+      sel.innerHTML = pulsaList.map(p => {
+        const nom = extractNominal(p);
+        return `<option value="${p.kat || "Pulsa"}::${p.kode}">[${detectOperator(p)}] ${nom ? nom.toLocaleString("id-ID") : p.nama} — Jual ${formatRp(p.jual)}</option>`;
+      }).join("");
+    }
+    updatePricePreview();
+  }
+
+  function openReceipt(t) {
+    activeReceiptText = t.jenis === "TARIK_TUNAI"
+      ? ["        TOKO SAYA        ", "   BUKTI TARIK TUNAI     ", "-------------------------", `Tgl    : ${t.tanggal}`, `Tarik  : ${formatRp(t.modal)}`, `Admin  : ${formatRp(t.laba)}`, `Total  : ${formatRp(t.jual)}`, `Via    : ${t.metode}`, t.catatan ? `Info   : ${t.catatan}` : null, "-------------------------"].filter(Boolean).join("\n")
+      : ["        TOKO SAYA        ", "-------------------------", `Tgl    : ${t.tanggal}`, `Layanan: ${t.nama}`, `Harga  : ${formatRp(t.jual)}`, `Bayar  : ${t.metode} (${t.status})`, t.catatan ? `Info   : ${t.catatan}` : null, "-------------------------"].filter(Boolean).join("\n");
+    document.getElementById("receiptContent").textContent = activeReceiptText;
+    document.getElementById("receiptModal").classList.add("open");
+  }
+  function closeReceipt() { document.getElementById("receiptModal").classList.remove("open"); }
+  function copyReceipt() { navigator.clipboard.writeText(activeReceiptText).then(() => showToast("Struk disalin!")).catch(() => alert(activeReceiptText)); }
+  function shareWhatsApp() { window.open("https://wa.me/?text=" + encodeURIComponent(activeReceiptText), "_blank"); }
+
+  function updateDashboard() {
+    const today = getTodayStr();
+    let omzet = 0, laba = 0, count = 0, hutang = 0;
+    let laci = Number(saldoConfig.awalLaci || 0);
+    const accts = { POJOK_BAYAR: Number(saldoConfig.POJOK_BAYAR || 0), AEMITRA: Number(saldoConfig.AEMITRA || 0), BRIMO: Number(saldoConfig.BRIMO || 0), SEABANK: Number(saldoConfig.SEABANK || 0) };
+    transactions.forEach(t => {
+      if (t.tanggal === today) { omzet += Number(t.jual || 0); laba += Number(t.laba || 0); count++; }
+      if (t.status === "Belum") hutang += Number(t.jual || 0);
+      if (t.jenis === "TARIK_TUNAI") {
+        laci -= Number(t.modal || 0);
+        const target = accts[t.akunMasuk] !== undefined ? t.akunMasuk : "BRIMO";
+        if (t.caraAdmin === "ADMIN_CASH") { laci += Number(t.laba || 0); accts[target] += Number(t.modal || 0); }
+        else accts[target] += Number(t.modal || 0) + Number(t.laba || 0);
+      } else {
+        const src = accts[t.akunSumber] !== undefined ? t.akunSumber : "POJOK_BAYAR";
+        accts[src] -= Number(t.modal || 0);
+        if (t.status === "Lunas") {
+          if (t.akunMasuk && accts[t.akunMasuk] !== undefined) accts[t.akunMasuk] += Number(t.jual || 0);
+          else laci += Number(t.jual || 0);
+        }
+      }
+    });
+    const totalAkun = accts.POJOK_BAYAR + accts.AEMITRA + accts.BRIMO + accts.SEABANK;
+    document.getElementById("dispSaldoTunai").textContent = formatRp(laci);
+    document.getElementById("dispPojok").textContent = formatRp(accts.POJOK_BAYAR);
+    document.getElementById("dispAe").textContent = formatRp(accts.AEMITRA);
+    document.getElementById("dispBrimo").textContent = formatRp(accts.BRIMO);
+    document.getElementById("dispSea").textContent = formatRp(accts.SEABANK);
+    document.getElementById("dispTotalAset").textContent = formatRp(laci + totalAkun + hutang);
+    document.getElementById("kpiOmzet").textContent = formatRp(omzet);
+    document.getElementById("kpiLaba").textContent = formatRp(laba);
+    document.getElementById("kpiCount").textContent = count + " Trx";
+    document.getElementById("kpiHutang").textContent = formatRp(hutang);
+  }
+
+  function populateYearFilter() {
+    const sel = document.getElementById("filterYear");
+    const cur = sel.value;
+    const years = [...new Set(transactions.map(t => (t.tanggal || "").slice(0, 4)).filter(y => /^\d{4}$/.test(y)))].sort((a, b) => b.localeCompare(a));
+    sel.innerHTML = `<option value="">Semua Tahun</option>` + years.map(y => `<option value="${y}">${y}</option>`).join("");
+    if (years.includes(cur)) sel.value = cur;
+  }
+  function matchesAccount(t, acc) {
+    if (!acc || acc === "ALL") return true;
+    if (acc === "CASH") return t.jenis === "TARIK_TUNAI" || (t.status === "Lunas" && !t.akunMasuk);
+    return t.akunMasuk === acc || t.akunSumber === acc;
+  }
+  function resetHistoryFilters() {
+    document.getElementById("searchTrx").value = "";
+    document.getElementById("filterStatus").value = "ALL";
+    document.getElementById("filterAccount").value = "ALL";
+    document.getElementById("filterYear").value = "";
+    document.getElementById("filterMonth").value = "";
+    document.getElementById("filterDate").value = "";
+    renderHistory();
+  }
+  function lunasiHutang(id) {
+    const idx = transactions.findIndex(t => t.id === id);
+    if (idx !== -1) { transactions[idx].status = "Lunas"; transactions[idx].akunMasuk = null; transactions[idx].metode = "Cash (Lunas)"; saveState(); updateDashboard(); renderHistory(); showToast("Piutang LUNAS!"); }
+  }
+  function hapusTrx(id) {
+    if (!confirm("Hapus transaksi ini?")) return;
+    transactions = transactions.filter(t => t.id !== id);
+    saveState(); updateDashboard(); renderHistory();
+  }
+  function showReceiptById(id) { const t = transactions.find(x => x.id === id); if (t) openReceipt(t); }
+
+  function renderHistory() {
+    populateYearFilter();
+    const filter = document.getElementById("filterStatus").value;
+    const fAccount = document.getElementById("filterAccount").value;
+    const q = document.getElementById("searchTrx").value.trim().toLowerCase();
+    const fYear = document.getElementById("filterYear").value;
+    const fMonth = document.getElementById("filterMonth").value;
+    const fDate = document.getElementById("filterDate").value;
+    const today = getTodayStr();
+
+    const filtered = transactions.filter(t => {
+      const tgl = t.tanggal || "";
+      if (filter === "TODAY" && tgl !== today) return false;
+      if (filter === "HUTANG" && t.status !== "Belum") return false;
+      if (filter === "TARIK" && t.jenis !== "TARIK_TUNAI") return false;
+      if (filter === "NON_PULSA" && t.jenis !== "NON_PULSA" && t.jenis !== "TRANSFER") return false;
+      if (!matchesAccount(t, fAccount)) return false;
+      if (fDate) { if (tgl !== fDate) return false; }
+      else {
+        if (fYear && !tgl.startsWith(fYear + "-")) return false;
+        if (fMonth && tgl.slice(5, 7) !== fMonth) return false;
+      }
+      if (q && !t.nama.toLowerCase().includes(q) && !(t.catatan || "").toLowerCase().includes(q)) return false;
+      return true;
+    });
+
+    const totalOmzet = filtered.reduce((s, t) => s + Number(t.jenis === "TARIK_TUNAI" ? t.modal : t.jual || 0), 0);
+    const totalLaba = filtered.reduce((s, t) => s + Number(t.laba || 0), 0);
+    document.getElementById("historySummary").textContent = `${filtered.length} Trx • Omzet ${formatRp(totalOmzet)} • Laba ${formatRp(totalLaba)}`;
+
+    const list = document.getElementById("historyList");
+    if (!filtered.length) { list.innerHTML = `<p style="text-align:center; color:#64748B; padding:20px 0; font-size:13px;">Tidak ada transaksi yang cocok.</p>`; return; }
+    list.innerHTML = filtered.map(t => {
+      const isTarik = t.jenis === "TARIK_TUNAI";
+      const isNp = t.jenis === "NON_PULSA" || t.jenis === "TRANSFER";
+      const badgeClass = isTarik ? "badge-tt" : (isNp ? "badge-tf" : (t.status === "Lunas" ? "badge-lunas" : "badge-hutang"));
+      const badgeText = isTarik ? "Tarik Tunai" : (isNp ? "Non-Pulsa" : t.status);
+      const srcInfo = t.akunSumber ? ` • Dari ${ACCT_LABELS[t.akunSumber] || t.akunSumber}` : "";
+      return `<div class="trx-item"><div><div class="trx-hp">${t.nama} <span class="badge ${badgeClass}">${badgeText}</span></div><div class="trx-meta">${t.tanggal}${srcInfo} • ${t.metode}</div>${t.catatan ? `<div class="trx-meta">Ket: ${t.catatan}</div>` : ""}<div style="margin-top:6px; display:flex; gap:6px; flex-wrap:wrap;"><button type="button" class="btn btn-sm btn-info" onclick="showReceiptById(${t.id})">Struk</button>${t.status === "Belum" ? `<button type="button" class="btn btn-sm" onclick="lunasiHutang(${t.id})">Lunasi</button>` : ""}<button type="button" class="btn btn-sm btn-danger" onclick="hapusTrx(${t.id})">Hapus</button></div></div><div class="trx-right"><div class="trx-price">${formatRp(isTarik ? t.modal : t.jual)}</div><div class="trx-profit">+${formatRp(t.laba)}</div></div></div>`;
+    }).join("");
+  }
+
+  function editProduk(kat, kode) {
+    const p = products.find(x => (x.kat || "Pulsa") === kat && x.kode === kode) || products.find(x => x.kode === kode);
+    if (!p) return;
+    editingProductKey = { kat: p.kat || "Pulsa", kode: p.kode };
+    document.getElementById("prdOperator").value = detectOperator(p);
+    document.getElementById("prdNominal").value = extractNominal(p) || "";
+    document.getElementById("prdKode").value = p.kode;
+    document.getElementById("prdKat").value = p.kat || "Pulsa";
+    document.getElementById("prdNama").value = p.nama;
+    document.getElementById("prdModalPojok").value = p.modalPojok ?? p.modal ?? "";
+    document.getElementById("prdModalAe").value = p.modalAe ?? p.modal ?? p.modalPojok ?? "";
+    document.getElementById("prdJual").value = p.jual ?? "";
+    document.getElementById("btnSavePrd").textContent = "UPDATE NOMINAL";
+    document.getElementById("btnCancelEditPrd").style.display = "inline-block";
+    document.getElementById("prdForm").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+  function cancelEditProduk() {
+    editingProductKey = null;
+    document.getElementById("prdForm").reset();
+    document.getElementById("btnSavePrd").textContent = "SIMPAN NOMINAL";
+    document.getElementById("btnCancelEditPrd").style.display = "none";
+  }
+  function hapusProduk(kat, kode) {
+    if (!confirm(`Hapus item ${kode} (${kat})?`)) return;
+    products = products.filter(p => !((p.kat || "Pulsa") === kat && p.kode === kode));
+    saveState(); renderProductDropdown(); renderProductList();
+  }
+  function hapusSemuaProduk() {
+    if (!confirm("Hapus seluruh daftar harga produk?")) return;
+    products = []; saveState(); renderProductDropdown(); renderProductList(); showToast("Daftar harga dikosongkan!");
+  }
+  function renderProductList() {
+    const box = document.getElementById("productList");
+    document.getElementById("btnHapusSemuaPrd").style.display = products.length > 0 ? "inline-block" : "none";
+    const visibleProducts = products
+      .filter(p => prdOpFilter === "ALL" || detectOperator(p) === prdOpFilter)
+      .sort((a, b) => detectOperator(a).localeCompare(detectOperator(b)) || extractNominal(a) - extractNominal(b));
+    if (!visibleProducts.length) {
+      box.innerHTML = `<p style="text-align:center; color:#64748B; padding:18px 0; font-size:13px;">Belum ada nominal untuk ${prdOpFilter === "ALL" ? "daftar harga" : prdOpFilter}.</p>`;
+      return;
+    }
+    box.innerHTML = visibleProducts.map(p => {
+      const op = detectOperator(p);
+      const mPojok = Number(p.modalPojok ?? p.modal ?? 0);
+      const mAe = Number(p.modalAe ?? p.modal ?? mPojok);
+      const jual = Number(p.jual || 0);
+      return `<div class="prd-row"><div><span class="badge badge-tf">${op}</span> <strong>${p.kode}</strong> - ${p.nama}<br><span style="color:#64748B; font-size:11.5px;">Pojok: ${formatRp(mPojok)} | AeMitra: ${formatRp(mAe)} | Jual: ${formatRp(jual)}</span></div><div style="text-align:right; flex-shrink:0;"><div style="color:#1E8449; font-weight:700; font-size:11.5px; margin-bottom:4px;">+${formatRp(jual - mPojok)} / +${formatRp(jual - mAe)}</div><div style="display:flex; gap:4px; justify-content:flex-end;"><button type="button" class="btn btn-sm btn-info" onclick="editProduk('${p.kat || "Pulsa"}','${p.kode}')">Edit</button><button type="button" class="btn btn-sm btn-danger" onclick="hapusProduk('${p.kat || "Pulsa"}','${p.kode}')">Hapus</button></div></div></div>`;
+    }).join("");
+  }
+
+  function exportCSV() {
+    if (!transactions.length) { alert("Belum ada transaksi untuk diekspor."); return; }
+    let csv = "Tanggal,Jenis,Nama_Transaksi,Akun_Sumber,Modal_Atau_Tarik,Total_Bayar,Laba_Admin,Metode,Status,Catatan\n";
+    transactions.forEach(t => {
+      csv += [csvEscape(t.tanggal), csvEscape(t.jenis || "PRODUK"), csvEscape(t.nama), csvEscape(t.akunSumber ? (ACCT_LABELS[t.akunSumber] || t.akunSumber) : "-"), Number(t.modal || 0), Number(t.jual || 0), Number(t.laba || 0), csvEscape(t.metode), csvEscape(t.status), csvEscape(t.catatan || "")].join(",") + "\n";
+    });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
+    a.download = `Laporan_TOKO_SAYA_${getTodayStr()}.csv`;
+    a.click();
+  }
+  async function backupJSON() {
+    const payload = JSON.stringify(
+      { saldoConfig, products, transactions, version: 5, exportedAt: new Date().toISOString() },
+      null,
+      2
+    );
+    try {
+      await navigator.clipboard.writeText(payload);
+      showToast("JSON backup tersalin! Tempel ke catatan/WA/Drive.");
+    } catch (_) {
+      prompt("Salin teks backup JSON ini:", payload);
+    }
+  }
+  function applyBackupObject(parsed) {
+    if (!parsed || !Array.isArray(parsed.products) || !Array.isArray(parsed.transactions)) {
+      alert("Format file backup tidak sesuai.");
+      return;
+    }
+    products = parsed.products;
+    transactions = parsed.transactions;
+    if (parsed.saldoConfig) saldoConfig = { ...saldoConfig, ...parsed.saldoConfig };
+    saveState();
+    renderProductDropdown();
+    renderProductList();
+    updateDashboard();
+    showToast("Data berhasil dipulihkan!");
+  }
+  async function restoreFromText() {
+    let raw = "";
+    try { raw = await navigator.clipboard.readText(); } catch (_) {}
+    const input = prompt("Tempel teks JSON backup di sini:", raw || "");
+    if (!input) return;
+    try { applyBackupObject(JSON.parse(input.trim())); }
+    catch { alert("Teks JSON tidak valid. Pastikan tersalin penuh dari { sampai }."); }
+  }
+  function restoreJSON(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = e => {
+      try { applyBackupObject(JSON.parse(e.target.result)); }
+      catch { alert("Gagal membaca file backup."); }
+    };
+    reader.readAsText(file);
+  }
+  function switchTab(tabName, btn) {
+    document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+    document.querySelectorAll("nav.bottom-nav button").forEach(b => b.classList.remove("active"));
+    document.getElementById("tab-" + tabName).classList.add("active");
+    if (btn) btn.classList.add("active");
+    if (tabName === "riwayat") renderHistory();
+    if (tabName === "produk") renderProductList();
+  }
+
+  document.addEventListener("DOMContentLoaded", async () => {
+    document.getElementById("headerDate").textContent = new Date().toLocaleDateString("id-ID", { weekday: "long", year: "numeric", month: "long", day: "numeric" });
+    document.getElementById("produkSelect").addEventListener("change", updatePricePreview);
+    document.getElementById("prdOperator").addEventListener("change", autoFillPrdCode);
+
+    document.getElementById("trxForm").addEventListener("submit", e => {
+      e.preventDefault();
+      const p = findProductByKey(document.getElementById("produkSelect").value);
+      if (!p) { alert("Silakan isi daftar harga produk terlebih dahulu."); goToProduk(); return; }
+      const akunSumber = document.getElementById("sumberAkunPrd").value;
+      const bayar = document.getElementById("metodeBayar").value;
+      const modal = getProductModal(p, akunSumber);
+      const trx = { id: Date.now(), jenis: "PRODUK", tanggal: getTodayStr(), kode: p.kode, nama: p.nama, modal, jual: Number(p.jual), laba: Number(p.jual) - modal, akunSumber, akunMasuk: (bayar === "BRIMO" || bayar === "SEABANK") ? bayar : null, metode: bayar === "Cash" ? "Cash" : (bayar === "Hutang" ? "Hutang" : ACCT_LABELS[bayar]), status: bayar === "Hutang" ? "Belum" : "Lunas", catatan: document.getElementById("catatan").value.trim() };
+      transactions.unshift(trx); saveState(); e.target.reset(); renderProductDropdown(); updateDashboard(); openReceipt(trx);
+    });
+
+    document.getElementById("npForm").addEventListener("submit", e => {
+      e.preventDefault();
+      const kat = document.getElementById("npKategori").value;
+      const akunSumber = document.getElementById("npSumber").value;
+      const namaInput = document.getElementById("npNama").value.trim();
+      const modal = Number(document.getElementById("npModal").value || 0);
+      const nominal = Number(document.getElementById("npNominal").value || 0);
+      const bayar = document.getElementById("npBayar").value;
+      if (nominal <= 0) { alert("Nominal / harga jual harus lebih dari 0."); return; }
+      const trx = { id: Date.now(), jenis: "NON_PULSA", tanggal: getTodayStr(), kode: kat.toUpperCase().replace(/\s+/g, "_"), nama: `${namaInput} [${kat}]`, modal, jual: nominal, laba: nominal - modal, akunSumber, akunMasuk: (bayar === "BRIMO" || bayar === "SEABANK") ? bayar : null, metode: bayar === "Cash" ? "Cash" : (bayar === "Hutang" ? "Hutang" : ACCT_LABELS[bayar]), status: bayar === "Hutang" ? "Belum" : "Lunas", catatan: document.getElementById("npCatatan").value.trim() };
+      transactions.unshift(trx); saveState(); e.target.reset(); updateNpPreview(); updateDashboard(); openReceipt(trx);
+    });
+
+    document.getElementById("tarikForm").addEventListener("submit", e => {
+      e.preventDefault();
+      const nom = Number(document.getElementById("ttNominal").value || 0);
+      const adm = Number(document.getElementById("ttAdmin").value || 0);
+      const cara = document.getElementById("ttCaraAdmin").value;
+      const akunMasuk = document.getElementById("ttAkunMasuk").value;
+      if (nom <= 0) { alert("Nominal tarik tunai harus lebih dari 0."); return; }
+      const trx = { id: Date.now(), jenis: "TARIK_TUNAI", tanggal: getTodayStr(), kode: "TARIK", nama: `Tarik Tunai ${formatRp(nom)}`, modal: nom, jual: nom + adm, laba: adm, caraAdmin: cara, akunSumber: null, akunMasuk, metode: `${ACCT_LABELS[akunMasuk]} (${cara === "ADMIN_CASH" ? "Admin Cash" : "Admin Sekalian"})`, status: "Lunas", catatan: document.getElementById("ttCatatan").value.trim() };
+      transactions.unshift(trx); saveState(); e.target.reset(); updateTarikPreview(); updateDashboard(); openReceipt(trx);
+    });
+
+    document.getElementById("prdForm").addEventListener("submit", e => {
+      e.preventDefault();
+      const operator = document.getElementById("prdOperator").value;
+      const nominal = Number(document.getElementById("prdNominal").value || 0);
+      const kode = document.getElementById("prdKode").value.trim().toUpperCase();
+      const kat = document.getElementById("prdKat").value;
+      const nama = document.getElementById("prdNama").value.trim();
+      const modalPojok = Number(document.getElementById("prdModalPojok").value || 0);
+      const rawAe = document.getElementById("prdModalAe").value;
+      const modalAe = rawAe !== "" ? Number(rawAe) : modalPojok;
+      const jual = Number(document.getElementById("prdJual").value || 0);
+      const newPrd = { operator, nominal, kode, kat, nama, modal: modalPojok, modalPojok, modalAe, jual };
+      if (editingProductKey) {
+        const idx = products.findIndex(p => (p.kat || "Pulsa") === editingProductKey.kat && p.kode === editingProductKey.kode);
+        if (idx !== -1) products[idx] = newPrd; else products.push(newPrd);
+        editingProductKey = null;
+        document.getElementById("btnSavePrd").textContent = "SIMPAN NOMINAL";
+        document.getElementById("btnCancelEditPrd").style.display = "none";
+        showToast("Nominal diperbarui!");
+      } else {
+        const idx = products.findIndex(p => (p.kat || "Pulsa") === kat && p.kode === kode);
+        if (idx !== -1) products[idx] = newPrd; else products.push(newPrd);
+        showToast("Nominal disimpan!");
+      }
+      saveState(); e.target.reset(); renderProductDropdown(); renderProductList();
+    });
+
+    renderProductDropdown();
+    updateDashboard();
+    updateCloudUI();
+
+    if (sb) {
+      const { data } = await sb.auth.getSession();
+      currentUser = data?.session?.user || null;
+      updateCloudUI();
+      if (currentUser && navigator.onLine) {
+        await flushPendingSync();
+        await pullCloudData();
+      }
+      sb.auth.onAuthStateChange(async (_event, session) => {
+        currentUser = session?.user || null;
+        updateCloudUI();
+        if (currentUser && navigator.onLine) {
+          await flushPendingSync();
+          await pullCloudData();
+        }
+      });
+    }
+
+    window.addEventListener("online", () => {
+      updateCloudUI();
+      if (currentUser) flushPendingSync();
+    });
+    window.addEventListener("offline", updateCloudUI);
+  });
+</script>
+</body>
+</html>
