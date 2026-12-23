@@ -148,6 +148,7 @@
   }
   input:focus, select:focus { outline: none; border-color: var(--primary-light); box-shadow: 0 0 0 2px rgba(43,91,132,0.15); }
   .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
 
   .mode-switch {
     display: grid;
@@ -604,7 +605,18 @@
           <option value="HUTANG">Belum Lunas (Hutang)</option>
         </select>
       </div>
-      <div style="display:grid; grid-template-columns:1fr 1fr 1.2fr; gap:6px; margin-bottom:8px;">
+      <div class="grid-2" style="margin-bottom:8px;">
+        <select id="filterAccount" onchange="renderHistory()">
+          <option value="ALL">Semua Aplikasi / Akun</option>
+          <option value="SEABANK">SeaBank</option>
+          <option value="BRIMO">BRImo</option>
+          <option value="POJOK_BAYAR">Pojok Bayar</option>
+          <option value="AEMITRA">AeMitra</option>
+          <option value="CASH">Cash / Laci</option>
+        </select>
+        <input type="date" id="filterDate" onchange="renderHistory()">
+      </div>
+      <div class="grid-2" style="margin-bottom:8px;">
         <select id="filterYear" onchange="renderHistory()"><option value="">Semua Tahun</option></select>
         <select id="filterMonth" onchange="renderHistory()">
           <option value="">Semua Bulan</option>
@@ -613,7 +625,6 @@
           <option value="07">Juli</option><option value="08">Agustus</option><option value="09">September</option>
           <option value="10">Oktober</option><option value="11">November</option><option value="12">Desember</option>
         </select>
-        <input type="date" id="filterDate" onchange="renderHistory()">
       </div>
       <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
         <div id="historySummary" style="font-size:11.5px; color:var(--muted); font-weight:600;"></div>
@@ -692,11 +703,12 @@
 
     <div class="card">
       <div class="card-title">Cadangkan &amp; Pulihkan Data</div>
-      <p style="font-size:12px; color:var(--muted); margin-bottom:10px;">Salin teks JSON backup secara berkala lalu tempel ke catatan/WA/Drive agar aman saat ganti HP atau update versi.</p>
-      <div class="grid-2">
-        <button type="button" class="btn-outline" style="width:100%;" onclick="backupJSON()">Salin Backup JSON</button>
+      <p style="font-size:12px; color:var(--muted); margin-bottom:10px;">Salin teks JSON backup ke catatan/WA/Drive, lalu pulihkan lewat file atau tempel langsung.</p>
+      <div class="grid-3">
+        <button type="button" class="btn-outline" style="width:100%;" onclick="backupJSON()">Salin JSON</button>
+        <button type="button" class="btn-outline" style="width:100%;" onclick="restoreFromText()">Tempel JSON</button>
         <label class="btn-outline" style="width:100%; text-align:center; margin:0; cursor:pointer;">
-          Pulihkan Backup
+          File JSON
           <input type="file" accept=".json" style="display:none;" onchange="restoreJSON(event)">
         </label>
       </div>
@@ -926,9 +938,15 @@
     sel.innerHTML = `<option value="">Semua Tahun</option>` + years.map(y => `<option value="${y}">${y}</option>`).join("");
     if (years.includes(cur)) sel.value = cur;
   }
+  function matchesAccount(t, acc) {
+    if (!acc || acc === "ALL") return true;
+    if (acc === "CASH") return t.jenis === "TARIK_TUNAI" || (t.status === "Lunas" && !t.akunMasuk);
+    return t.akunMasuk === acc || t.akunSumber === acc;
+  }
   function resetHistoryFilters() {
     document.getElementById("searchTrx").value = "";
     document.getElementById("filterStatus").value = "ALL";
+    document.getElementById("filterAccount").value = "ALL";
     document.getElementById("filterYear").value = "";
     document.getElementById("filterMonth").value = "";
     document.getElementById("filterDate").value = "";
@@ -948,6 +966,7 @@
   function renderHistory() {
     populateYearFilter();
     const filter = document.getElementById("filterStatus").value;
+    const fAccount = document.getElementById("filterAccount").value;
     const q = document.getElementById("searchTrx").value.trim().toLowerCase();
     const fYear = document.getElementById("filterYear").value;
     const fMonth = document.getElementById("filterMonth").value;
@@ -960,6 +979,7 @@
       if (filter === "HUTANG" && t.status !== "Belum") return false;
       if (filter === "TARIK" && t.jenis !== "TARIK_TUNAI") return false;
       if (filter === "NON_PULSA" && t.jenis !== "NON_PULSA" && t.jenis !== "TRANSFER") return false;
+      if (!matchesAccount(t, fAccount)) return false;
       if (fDate) { if (tgl !== fDate) return false; }
       else {
         if (fYear && !tgl.startsWith(fYear + "-")) return false;
@@ -1059,19 +1079,35 @@
       prompt("Salin teks backup JSON ini:", payload);
     }
   }
+  function applyBackupObject(parsed) {
+    if (!parsed || !Array.isArray(parsed.products) || !Array.isArray(parsed.transactions)) {
+      alert("Format file backup tidak sesuai.");
+      return;
+    }
+    products = parsed.products;
+    transactions = parsed.transactions;
+    if (parsed.saldoConfig) saldoConfig = { ...saldoConfig, ...parsed.saldoConfig };
+    saveState();
+    renderProductDropdown();
+    renderProductList();
+    updateDashboard();
+    showToast("Data berhasil dipulihkan!");
+  }
+  async function restoreFromText() {
+    let raw = "";
+    try { raw = await navigator.clipboard.readText(); } catch (_) {}
+    const input = prompt("Tempel teks JSON backup di sini:", raw || "");
+    if (!input) return;
+    try { applyBackupObject(JSON.parse(input.trim())); }
+    catch { alert("Teks JSON tidak valid. Pastikan tersalin penuh dari { sampai }."); }
+  }
   function restoreJSON(event) {
     const file = event.target.files[0];
     if (!file) return;
     const reader = new FileReader();
     reader.onload = e => {
-      try {
-        const parsed = JSON.parse(e.target.result);
-        if (Array.isArray(parsed.products) && Array.isArray(parsed.transactions)) {
-          products = parsed.products; transactions = parsed.transactions;
-          if (parsed.saldoConfig) saldoConfig = { ...saldoConfig, ...parsed.saldoConfig };
-          saveState(); renderProductDropdown(); renderProductList(); updateDashboard(); showToast("Data dipulihkan!");
-        } else alert("Format file backup tidak sesuai.");
-      } catch { alert("Gagal membaca file backup."); }
+      try { applyBackupObject(JSON.parse(e.target.result)); }
+      catch { alert("Gagal membaca file backup."); }
     };
     reader.readAsText(file);
   }
