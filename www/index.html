@@ -2330,37 +2330,58 @@ Cancel = Gabungkan dengan riwayat yang ada`);
     updateDashboard();
     updateCloudUI();
 
+    const withTimeout = (promise, ms = 6000) =>
+      Promise.race([
+        promise,
+        new Promise(resolve => setTimeout(() => resolve({ timedOut: true }), ms))
+      ]);
+
+    const splashSafetyTimer = setTimeout(() => {
+      showSplashLoginPrompt("Koneksi lambat, lanjutkan offline atau login.");
+    }, 8000);
+
     if (sb) {
-      const { data } = await sb.auth.getSession();
-      currentUser = data?.session?.user || null;
-      updateCloudUI();
-      if (currentUser) {
-        checkIdleOnResume();
-        if (currentUser && navigator.onLine) {
-          await flushPendingSync();
-          await pullCloudData();
-        }
-        if (currentUser) {
-          document.getElementById("splashStatusText").textContent = "Login terdeteksi, membuka kasir...";
-          setTimeout(hideSplashNow, 500);
-        }
-      } else {
-        showSplashLoginPrompt("Silakan masuk ke akun cloud");
-      }
-      sb.auth.onAuthStateChange(async (_event, session) => {
-        currentUser = session?.user || null;
-        updateCloudUI();
-        if (currentUser) {
-          touchLastActive();
-          if (navigator.onLine) {
-            await flushPendingSync();
-            await pullCloudData();
-          }
+      try {
+        const sessionRes = await withTimeout(sb.auth.getSession(), 6000);
+        if (sessionRes && sessionRes.timedOut) {
+          showSplashLoginPrompt("Cek sesi timeout, lanjutkan offline atau login.");
         } else {
-          clearTimeout(idleLogoutTimer);
+          currentUser = sessionRes?.data?.session?.user || null;
+          updateCloudUI();
+          if (currentUser) {
+            checkIdleOnResume();
+            document.getElementById("splashStatusText").textContent = "Login terdeteksi, membuka kasir...";
+            clearTimeout(splashSafetyTimer);
+            hideSplashNow();
+            if (navigator.onLine) {
+              withTimeout(flushPendingSync(), 8000).then(() => withTimeout(pullCloudData(), 8000)).catch(() => {});
+            }
+          } else {
+            clearTimeout(splashSafetyTimer);
+            showSplashLoginPrompt("Silakan masuk ke akun cloud");
+          }
         }
-      });
+
+        sb.auth.onAuthStateChange((_event, session) => {
+          currentUser = session?.user || null;
+          updateCloudUI();
+          if (currentUser) {
+            touchLastActive();
+            clearTimeout(splashSafetyTimer);
+            hideSplashNow();
+            if (navigator.onLine) {
+              withTimeout(flushPendingSync(), 8000).then(() => withTimeout(pullCloudData(), 8000)).catch(() => {});
+            }
+          } else {
+            clearTimeout(idleLogoutTimer);
+          }
+        });
+      } catch (err) {
+        clearTimeout(splashSafetyTimer);
+        showSplashLoginPrompt("Gagal cek sesi, lanjutkan offline atau login.");
+      }
     } else {
+      clearTimeout(splashSafetyTimer);
       showSplashLoginPrompt("SDK offline, lanjutkan mode lokal");
     }
 
