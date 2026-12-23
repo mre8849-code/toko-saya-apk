@@ -360,6 +360,49 @@
     margin-bottom: 12px;
   }
   .modal-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+  #splashLogin {
+    position: fixed;
+    inset: 0;
+    background: linear-gradient(160deg, #0F172A, var(--primary));
+    color: #fff;
+    z-index: 500;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    transition: opacity 0.35s ease, transform 0.35s ease;
+  }
+  #splashLogin.hide {
+    opacity: 0;
+    transform: scale(1.03);
+    pointer-events: none;
+  }
+  .splash-card {
+    width: 100%;
+    max-width: 360px;
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.18);
+    backdrop-filter: blur(8px);
+    border-radius: 16px;
+    padding: 22px 18px;
+    text-align: center;
+  }
+  .splash-spinner {
+    width: 38px;
+    height: 38px;
+    margin: 0 auto 12px;
+    border: 3px solid rgba(255,255,255,0.22);
+    border-top-color: #FBBF24;
+    border-radius: 50%;
+    animation: spinSplash 0.8s linear infinite;
+  }
+  @keyframes spinSplash { to { transform: rotate(360deg); } }
+  .splash-card input {
+    margin-bottom: 9px;
+    background: #fff;
+    color: var(--text);
+  }
 </style>
 </head>
 <body>
@@ -377,6 +420,29 @@
 </header>
 
 <div id="toast" class="toast">Tersimpan!</div>
+
+<div id="splashLogin">
+  <div class="splash-card">
+    <div id="splashAnimBox">
+      <div class="splash-spinner"></div>
+      <div style="font-size:18px; font-weight:800; letter-spacing:0.4px;">TOKO SAYA</div>
+      <div id="splashStatusText" style="font-size:12px; opacity:0.85; margin-top:4px;">Memeriksa sesi login...</div>
+    </div>
+
+    <div id="splashFormBox" style="display:none; margin-top:12px; text-align:left;">
+      <input type="email" id="splashEmail" placeholder="Email akun" autocomplete="email">
+      <input type="password" id="splashPassword" placeholder="Password (min. 6 karakter)" autocomplete="current-password">
+      <div class="modal-actions" style="margin-top:4px;">
+        <button type="button" class="btn btn-primary btn-sm" style="padding:10px;" onclick="splashSignIn()">Masuk</button>
+        <button type="button" class="btn btn-sm" style="padding:10px;" onclick="splashSignUp()">Daftar</button>
+      </div>
+      <button type="button" class="btn-saldo-edit" style="width:100%; margin-top:10px; padding:9px;" onclick="dismissSplashLogin()">
+        Lanjut Offline (Tanpa Login)
+      </button>
+      <p id="splashMsg" style="font-size:12px; color:#FDE68A; margin-top:8px; text-align:center;"></p>
+    </div>
+  </div>
+</div>
 
 <!-- MODAL CLOUD AUTH & SYNC -->
 <div id="cloudModal" class="modal-backdrop">
@@ -787,6 +853,7 @@
   const SUPABASE_URL = "https://uttklbmknsbfoplrmlic.supabase.co";
   const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_mkVnFaBw1isyanNqoyGO_w_aivVPKWi";
   const PENDING_SYNC_KEY = "tokosaya_sync_pending_v5";
+  const LAST_ACTIVE_KEY = "tokosaya_last_active_v5";
 
   const sb = window.supabase
     ? window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
@@ -796,6 +863,8 @@
 
   let currentUser = null;
   let isSyncingCloud = false;
+  let idleLogoutTimer = null;
+  let idleTimeoutMs = 5 * 60 * 1000;
 
   let products = JSON.parse(localStorage.getItem("tokosaya_products_v5")) || JSON.parse(localStorage.getItem("tokosaya_products_v3")) || [];
   let transactions = JSON.parse(localStorage.getItem("tokosaya_trx_v5")) || JSON.parse(localStorage.getItem("tokosaya_trx_v4")) || [];
@@ -845,6 +914,109 @@
   }
   function csvEscape(val) { return '"' + String(val ?? '').replace(/"/g, '""') + '"'; }
 
+  function hideSplashNow() {
+    const el = document.getElementById("splashLogin");
+    if (!el) return;
+    el.classList.add("hide");
+    setTimeout(() => { el.style.display = "none"; }, 380);
+  }
+  function showSplashLoginPrompt(text = "Silakan masuk ke akun cloud") {
+    const splash = document.getElementById("splashLogin");
+    const statusText = document.getElementById("splashStatusText");
+    const formBox = document.getElementById("splashFormBox");
+    const msg = document.getElementById("splashMsg");
+    if (splash) {
+      splash.style.display = "flex";
+      requestAnimationFrame(() => splash.classList.remove("hide"));
+    }
+    if (statusText) statusText.textContent = text;
+    if (formBox) formBox.style.display = "block";
+    if (msg) msg.textContent = "";
+  }
+  function dismissSplashLogin() {
+    hideSplashNow();
+    showToast("Mode offline aktif");
+  }
+  async function splashSignIn() {
+    if (!sb) return dismissSplashLogin();
+    const msg = document.getElementById("splashMsg");
+    msg.textContent = "";
+    const email = (document.getElementById("splashEmail").value || "").trim();
+    const password = document.getElementById("splashPassword").value || "";
+    const { data, error } = await sb.auth.signInWithPassword({ email, password });
+    if (error) { msg.textContent = error.message; return; }
+    currentUser = data.user;
+    touchLastActive();
+    updateCloudUI();
+    hideSplashNow();
+    await syncCloudNow();
+  }
+  async function splashSignUp() {
+    if (!sb) return dismissSplashLogin();
+    const msg = document.getElementById("splashMsg");
+    msg.textContent = "";
+    const email = (document.getElementById("splashEmail").value || "").trim();
+    const password = document.getElementById("splashPassword").value || "";
+    const { data, error } = await sb.auth.signUp({ email, password });
+    if (error) { msg.textContent = error.message; return; }
+    if (!data.session) {
+      msg.textContent = "Akun dibuat. Cek email konfirmasi atau matikan Confirm email.";
+      return;
+    }
+    currentUser = data.user;
+    touchLastActive();
+    updateCloudUI();
+    hideSplashNow();
+    await syncCloudNow();
+  }
+
+  function touchLastActive() {
+    localStorage.setItem(LAST_ACTIVE_KEY, String(Date.now()));
+    resetIdleTimer();
+  }
+  async function autoLogoutIfIdle(reason = "Sesi otomatis keluar karena tidak dibuka beberapa menit.") {
+    if (!sb || !currentUser) return;
+    clearTimeout(idleLogoutTimer);
+    try {
+      if (navigator.onLine) await flushPendingSync();
+    } catch (_) {}
+    await sb.auth.signOut();
+    currentUser = null;
+    updateCloudUI();
+    showSplashLoginPrompt(reason);
+    showToast("Auto-logout aktif");
+  }
+  function resetIdleTimer() {
+    clearTimeout(idleLogoutTimer);
+    if (!currentUser) return;
+    idleLogoutTimer = setTimeout(() => {
+      autoLogoutIfIdle("Sesi keluar otomatis setelah 5 menit tidak aktif.");
+    }, idleTimeoutMs);
+  }
+  function checkIdleOnResume() {
+    if (!currentUser) return;
+    const last = Number(localStorage.getItem(LAST_ACTIVE_KEY) || 0);
+    if (last && Date.now() - last >= idleTimeoutMs) {
+      autoLogoutIfIdle("Aplikasi lama tidak dibuka. Silakan login kembali.");
+    } else {
+      resetIdleTimer();
+    }
+  }
+  function initIdleAutoLogout(minutes = 5) {
+    idleTimeoutMs = Math.max(1, Number(minutes || 5)) * 60 * 1000;
+    ["pointerdown", "keydown", "touchstart", "scroll"].forEach(evt => {
+      window.addEventListener(evt, touchLastActive, { passive: true });
+    });
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "hidden") {
+        localStorage.setItem(LAST_ACTIVE_KEY, String(Date.now()));
+      } else {
+        checkIdleOnResume();
+      }
+    });
+    checkIdleOnResume();
+  }
+
   function updateCloudUI() {
     const badge = document.getElementById("cloudStatusBadge");
     const btnAuth = document.getElementById("btnCloudAuth");
@@ -892,6 +1064,7 @@
     const { data, error } = await sb.auth.signInWithPassword({ email, password });
     if (error) return setCloudMsg(error.message);
     currentUser = data.user;
+    touchLastActive();
     updateCloudUI();
     await syncCloudNow();
     closeCloudModal();
@@ -908,6 +1081,7 @@
       setCloudMsg("Akun dibuat. Cek email konfirmasi atau matikan Confirm email di Supabase.");
     } else {
       currentUser = data.user;
+      touchLastActive();
       updateCloudUI();
       await syncCloudNow();
       closeCloudModal();
@@ -916,10 +1090,15 @@
   }
   async function cloudSignOut() {
     if (!sb) return;
+    clearTimeout(idleLogoutTimer);
+    if (currentUser && navigator.onLine) {
+      try { await flushPendingSync(); } catch (_) {}
+    }
     await sb.auth.signOut();
     currentUser = null;
     updateCloudUI();
     closeCloudModal();
+    showSplashLoginPrompt("Anda telah keluar. Silakan login kembali atau lanjut offline.");
     showToast("Keluar dari cloud");
   }
 
@@ -1491,19 +1670,37 @@
       const { data } = await sb.auth.getSession();
       currentUser = data?.session?.user || null;
       updateCloudUI();
-      if (currentUser && navigator.onLine) {
-        await flushPendingSync();
-        await pullCloudData();
-      }
-      sb.auth.onAuthStateChange(async (_event, session) => {
-        currentUser = session?.user || null;
-        updateCloudUI();
+      if (currentUser) {
+        checkIdleOnResume();
         if (currentUser && navigator.onLine) {
           await flushPendingSync();
           await pullCloudData();
         }
+        if (currentUser) {
+          document.getElementById("splashStatusText").textContent = "Login terdeteksi, membuka kasir...";
+          setTimeout(hideSplashNow, 500);
+        }
+      } else {
+        showSplashLoginPrompt("Silakan masuk ke akun cloud");
+      }
+      sb.auth.onAuthStateChange(async (_event, session) => {
+        currentUser = session?.user || null;
+        updateCloudUI();
+        if (currentUser) {
+          touchLastActive();
+          if (navigator.onLine) {
+            await flushPendingSync();
+            await pullCloudData();
+          }
+        } else {
+          clearTimeout(idleLogoutTimer);
+        }
       });
+    } else {
+      showSplashLoginPrompt("SDK offline, lanjutkan mode lokal");
     }
+
+    initIdleAutoLogout(5);
 
     window.addEventListener("online", () => {
       updateCloudUI();
