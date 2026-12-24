@@ -2070,6 +2070,64 @@
   setTimeout(() => window.renderTokoCharts(), 300);
 })();
 </script>
+<script id="toko-backdate-script">
+(function(){
+  function yesterdayISO(){
+    const d = new Date();
+    d.setDate(d.getDate() - 1);
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
+    return `${y}-${m}-${day}`;
+  }
+  function todayISO(){
+    const d = new Date();
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
+    return `${y}-${m}-${day}`;
+  }
+  function mountDateField(){
+    const form = document.getElementById("trxForm");
+    if (!form || document.getElementById("tokoBackdateBar")) return;
+    const bar = document.createElement("div");
+    bar.id = "tokoBackdateBar";
+    bar.style.cssText = "display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px;padding:8px 10px;border:1px solid #cbd5e1;border-radius:10px;background:#f8fafc;";
+    bar.innerHTML =
+      "<label style='font-size:12px;font-weight:700;color:#334155;'>Tanggal Catat</label>" +
+      "<input type='date' id='trxTanggalManual' style='padding:6px 8px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;'>" +
+      "<button type='button' class='btn btn-sm' id='btnSetKemarin'>Kemarin</button>" +
+      "<button type='button' class='btn btn-sm' id='btnSetHariIni'>Hari Ini</button>";
+    form.prepend(bar);
+    const inp = document.getElementById("trxTanggalManual");
+    inp.value = todayISO();
+    document.getElementById("btnSetKemarin").onclick = () => { inp.value = yesterdayISO(); };
+    document.getElementById("btnSetHariIni").onclick = () => { inp.value = todayISO(); };
+
+    form.addEventListener("submit", function(){
+      const chosen = inp.value;
+      if (!chosen || chosen === todayISO()) return;
+      setTimeout(() => {
+        try {
+          const raw = localStorage.getItem("tokosaya_trx_v5");
+          const arr = raw ? JSON.parse(raw) : (Array.isArray(window.transactions) ? window.transactions : null);
+          if (Array.isArray(arr) && arr.length) {
+            arr[0].tanggal = chosen;
+            localStorage.setItem("tokosaya_trx_v5", JSON.stringify(arr));
+            if (Array.isArray(window.transactions) && window.transactions[0]) {
+              window.transactions[0].tanggal = chosen;
+            }
+            if (typeof renderHistory === "function") renderHistory();
+            if (typeof renderTokoCharts === "function") renderTokoCharts();
+          }
+        } catch(e){}
+      }, 60);
+    }, true);
+  }
+  document.addEventListener("DOMContentLoaded", mountDateField);
+  setTimeout(mountDateField, 250);
+})();
+</script>
   <h3 style="margin:0 0 10px;">Pengaturan </body> Backup Excel</h3>
   <div style="display:grid;gap:8px;margin-bottom:12px;">
     <label style="font-size:13px;">Nama Toko
