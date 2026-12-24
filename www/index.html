@@ -405,16 +405,22 @@
   }
 </style>
 <style id="toko-safe-top-style">
-  html, body {
-    padding-top: env(safe-area-inset-top, 28px);
-    padding-top: constant(safe-area-inset-top, 28px);
-  }
-  .app-header, .topbar, .header, header, #header, [class*="header"] {
-    padding-top: calc(env(safe-area-inset-top, 24px) + 6px) !important;
-  }
-  body {
-    padding-bottom: calc(env(safe-area-inset-bottom, 12px) + 68px);
-  }
+html, body {
+  padding-top: 0 !important;
+}
+header, .header, .app-header, .topbar, #header {
+  padding-top: calc(env(safe-area-inset-top, 0px) + 12px) !important;
+}
+.header-btn, .header-badge {
+  min-height: 34px;
+  height: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+body {
+  padding-bottom: calc(env(safe-area-inset-bottom, 12px) + 68px);
+}
 </style>
 </head>
 <body>
