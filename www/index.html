@@ -2201,9 +2201,7 @@ ${buildSheet("Transaksi", trxRows)}
     reader.onload = e => {
       try {
         const raw = String(e.target.result || "").replace(/^﻿/, "");
-        const lines = raw.split(/
-?
-/).map(l => l.trim()).filter(Boolean);
+        const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
         if (lines.length < 2) return alert("File CSV kosong atau tidak memiliki data.");
         const sep = lines[0].includes(";") && !lines[0].includes(",") ? ";" : ",";
         const headers = parseCSVLine(lines[0], sep).map(h => h.toLowerCase());
