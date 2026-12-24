@@ -48,17 +48,18 @@ jobs:
       - name: Sync Capacitor Android
         run: npx cap sync android
 
-      - name: Grant execute permission for Gradle wrapper
-        run: chmod +x android/gradlew
-
       - name: Build Debug APK (with retry)
         working-directory: android
-        uses: nick-fields/retry@v3
-        with:
-          timeout_minutes: 15
-          max_attempts: 3
-          retry_wait_seconds: 30
-          command: ./gradlew assembleDebug --no-daemon --build-cache
+        run: |
+          chmod +x ./gradlew
+          for i in 1 2 3; do
+            echo "Gradle attempt $i..."
+            if ./gradlew assembleDebug --no-daemon --build-cache; then
+              exit 0
+            fi
+            [ "$i" -lt 3 ] && sleep 30
+          done
+          exit 1
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
@@ -66,5 +67,3 @@ jobs:
           name: toko-saya-debug-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
           retention-days: 14
-defaults:
-  
