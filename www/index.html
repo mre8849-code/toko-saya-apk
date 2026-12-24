@@ -1709,5 +1709,75 @@
     window.addEventListener("offline", updateCloudUI);
   });
 </script>
+<div id="toko-extra-tools" style="margin:16px;padding:14px;border:1px solid #cbd5e1;border-radius:12px;background:#fff;">
+  <h3 style="margin:0 0 10px;">Pengaturan </body> Backup Excel</h3>
+  <div style="display:grid;gap:8px;margin-bottom:12px;">
+    <label style="font-size:13px;">Nama Toko
+      <input id="cfgNamaToko" type="text" placeholder="TOKO SAYA" style="width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:8px;">
+    </label>
+    <label style="font-size:13px;">Sumber Utama
+      <select id="cfgSumber" style="width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:8px;">
+        <option value="Pojok Bayar">Pojok Bayar</option>
+        <option value="AeMitra">AeMitra</option>
+        <option value="BRImo">BRImo</option>
+        <option value="SeaBank">SeaBank</option>
+      </select>
+    </label>
+    <label style="font-size:13px;">Margin / Admin Default (Rp)
+      <input id="cfgAdmin" type="number" value="2000" style="width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:8px;">
+    </label>
+  </div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;">
+    <button type="button" onclick="simpanPengaturanToko()" style="padding:10px 14px;border:0;border-radius:8px;background:#0f172a;color:#fff;">Simpan Pengaturan</button>
+    <button type="button" onclick="exportExcelToko()" style="padding:10px 14px;border:0;border-radius:8px;background:#15803d;color:#fff;">Backup Excel (.xls)</button>
+  </div>
+</div>
+<script>
+(function(){
+  const KEY = "toko_saya_cfg_v1";
+  function loadCfg(){
+    try { return JSON.parse(localStorage.getItem(KEY) || "{}"); } catch(e){ return {}; }
+  }
+  const cfg = loadCfg();
+  const n = document.getElementById("cfgNamaToko");
+  const s = document.getElementById("cfgSumber");
+  const a = document.getElementById("cfgAdmin");
+  if(n) n.value = cfg.namaToko || "TOKO SAYA";
+  if(s) s.value = cfg.sumber || "Pojok Bayar";
+  if(a) a.value = cfg.admin ?? 2000;
+
+  window.simpanPengaturanToko = function(){
+    const data = {
+      namaToko: (n </body></body> n.value.trim()) || "TOKO SAYA",
+      sumber: (s </body></body> s.value) || "Pojok Bayar",
+      admin: Number((a </body></body> a.value) || 0)
+    };
+    localStorage.setItem(KEY, JSON.stringify(data));
+    alert("Pengaturan tersimpan.");
+  };
+
+  window.exportExcelToko = function(){
+    const cfgNow = loadCfg();
+    const laciEl = document.getElementById("dispSaldoTunai");
+    const laciText = laciEl ? laciEl.textContent.trim() : "Rp 0";
+    const rows = [];
+    for(let i = 0; i < localStorage.length; i++){
+      const k = localStorage.key(i);
+      if(k === KEY) continue;
+      rows.push("<tr><td>" + k + "</td><td>" + localStorage.getItem(k) + "</td></tr>");
+    }
+    const table = "<table border="1"><tr><th colspan="2">" + (cfgNow.namaToko || "TOKO SAYA") + " (" + (cfgNow.sumber || "Pojok Bayar") + ")</th></tr><tr><td><b>Uang Laci</b></td><td style="background:#fef08a;font-weight:bold;">" + laciText + "</td></tr><tr><th>Kunci</th><th>Nilai</th></tr>" + rows.join("") + "</table>";
+    const blob = new Blob([table], { type: "application/vnd.ms-excel;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const aTag = document.createElement("a");
+    aTag.href = url;
+    aTag.download = "toko-saya-backup.xls";
+    document.body.appendChild(aTag);
+    aTag.click();
+    aTag.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+  };
+})();
+</script>
 </body>
 </html>
