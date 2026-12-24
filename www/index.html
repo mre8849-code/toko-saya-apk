@@ -1710,6 +1710,93 @@
   });
 </script>
 <div id="toko-extra-tools" style="margin:16px;padding:14px;border:1px solid #cbd5e1;border-radius:12px;background:#fff;">
+<div id="toko-sync-panel" style="margin:16px;padding:14px;border:1px solid #cbd5e1;border-radius:12px;background:#fff;">
+  <h3 style="margin:0 0 10px;">Sinkronisasi & Backup Excel</h3>
+  <div style="display:grid;gap:8px;margin-bottom:12px;">
+    <label style="font-size:13px;">Nama Toko
+      <input id="cfgNamaToko" type="text" placeholder="TOKO SAYA" style="width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:8px;">
+    </label>
+    <label style="font-size:13px;">Kanal / Aplikasi Utama
+      <select id="cfgSumber" style="width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:8px;">
+        <option value="Pojok Bayar">Pojok Bayar</option>
+        <option value="AeMitra">AeMitra</option>
+        <option value="BRImo">BRImo</option>
+        <option value="SeaBank">SeaBank</option>
+      </select>
+    </label>
+    <label style="font-size:13px;">Admin / Margin Default (Rp)
+      <input id="cfgAdmin" type="number" value="2000" style="width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:8px;">
+    </label>
+    <label style="font-size:13px;">Catatan Setoran Mingguan / Tabungan
+      <input id="cfgTabungan" type="text" placeholder="Contoh: Setoran mingguan / myBCA" style="width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:8px;">
+    </label>
+  </div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;">
+    <button type="button" onclick="simpanSinkronToko()" style="padding:10px 14px;border:0;border-radius:8px;background:#0f172a;color:#fff;">Simpan & Sync</button>
+    <button type="button" onclick="exportExcelRekapToko()" style="padding:10px 14px;border:0;border-radius:8px;background:#15803d;color:#fff;">Backup Excel (.xls)</button>
+  </div>
+</div>
+<script>
+(function(){
+  const CFG_KEY = "toko_saya_cfg_v1";
+  function readCfg(){
+    try { return JSON.parse(localStorage.getItem(CFG_KEY) || "{}"); } catch(e){ return {}; }
+  }
+  const elNama = document.getElementById("cfgNamaToko");
+  const elKanal = document.getElementById("cfgSumber");
+  const elAdmin = document.getElementById("cfgAdmin");
+  const elTab = document.getElementById("cfgTabungan");
+  const initCfg = readCfg();
+  if(elNama) elNama.value = initCfg.namaToko || "TOKO SAYA";
+  if(elKanal) elKanal.value = initCfg.sumber || "Pojok Bayar";
+  if(elAdmin) elAdmin.value = initCfg.admin ?? 2000;
+  if(elTab) elTab.value = initCfg.tabungan || "";
+
+  window.simpanSinkronToko = function(){
+    const cfg = {
+      namaToko: (elNama && elNama.value.trim()) || "TOKO SAYA",
+      sumber: (elKanal && elKanal.value) || "Pojok Bayar",
+      admin: Number((elAdmin && elAdmin.value) || 0),
+      tabungan: (elTab && elTab.value.trim()) || ""
+    };
+    localStorage.setItem(CFG_KEY, JSON.stringify(cfg));
+    window.dispatchEvent(new CustomEvent("toko:cfg-updated", { detail: cfg }));
+    if(typeof renderAll === "function") try { renderAll(); } catch(e){}
+    alert("Pengaturan & sinkronisasi tersimpan.");
+  };
+
+  window.exportExcelRekapToko = function(){
+    const cfg = readCfg();
+    const laciEl = document.getElementById("dispSaldoTunai");
+    const laciText = laciEl ? laciEl.textContent.trim() : "Rp 0";
+    const rows = [];
+    for(let i = 0; i < localStorage.length; i++){
+      const k = localStorage.key(i);
+      if(k === CFG_KEY) continue;
+      const val = String(localStorage.getItem(k) || "").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      rows.push("<tr><td>" + k + "</td><td>" + val + "</td></tr>");
+    }
+    const htmlTable =
+      "<table border='1'>" +
+      "<tr><th colspan='2'>" + (cfg.namaToko || "TOKO SAYA") + " - " + (cfg.sumber || "Pojok Bayar") + "</th></tr>" +
+      "<tr><td><b>Uang Laci</b></td><td style='background:#fef08a;font-weight:bold;'>" + laciText + "</td></tr>" +
+      "<tr><td><b>Admin Default</b></td><td>Rp " + Number(cfg.admin || 0) + "</td></tr>" +
+      "<tr><td><b>Tabungan / Catatan</b></td><td>" + (cfg.tabungan || "-") + "</td></tr>" +
+      "<tr><th>Key</th><th>Data</th></tr>" +
+      rows.join("") +
+      "</table>";
+    const blob = new Blob(["\ufeff" + htmlTable], { type: "application/vnd.ms-excel;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "toko-saya-rekap.xls";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+  };
+})();
+</script>
   <h3 style="margin:0 0 10px;">Pengaturan </body> Backup Excel</h3>
   <div style="display:grid;gap:8px;margin-bottom:12px;">
     <label style="font-size:13px;">Nama Toko
