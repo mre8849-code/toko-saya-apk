@@ -2604,234 +2604,496 @@ body {
 </script>
 <script id="toko-sync-ui-js">
 <script id="toko-sync-ui-js">
+<script id="toko-sync-ui-js">
+<script id="toko-sync-ui-js">
+(function(){
+(function(){
 (function(){
 (function(){
   const KANAL_LIST = ["Pojok Bayar", "AeMitra", "BRImo", "SeaBank"];
   const KANAL_LIST = ["Pojok Bayar", "AeMitra", "BRImo", "SeaBank"];
+  const KANAL_LIST = ["Pojok Bayar", "AeMitra", "BRImo", "SeaBank"];
+  const KANAL_LIST = ["Pojok Bayar", "AeMitra", "BRImo", "SeaBank"];
+  function hideAdminField(){
+  function hideAdminField(){
   function hideAdminField(){
   function hideAdminField(){
     const adm = document.getElementById("cfgAdmin");
     const adm = document.getElementById("cfgAdmin");
+    const adm = document.getElementById("cfgAdmin");
+    const adm = document.getElementById("cfgAdmin");
+    if (!adm) return;
+    if (!adm) return;
     if (!adm) return;
     if (!adm) return;
     const wrap = adm.closest(".form-group, .field, .input-group, .row, div, label") || adm;
     const wrap = adm.closest(".form-group, .field, .input-group, .row, div, label") || adm;
+    const wrap = adm.closest(".form-group, .field, .input-group, .row, div, label") || adm;
+    const wrap = adm.closest(".form-group, .field, .input-group, .row, div, label") || adm;
+    if (wrap && wrap !== document.body) wrap.classList.add("toko-admin-hidden");
+    if (wrap && wrap !== document.body) wrap.classList.add("toko-admin-hidden");
     if (wrap && wrap !== document.body) wrap.classList.add("toko-admin-hidden");
     if (wrap && wrap !== document.body) wrap.classList.add("toko-admin-hidden");
     adm.classList.add("toko-admin-hidden");
     adm.classList.add("toko-admin-hidden");
+    adm.classList.add("toko-admin-hidden");
+    adm.classList.add("toko-admin-hidden");
+  }
+  }
   }
   }
   function mountAllChannels(){
   function mountAllChannels(){
+  function mountAllChannels(){
+  function mountAllChannels(){
+    const sel = document.getElementById("cfgSumber");
+    const sel = document.getElementById("cfgSumber");
     const sel = document.getElementById("cfgSumber");
     const sel = document.getElementById("cfgSumber");
     if (!sel || sel.dataset.allKanalReady) return;
     if (!sel || sel.dataset.allKanalReady) return;
+    if (!sel || sel.dataset.allKanalReady) return;
+    if (!sel || sel.dataset.allKanalReady) return;
+    sel.dataset.allKanalReady = "1";
+    sel.dataset.allKanalReady = "1";
     sel.dataset.allKanalReady = "1";
     sel.dataset.allKanalReady = "1";
     sel.style.display = "none";
     sel.style.display = "none";
+    sel.style.display = "none";
+    sel.style.display = "none";
+    const box = document.createElement("div");
+    const box = document.createElement("div");
     const box = document.createElement("div");
     const box = document.createElement("div");
     box.className = "toko-kanal-grid";
     box.className = "toko-kanal-grid";
+    box.className = "toko-kanal-grid";
+    box.className = "toko-kanal-grid";
+    box.id = "tokoKanalChips";
+    box.id = "tokoKanalChips";
     box.id = "tokoKanalChips";
     box.id = "tokoKanalChips";
     const current = (sel.value || "").split(",").map(s => s.trim()).filter(Boolean);
     const current = (sel.value || "").split(",").map(s => s.trim()).filter(Boolean);
+    const current = (sel.value || "").split(",").map(s => s.trim()).filter(Boolean);
+    const current = (sel.value || "").split(",").map(s => s.trim()).filter(Boolean);
+    const selected = new Set(current.length ? current : KANAL_LIST);
+    const selected = new Set(current.length ? current : KANAL_LIST);
     const selected = new Set(current.length ? current : KANAL_LIST);
     const selected = new Set(current.length ? current : KANAL_LIST);
     function syncSel(){
     function syncSel(){
+    function syncSel(){
+    function syncSel(){
+      const arr = KANAL_LIST.filter(k => selected.has(k));
+      const arr = KANAL_LIST.filter(k => selected.has(k));
       const arr = KANAL_LIST.filter(k => selected.has(k));
       const arr = KANAL_LIST.filter(k => selected.has(k));
       sel.value = arr.length ? arr[0] : "Pojok Bayar";
       sel.value = arr.length ? arr[0] : "Pojok Bayar";
+      sel.value = arr.length ? arr[0] : "Pojok Bayar";
+      sel.value = arr.length ? arr[0] : "Pojok Bayar";
+      try {
+      try {
       try {
       try {
         const raw = JSON.parse(localStorage.getItem("toko_saya_cfg_v1") || "{}");
         const raw = JSON.parse(localStorage.getItem("toko_saya_cfg_v1") || "{}");
+        const raw = JSON.parse(localStorage.getItem("toko_saya_cfg_v1") || "{}");
+        const raw = JSON.parse(localStorage.getItem("toko_saya_cfg_v1") || "{}");
+        raw.sumber = sel.value;
+        raw.sumber = sel.value;
         raw.sumber = sel.value;
         raw.sumber = sel.value;
         raw.kanalAktif = arr;
         raw.kanalAktif = arr;
+        raw.kanalAktif = arr;
+        raw.kanalAktif = arr;
+        localStorage.setItem("toko_saya_cfg_v1", JSON.stringify(raw));
+        localStorage.setItem("toko_saya_cfg_v1", JSON.stringify(raw));
         localStorage.setItem("toko_saya_cfg_v1", JSON.stringify(raw));
         localStorage.setItem("toko_saya_cfg_v1", JSON.stringify(raw));
       } catch(e) {}
       } catch(e) {}
+      } catch(e) {}
+      } catch(e) {}
+      sel.dispatchEvent(new Event("change", { bubbles: true }));
+      sel.dispatchEvent(new Event("change", { bubbles: true }));
       sel.dispatchEvent(new Event("change", { bubbles: true }));
       sel.dispatchEvent(new Event("change", { bubbles: true }));
     }
     }
+    }
+    }
+    KANAL_LIST.forEach(nama => {
+    KANAL_LIST.forEach(nama => {
     KANAL_LIST.forEach(nama => {
     KANAL_LIST.forEach(nama => {
       const btn = document.createElement("button");
       const btn = document.createElement("button");
+      const btn = document.createElement("button");
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.type = "button";
       btn.type = "button";
       btn.type = "button";
       btn.className = "toko-kanal-chip" + (selected.has(nama) ? " active" : "");
       btn.className = "toko-kanal-chip" + (selected.has(nama) ? " active" : "");
+      btn.className = "toko-kanal-chip" + (selected.has(nama) ? " active" : "");
+      btn.className = "toko-kanal-chip" + (selected.has(nama) ? " active" : "");
+      btn.textContent = nama;
+      btn.textContent = nama;
       btn.textContent = nama;
       btn.textContent = nama;
       btn.addEventListener("click", () => {
       btn.addEventListener("click", () => {
+      btn.addEventListener("click", () => {
+      btn.addEventListener("click", () => {
+        if (selected.has(nama)) { if (selected.size > 1) selected.delete(nama); }
+        if (selected.has(nama)) { if (selected.size > 1) selected.delete(nama); }
         if (selected.has(nama)) { if (selected.size > 1) selected.delete(nama); }
         if (selected.has(nama)) { if (selected.size > 1) selected.delete(nama); }
         else selected.add(nama);
         else selected.add(nama);
+        else selected.add(nama);
+        else selected.add(nama);
+        btn.classList.toggle("active", selected.has(nama));
+        btn.classList.toggle("active", selected.has(nama));
         btn.classList.toggle("active", selected.has(nama));
         btn.classList.toggle("active", selected.has(nama));
         syncSel();
         syncSel();
+        syncSel();
+        syncSel();
+      });
+      });
       });
       });
       box.appendChild(btn);
       box.appendChild(btn);
+      box.appendChild(btn);
+      box.appendChild(btn);
+    });
+    });
     });
     });
     sel.parentNode.insertBefore(box, sel.nextSibling);
     sel.parentNode.insertBefore(box, sel.nextSibling);
+    sel.parentNode.insertBefore(box, sel.nextSibling);
+    sel.parentNode.insertBefore(box, sel.nextSibling);
+    syncSel();
+    syncSel();
     syncSel();
     syncSel();
   }
   }
+  }
+  }
+  function showXlsModal(content, filename){
+  function showXlsModal(content, filename){
   function showXlsModal(content, filename){
   function showXlsModal(content, filename){
     let m = document.getElementById("tokoXlsModal");
     let m = document.getElementById("tokoXlsModal");
+    let m = document.getElementById("tokoXlsModal");
+    let m = document.getElementById("tokoXlsModal");
+    if (m) m.remove();
+    if (m) m.remove();
     if (m) m.remove();
     if (m) m.remove();
     m = document.createElement("div");
     m = document.createElement("div");
+    m = document.createElement("div");
+    m = document.createElement("div");
+    m.id = "tokoXlsModal";
+    m.id = "tokoXlsModal";
     m.id = "tokoXlsModal";
     m.id = "tokoXlsModal";
     m.style.cssText = "position:fixed;inset:0;z-index:9999;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:16px;";
     m.style.cssText = "position:fixed;inset:0;z-index:9999;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:16px;";
+    m.style.cssText = "position:fixed;inset:0;z-index:9999;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:16px;";
+    m.style.cssText = "position:fixed;inset:0;z-index:9999;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:16px;";
+    m.innerHTML = "<div style=\"background:#fff;border-radius:16px;width:100%;max-width:460px;padding:16px;box-shadow:0 20px 40px rgba(0,0,0,.25);\">" +
+    m.innerHTML = "<div style=\"background:#fff;border-radius:16px;width:100%;max-width:460px;padding:16px;box-shadow:0 20px 40px rgba(0,0,0,.25);\">" +
     m.innerHTML = "<div style=\"background:#fff;border-radius:16px;width:100%;max-width:460px;padding:16px;box-shadow:0 20px 40px rgba(0,0,0,.25);\">" +
     m.innerHTML = "<div style=\"background:#fff;border-radius:16px;width:100%;max-width:460px;padding:16px;box-shadow:0 20px 40px rgba(0,0,0,.25);\">" +
       "<div style=\"font-weight:800;font-size:15px;color:#0f2d52;margin-bottom:8px;\">Backup Excel: " + filename + "</div>" +
       "<div style=\"font-weight:800;font-size:15px;color:#0f2d52;margin-bottom:8px;\">Backup Excel: " + filename + "</div>" +
+      "<div style=\"font-weight:800;font-size:15px;color:#0f2d52;margin-bottom:8px;\">Backup Excel: " + filename + "</div>" +
+      "<div style=\"font-weight:800;font-size:15px;color:#0f2d52;margin-bottom:8px;\">Backup Excel: " + filename + "</div>" +
+      "<textarea id=\"tokoXlsBox\" readonly style=\"width:100%;height:190px;font-size:11px;border:1px solid #cbd5e1;border-radius:10px;padding:8px;\">" + content.replace(/</g,"&lt;") + "</textarea>" +
+      "<textarea id=\"tokoXlsBox\" readonly style=\"width:100%;height:190px;font-size:11px;border:1px solid #cbd5e1;border-radius:10px;padding:8px;\">" + content.replace(/</g,"&lt;") + "</textarea>" +
       "<textarea id=\"tokoXlsBox\" readonly style=\"width:100%;height:190px;font-size:11px;border:1px solid #cbd5e1;border-radius:10px;padding:8px;\">" + content.replace(/</g,"&lt;") + "</textarea>" +
       "<textarea id=\"tokoXlsBox\" readonly style=\"width:100%;height:190px;font-size:11px;border:1px solid #cbd5e1;border-radius:10px;padding:8px;\">" + content.replace(/</g,"&lt;") + "</textarea>" +
       "<div style=\"display:flex;gap:8px;margin-top:10px;\">" +
       "<div style=\"display:flex;gap:8px;margin-top:10px;\">" +
+      "<div style=\"display:flex;gap:8px;margin-top:10px;\">" +
+      "<div style=\"display:flex;gap:8px;margin-top:10px;\">" +
+      "<button type=\"button\" id=\"btnCopyXls\" style=\"flex:1;padding:10px;border:0;border-radius:10px;background:#15803d;color:#fff;font-weight:700;\">Salin Data</button>" +
+      "<button type=\"button\" id=\"btnCopyXls\" style=\"flex:1;padding:10px;border:0;border-radius:10px;background:#15803d;color:#fff;font-weight:700;\">Salin Data</button>" +
       "<button type=\"button\" id=\"btnCopyXls\" style=\"flex:1;padding:10px;border:0;border-radius:10px;background:#15803d;color:#fff;font-weight:700;\">Salin Data</button>" +
       "<button type=\"button\" id=\"btnCopyXls\" style=\"flex:1;padding:10px;border:0;border-radius:10px;background:#15803d;color:#fff;font-weight:700;\">Salin Data</button>" +
       "<button type=\"button\" id=\"btnCloseXls\" style=\"padding:10px 14px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;color:#0f172a;font-weight:700;\">Tutup</button>" +
       "<button type=\"button\" id=\"btnCloseXls\" style=\"padding:10px 14px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;color:#0f172a;font-weight:700;\">Tutup</button>" +
+      "<button type=\"button\" id=\"btnCloseXls\" style=\"padding:10px 14px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;color:#0f172a;font-weight:700;\">Tutup</button>" +
+      "<button type=\"button\" id=\"btnCloseXls\" style=\"padding:10px 14px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;color:#0f172a;font-weight:700;\">Tutup</button>" +
+      "</div></div>";
+      "</div></div>";
       "</div></div>";
       "</div></div>";
     document.body.appendChild(m);
     document.body.appendChild(m);
+    document.body.appendChild(m);
+    document.body.appendChild(m);
+    document.getElementById("btnCloseXls").onclick = () => m.remove();
+    document.getElementById("btnCloseXls").onclick = () => m.remove();
     document.getElementById("btnCloseXls").onclick = () => m.remove();
     document.getElementById("btnCloseXls").onclick = () => m.remove();
     document.getElementById("btnCopyXls").onclick = async () => {
     document.getElementById("btnCopyXls").onclick = async () => {
+    document.getElementById("btnCopyXls").onclick = async () => {
+    document.getElementById("btnCopyXls").onclick = async () => {
+      const ta = document.getElementById("tokoXlsBox");
+      const ta = document.getElementById("tokoXlsBox");
       const ta = document.getElementById("tokoXlsBox");
       const ta = document.getElementById("tokoXlsBox");
       ta.select();
       ta.select();
+      ta.select();
+      ta.select();
+      try { await navigator.clipboard.writeText(content); } catch(e) { document.execCommand("copy"); }
+      try { await navigator.clipboard.writeText(content); } catch(e) { document.execCommand("copy"); }
       try { await navigator.clipboard.writeText(content); } catch(e) { document.execCommand("copy"); }
       try { await navigator.clipboard.writeText(content); } catch(e) { document.execCommand("copy"); }
       document.getElementById("btnCopyXls").textContent = "Tersalin!";
       document.getElementById("btnCopyXls").textContent = "Tersalin!";
+      document.getElementById("btnCopyXls").textContent = "Tersalin!";
+      document.getElementById("btnCopyXls").textContent = "Tersalin!";
+    };
+    };
     };
     };
   }
   }
+  }
+  }
+  async function runBackupXls(){
+  async function runBackupXls(){
   async function runBackupXls(){
   async function runBackupXls(){
     let cfg = {};
     let cfg = {};
+    let cfg = {};
+    let cfg = {};
+    try { cfg = JSON.parse(localStorage.getItem("toko_saya_cfg_v1") || "{}"); } catch(e) {}
+    try { cfg = JSON.parse(localStorage.getItem("toko_saya_cfg_v1") || "{}"); } catch(e) {}
     try { cfg = JSON.parse(localStorage.getItem("toko_saya_cfg_v1") || "{}"); } catch(e) {}
     try { cfg = JSON.parse(localStorage.getItem("toko_saya_cfg_v1") || "{}"); } catch(e) {}
     const laciEl = document.getElementById("dispSaldoTunai");
     const laciEl = document.getElementById("dispSaldoTunai");
+    const laciEl = document.getElementById("dispSaldoTunai");
+    const laciEl = document.getElementById("dispSaldoTunai");
+    const laciText = laciEl ? laciEl.textContent.trim() : "Rp 0";
+    const laciText = laciEl ? laciEl.textContent.trim() : "Rp 0";
     const laciText = laciEl ? laciEl.textContent.trim() : "Rp 0";
     const laciText = laciEl ? laciEl.textContent.trim() : "Rp 0";
     const esc = s => String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
     const esc = s => String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+    const esc = s => String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+    const esc = s => String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+    const rows = [];
+    const rows = [];
     const rows = [];
     const rows = [];
     for (let i = 0; i < localStorage.length; i++) {
     for (let i = 0; i < localStorage.length; i++) {
+    for (let i = 0; i < localStorage.length; i++) {
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      const k = localStorage.key(i);
       const k = localStorage.key(i);
       const k = localStorage.key(i);
       if (k === "toko_saya_cfg_v1") continue;
       if (k === "toko_saya_cfg_v1") continue;
+      if (k === "toko_saya_cfg_v1") continue;
+      if (k === "toko_saya_cfg_v1") continue;
+      rows.push("<tr><td>" + esc(k) + "</td><td>" + esc(localStorage.getItem(k)) + "</td></tr>");
+      rows.push("<tr><td>" + esc(k) + "</td><td>" + esc(localStorage.getItem(k)) + "</td></tr>");
       rows.push("<tr><td>" + esc(k) + "</td><td>" + esc(localStorage.getItem(k)) + "</td></tr>");
       rows.push("<tr><td>" + esc(k) + "</td><td>" + esc(localStorage.getItem(k)) + "</td></tr>");
     }
     }
+    }
+    }
+    const html = "<table border=\"1\"><tr><th colspan=\"2\">" + esc(cfg.namaToko || "TOKO SAYA") + "</th></tr>" +
+    const html = "<table border=\"1\"><tr><th colspan=\"2\">" + esc(cfg.namaToko || "TOKO SAYA") + "</th></tr>" +
     const html = "<table border=\"1\"><tr><th colspan=\"2\">" + esc(cfg.namaToko || "TOKO SAYA") + "</th></tr>" +
     const html = "<table border=\"1\"><tr><th colspan=\"2\">" + esc(cfg.namaToko || "TOKO SAYA") + "</th></tr>" +
       "<tr><td>Uang Laci</td><td>" + esc(laciText) + "</td></tr>" +
       "<tr><td>Uang Laci</td><td>" + esc(laciText) + "</td></tr>" +
+      "<tr><td>Uang Laci</td><td>" + esc(laciText) + "</td></tr>" +
+      "<tr><td>Uang Laci</td><td>" + esc(laciText) + "</td></tr>" +
+      "<tr><th>Kunci</th><th>Nilai</th></tr>" + rows.join("") + "</table>";
+      "<tr><th>Kunci</th><th>Nilai</th></tr>" + rows.join("") + "</table>";
       "<tr><th>Kunci</th><th>Nilai</th></tr>" + rows.join("") + "</table>";
       "<tr><th>Kunci</th><th>Nilai</th></tr>" + rows.join("") + "</table>";
     const fname = "toko-saya-backup.xls";
     const fname = "toko-saya-backup.xls";
+    const fname = "toko-saya-backup.xls";
+    const fname = "toko-saya-backup.xls";
+    const blob = new Blob(["\uFEFF" + html], { type: "application/vnd.ms-excel;charset=utf-8;" });
+    const blob = new Blob(["\uFEFF" + html], { type: "application/vnd.ms-excel;charset=utf-8;" });
     const blob = new Blob(["\uFEFF" + html], { type: "application/vnd.ms-excel;charset=utf-8;" });
     const blob = new Blob(["\uFEFF" + html], { type: "application/vnd.ms-excel;charset=utf-8;" });
     const file = (typeof File === "function") ? new File([blob], fname, { type: "application/vnd.ms-excel" }) : null;
     const file = (typeof File === "function") ? new File([blob], fname, { type: "application/vnd.ms-excel" }) : null;
+    const file = (typeof File === "function") ? new File([blob], fname, { type: "application/vnd.ms-excel" }) : null;
+    const file = (typeof File === "function") ? new File([blob], fname, { type: "application/vnd.ms-excel" }) : null;
+    if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+    if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
     if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
     if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
       try { await navigator.share({ files: [file], title: "Backup Excel TOKO SAYA" }); return; } catch(e) {}
       try { await navigator.share({ files: [file], title: "Backup Excel TOKO SAYA" }); return; } catch(e) {}
+      try { await navigator.share({ files: [file], title: "Backup Excel TOKO SAYA" }); return; } catch(e) {}
+      try { await navigator.share({ files: [file], title: "Backup Excel TOKO SAYA" }); return; } catch(e) {}
+    }
+    }
     }
     }
     showXlsModal(html, fname);
     showXlsModal(html, fname);
+    showXlsModal(html, fname);
+    showXlsModal(html, fname);
+  }
+  }
   }
   }
   function hookXlsButton(){
   function hookXlsButton(){
+  function hookXlsButton(){
+  function hookXlsButton(){
+    document.querySelectorAll("button").forEach(btn => {
+    document.querySelectorAll("button").forEach(btn => {
     document.querySelectorAll("button").forEach(btn => {
     document.querySelectorAll("button").forEach(btn => {
       const t = (btn.textContent || "").trim().toLowerCase();
       const t = (btn.textContent || "").trim().toLowerCase();
+      const t = (btn.textContent || "").trim().toLowerCase();
+      const t = (btn.textContent || "").trim().toLowerCase();
+      if (t.includes("backup excel") && !btn.dataset.xlsHooked) {
+      if (t.includes("backup excel") && !btn.dataset.xlsHooked) {
       if (t.includes("backup excel") && !btn.dataset.xlsHooked) {
       if (t.includes("backup excel") && !btn.dataset.xlsHooked) {
         btn.dataset.xlsHooked = "1";
         btn.dataset.xlsHooked = "1";
+        btn.dataset.xlsHooked = "1";
+        btn.dataset.xlsHooked = "1";
+        btn.removeAttribute("onclick");
+        btn.removeAttribute("onclick");
         btn.removeAttribute("onclick");
         btn.removeAttribute("onclick");
         btn.addEventListener("click", e => { e.preventDefault(); e.stopPropagation(); runBackupXls(); }, true);
         btn.addEventListener("click", e => { e.preventDefault(); e.stopPropagation(); runBackupXls(); }, true);
+        btn.addEventListener("click", e => { e.preventDefault(); e.stopPropagation(); runBackupXls(); }, true);
+        btn.addEventListener("click", e => { e.preventDefault(); e.stopPropagation(); runBackupXls(); }, true);
+      }
+      }
       }
       }
     });
     });
+    });
+    });
+  }
+  }
   }
   }
   function initSyncUi(){ hideAdminField(); mountAllChannels(); hookXlsButton(); }
   function initSyncUi(){ hideAdminField(); mountAllChannels(); hookXlsButton(); }
+  function initSyncUi(){ hideAdminField(); mountAllChannels(); hookXlsButton(); }
+  function initSyncUi(){ hideAdminField(); mountAllChannels(); hookXlsButton(); }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initSyncUi);
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initSyncUi);
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initSyncUi);
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initSyncUi);
   else initSyncUi();
   else initSyncUi();
+  else initSyncUi();
+  else initSyncUi();
   setTimeout(initSyncUi, 600);
   setTimeout(initSyncUi, 600);
+  setTimeout(initSyncUi, 600);
+  setTimeout(initSyncUi, 600);
+})();
+})();
 })();
 })();
   function removeExcelSettingsBlock(){
+  function removeExcelSettingsBlock(){
+    const nodes = Array.from(document.querySelectorAll("div, section, form, p"));
     const nodes = Array.from(document.querySelectorAll("div, section, form, p"));
     nodes.forEach(el => {
+    nodes.forEach(el => {
+      if (el === document.body || el.id === "tab-riwayat" || el.id === "tab-harga") return;
       if (el === document.body || el.id === "tab-riwayat" || el.id === "tab-harga") return;
       const txt = (el.textContent || "");
+      const txt = (el.textContent || "");
+      if (txt.includes("Pengaturan Backup Excel") && txt.includes("Simpan Pengaturan") && el.querySelector("#cfgNamaToko, #cfgSumber, #cfgAdmin")) {
       if (txt.includes("Pengaturan Backup Excel") && txt.includes("Simpan Pengaturan") && el.querySelector("#cfgNamaToko, #cfgSumber, #cfgAdmin")) {
         el.remove();
+        el.remove();
+      }
       }
     });
+    });
+    document.querySelectorAll("#cfgNamaToko, #cfgSumber, #cfgAdmin").forEach(inp => {
     document.querySelectorAll("#cfgNamaToko, #cfgSumber, #cfgAdmin").forEach(inp => {
       const box = inp.closest(".card, .panel, .box, .form-group, div");
+      const box = inp.closest(".card, .panel, .box, .form-group, div");
+      if (box && box.textContent.includes("Backup Excel")) box.remove();
       if (box && box.textContent.includes("Backup Excel")) box.remove();
     });
+    });
+  }
   }
   removeExcelSettingsBlock();
+  removeExcelSettingsBlock();
   setTimeout(removeExcelSettingsBlock, 500);
+  setTimeout(removeExcelSettingsBlock, 500);
+  function findLastTabHost(){
+    const byId = document.getElementById("tab-harga") || document.getElementById("tabHarga") || document.getElementById("page-harga");
+    if (byId) return byId;
+    const panes = Array.from(document.querySelectorAll("[id^=\"tab-\"], .tab-pane, .page-section, [data-tab]"));
+    return panes.length ? panes[panes.length - 1] : null;
+  }
+  function findSyncCard(){
+    const heading = Array.from(document.querySelectorAll("h1, h2, h3, h4, div, span")).find(
+      el => (el.textContent || "").trim() === "Sinkronisasi & Backup Excel"
+    );
+    if (!heading) return null;
+    return heading.closest(".card, .panel, .box, section, div[style*=\"border-radius\"]") || heading.parentElement;
+  }
+  function keepSyncOnlyOnLastPage(){
+    const card = findSyncCard();
+    const lastHost = findLastTabHost();
+    if (!card || !lastHost) return;
+    if (!lastHost.contains(card)) {
+      lastHost.appendChild(card);
+    }
+    const riwayat = document.getElementById("tab-riwayat");
+    const kasir = document.getElementById("tab-kasir");
+    [riwayat, kasir].forEach(tab => {
+      if (tab && tab.contains(card) && tab !== lastHost) {
+        card.remove();
+      }
+    });
+  }
+  keepSyncOnlyOnLastPage();
+  setTimeout(keepSyncOnlyOnLastPage, 300);
+  setTimeout(keepSyncOnlyOnLastPage, 900);
+  document.addEventListener("click", () => setTimeout(keepSyncOnlyOnLastPage, 120), true);
 </script>
 <script id="toko-operator-grid-js">
 (function(){
