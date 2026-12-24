@@ -559,6 +559,9 @@ body {
 <style id="toko-hard-clean-css">
   .toko-hide-force { display: none !important; visibility: hidden !important; height: 0 !important; overflow: hidden !important; }
 </style>
+<style id="toko-panel-off">
+  #toko-grafik-panel, .toko-excel-settings-hidden, .toko-hide-force { display: none !important; }
+</style>
 </head>
 <body>
 
@@ -3341,6 +3344,17 @@ body {
     const mo = new MutationObserver(() => nukeUnwanted());
     mo.observe(document.body, { childList: true, subtree: true });
   }
+})();
+</script>
+<script id="toko-panel-off-js">
+(function(){
+  function hidePanel(){
+    const gp = document.getElementById("toko-grafik-panel");
+    if (gp) gp.style.setProperty("display", "none", "important");
+  }
+  hidePanel();
+  setTimeout(hidePanel, 300);
+  setTimeout(hidePanel, 1200);
 })();
 </script>
   <h3 style="margin:0 0 10px;">Pengaturan </body> Backup Excel</h3>
