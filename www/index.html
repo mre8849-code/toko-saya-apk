@@ -553,6 +553,9 @@ body {
   #cfgNamaToko, #cfgSumber, #cfgAdmin, [id*="cfgBackup" i], [id*="excelSettings" i] { display: none !important; }
   .toko-excel-settings-hidden { display: none !important; }
 </style>
+<style id="toko-only-sync-css">
+  .toko-only-sync-hide { display: none !important; }
+</style>
 </head>
 <body>
 
@@ -3250,6 +3253,46 @@ body {
   setTimeout(purgeBlock, 900);
   if (typeof MutationObserver === "function" && document.body) {
     const obs = new MutationObserver(() => purgeBlock());
+    obs.observe(document.body, { childList: true, subtree: true });
+    setTimeout(() => obs.disconnect(), 4000);
+  }
+})();
+</script>
+<script id="toko-only-sync-js">
+(function(){
+  function keepOnlySyncAndXlsx(){
+    const root = document.getElementById("tab-harga") || document.getElementById("tabHarga") || document.body;
+    if (!root) return;
+    /* 1. Hapus Grafik Ringkas Kasir & blok Pengaturan Backup Excel */
+    root.querySelectorAll("h1,h2,h3,h4,h5,div,section,p").forEach(el => {
+      if (el === root || el === document.body) return;
+      const t = (el.textContent || "").trim();
+      if (t === "Grafik Ringkas Kasir" || t === "Pengaturan Backup Excel" || t.startsWith("OMZET VS LABA") || t.startsWith("PORSI KANAL")) {
+        const card = el.closest(".card,.panel,.box,section,div[class*=\"card\"]") || el;
+        if (card && card !== root && card !== document.body) card.remove();
+        else el.remove();
+      }
+    });
+    /* 2. Sembunyikan input/label Nama Toko, Kanal, Admin di area Sinkronisasi */
+    ["cfgNamaToko", "cfgSumber", "cfgAdmin", "tokoKanalChips"].forEach(id => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const row = el.closest(".form-group,.field,.input-group,.row,div,label") || el;
+      if (row && row !== root) row.classList.add("toko-only-sync-hide");
+      el.classList.add("toko-only-sync-hide");
+    });
+    root.querySelectorAll("label,div,span,p").forEach(el => {
+      const t = (el.textContent || "").trim();
+      if (t === "Nama Toko" || t === "Kanal / Aplikasi Utama" || t === "Admin / Margin Default (Rp)" || t === "Sumber Utama") {
+        if (el.children.length === 0) el.classList.add("toko-only-sync-hide");
+      }
+    });
+  }
+  keepOnlySyncAndXlsx();
+  setTimeout(keepOnlySyncAndXlsx, 250);
+  setTimeout(keepOnlySyncAndXlsx, 800);
+  if (typeof MutationObserver === "function" && document.body) {
+    const obs = new MutationObserver(() => keepOnlySyncAndXlsx());
     obs.observe(document.body, { childList: true, subtree: true });
     setTimeout(() => obs.disconnect(), 4000);
   }
