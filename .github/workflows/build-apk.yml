@@ -1,9 +1,13 @@
 name: Build Android APK
 
 on:
-  workflow_dispatch:
   push:
     branches: [ main ]
+  workflow_dispatch:
+
+concurrency:
+  group: android-build-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build-apk:
@@ -15,29 +19,33 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: 20
+          cache: npm
 
-      - name: Setup Java 17
+      - name: Setup Java 17 & Gradle Cache
         uses: actions/setup-java@v4
         with:
-          distribution: 'temurin'
-          java-version: '17'
-          
-      - name: Install dependencies & add Android
-        run: |
-          npm install --no-audit --no-fund
-          npx --yes @capacitor/cli@6 add android
-          npx --yes @capacitor/cli@6 sync android
+          distribution: temurin
+          java-version: 17
+          cache: gradle
 
+      - name: Install dependencies
+        run: npm ci
 
-      - name: Build Debug APK
-        run: |
-          cd android
-          chmod +x gradlew
-          ./gradlew assembleDebug
+      - name: Sync Capacitor Android
+        run: npx cap sync android
+
+      - name: Build Debug APK (with retry)
+        working-directory: android
+        uses: nick-fields/retry@v3
+        with:
+          timeout_minutes: 15
+          max_attempts: 3
+          retry_wait_seconds: 30
+          command: ./gradlew assembleDebug --no-daemon
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: TOKO-SAYA-debug-apk
+          name: toko-saya-debug-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
