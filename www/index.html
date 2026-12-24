@@ -515,6 +515,40 @@ body {
   .toko-kanal-chip.active { background:#0f2d52; color:#ffffff; border-color:#0f2d52; }
   .toko-admin-hidden { display:none !important; }
 </style>
+<style id="toko-operator-polish">
+  /* Tab Kasir agar Tarik Tunai tidak terpotong */
+  [class*="mode-tabs"], [class*="seg-tabs"], .trx-tabs {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 6px !important;
+  }
+  [class*="mode-tabs"] button, [class*="seg-tabs"] button, .trx-tabs button {
+    min-width: 0 !important;
+    padding: 8px 6px !important;
+    font-size: 12px !important;
+    line-height: 1.2 !important;
+    white-space: normal !important;
+  }
+  /* Grid chip operator agar semua nama terbaca utuh */
+  #operatorChips, .operator-chips, [id*="operator" i] .chip-wrap, [id*="opChips" i] {
+    display: grid !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 7px !important;
+    overflow: visible !important;
+  }
+  #operatorChips button, .operator-chips button, .op-chip, [data-operator] {
+    width: 100% !important;
+    min-width: 0 !important;
+    padding: 8px 6px !important;
+    border-radius: 11px !important;
+    font-size: 12px !important;
+    font-weight: 700 !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    text-align: center !important;
+  }
+</style>
 </head>
 <body>
 
@@ -2674,6 +2708,37 @@ body {
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initSyncUi);
   else initSyncUi();
   setTimeout(initSyncUi, 600);
+})();
+</script>
+<script id="toko-operator-grid-js">
+(function(){
+  function polishOperatorGrid(){
+    const labels = Array.from(document.querySelectorAll("label, div, span, p"));
+    const lbl = labels.find(el => (el.textContent || "").trim() === "Pilih Operator");
+    const host = lbl && lbl.nextElementSibling;
+    if (!host) return;
+    host.style.display = "grid";
+    host.style.gridTemplateColumns = "repeat(4, minmax(0, 1fr))";
+    host.style.gap = "7px";
+    host.style.overflowX = "visible";
+    host.style.paddingBottom = "4px";
+    host.querySelectorAll("button").forEach(btn => {
+      btn.style.width = "100%";
+      btn.style.minWidth = "0";
+      btn.style.padding = "8px 6px";
+      btn.style.borderRadius = "11px";
+      btn.style.fontSize = "12px";
+      btn.style.fontWeight = "700";
+      btn.style.textAlign = "center";
+      const t = (btn.textContent || "").trim();
+      if (t === "Sem") btn.textContent = "Semua";
+      if (t === "Indosa") btn.textContent = "Indosat";
+      if (t === "Smartf") btn.textContent = "Smartfren";
+    });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", polishOperatorGrid);
+  else polishOperatorGrid();
+  setTimeout(polishOperatorGrid, 500);
 })();
 </script>
   <h3 style="margin:0 0 10px;">Pengaturan </body> Backup Excel</h3>
