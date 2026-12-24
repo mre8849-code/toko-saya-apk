@@ -1829,6 +1829,56 @@
   };
 })();
 </script>
+<script>
+(function(){
+  const TRX_KEYS = ["tokosaya_trx_v5", "tokosaya_trx_v4"];
+  function loadTrxList(){
+    for (const k of TRX_KEYS) {
+      try {
+        const raw = localStorage.getItem(k);
+        if (raw) return { key: k, list: JSON.parse(raw) };
+      } catch (e) {}
+    }
+    return { key: TRX_KEYS[0], list: [] };
+  }
+
+  window.hapusTrxPermanen = function(id){
+    const store = loadTrxList();
+    const list = Array.isArray(window.transactions) ? window.transactions : store.list;
+    const idx = list.findIndex(t => String(t.id) === String(id));
+    if (idx === -1) {
+      alert("Transaksi tidak ditemukan.");
+      return;
+    }
+    const trx = list[idx];
+    if (!confirm("Hapus permanen transaksi " + (trx.kode || trx.nama || id) + "?")) return;
+
+    if (typeof accounts === "object" && accounts) {
+      if (trx.akunSumber && typeof accounts[trx.akunSumber] === "number") {
+        accounts[trx.akunSumber] += Number(trx.modal || 0);
+      }
+      if (trx.akunMasuk && typeof accounts[trx.akunMasuk] === "number") {
+        if (trx.jenis === "TARIK_TUNAI") {
+          accounts[trx.akunMasuk] += Number(trx.modal || 0);
+        } else {
+          accounts[trx.akunMasuk] -= Number(trx.jual || 0);
+        }
+      }
+    }
+
+    list.splice(idx, 1);
+    window.transactions = list;
+    try {
+      localStorage.setItem(store.key, JSON.stringify(list));
+    } catch (e) {}
+
+    if (typeof saveState === "function") saveState();
+    if (typeof renderHistory === "function") renderHistory();
+    if (typeof updateDashboard === "function") updateDashboard();
+    if (typeof renderProductDropdown === "function") renderProductDropdown();
+  };
+})();
+</script>
   <h3 style="margin:0 0 10px;">Pengaturan </body> Backup Excel</h3>
   <div style="display:grid;gap:8px;margin-bottom:12px;">
     <label style="font-size:13px;">Nama Toko
