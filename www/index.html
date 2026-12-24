@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#1B365D">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no", viewport-fit=cover>
 <title>TOKO SAYA v7 - Kasir Pulsa, PPOB, E-Wallet & Tarik Tunai</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
@@ -402,6 +402,18 @@
     margin-bottom: 9px;
     background: #fff;
     color: var(--text);
+  }
+</style>
+<style id="toko-safe-top-style">
+  html, body {
+    padding-top: env(safe-area-inset-top, 28px);
+    padding-top: constant(safe-area-inset-top, 28px);
+  }
+  .app-header, .topbar, .header, header, #header, [class*="header"] {
+    padding-top: calc(env(safe-area-inset-top, 24px) + 6px) !important;
+  }
+  body {
+    padding-bottom: calc(env(safe-area-inset-bottom, 12px) + 68px);
   }
 </style>
 </head>
