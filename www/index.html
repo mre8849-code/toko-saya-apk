@@ -426,15 +426,10 @@ body {
   :root {
     --bg-app: #eef3f9;
     --surface: #ffffff;
-    --surface-subtle: #f8fafc;
     --border: #dbe3ee;
     --ink: #0f172a;
     --muted: #64748b;
     --navy: #0f2d52;
-    --navy-mid: #1d4ed8;
-    --accent: #eab308;
-    --ok-bg: #dcfce7;
-    --ok-fg: #166534;
     --danger: #dc2626;
     --danger-dark: #991b1b;
   }
@@ -442,22 +437,32 @@ body {
     background: var(--bg-app) !important;
     color: var(--ink);
     font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    overflow-x: hidden;
   }
   select, input, button, textarea {
     font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif !important;
+    min-width: 0;
   }
   header, .header, .app-header, .topbar, #header {
     background: linear-gradient(135deg, #0b2240 0%, #163a63 65%, #1e4b7a 100%) !important;
     border-bottom: 1px solid rgba(255,255,255,.12);
     box-shadow: 0 6px 20px rgba(15,45,82,.18);
   }
-  .card, .panel, .box, #tokoDateFilterBar {
-    background: var(--surface) !important;
-    border: 1px solid var(--border) !important;
-    border-radius: 16px !important;
-    box-shadow: 0 4px 14px rgba(15,23,42,.04) !important;
+  .toko-filter-hidden {
+    display: none !important;
+    width: 0 !important;
+    height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    position: absolute !important;
+    pointer-events: none !important;
   }
-  .toko-chip-group { margin: 6px 0 10px; }
+  .toko-chip-group {
+    grid-column: 1 / -1 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 4px 0 10px !important;
+  }
   .toko-chip-label {
     font-size: 11px; font-weight: 700; letter-spacing: .04em;
     text-transform: uppercase; color: var(--muted); margin-bottom: 5px;
@@ -470,15 +475,17 @@ body {
   .toko-chip {
     flex: 0 0 auto; border: 1px solid var(--border); background: var(--surface);
     color: #334155; border-radius: 999px; padding: 7px 13px;
-    font-size: 12px; font-weight: 700; line-height: 1.1; cursor: pointer;
-    transition: transform .12s ease, background .15s ease, color .15s ease;
+    font-size: 12px; font-weight: 700; line-height: 1.1; white-space: nowrap; cursor: pointer;
   }
-  .toko-chip:active { transform: scale(.97); }
   .toko-chip.active {
     background: var(--navy); color: #ffffff; border-color: var(--navy);
-    box-shadow: 0 3px 10px rgba(15,45,82,.24);
+    box-shadow: 0 3px 10px rgba(15,45,82,.22);
   }
-  .toko-filter-hidden { display: none !important; }
+  #tokoDateFilterBar {
+    background: var(--surface) !important; border: 1px solid var(--border) !important;
+    border-radius: 16px !important; padding: 12px !important;
+    box-shadow: 0 4px 14px rgba(15,23,42,.04) !important;
+  }
   .trx-card, .trx-row, [class*="trx-item"] {
     background: var(--surface); border: 1px solid var(--border);
     border-radius: 15px; padding: 13px 14px; margin-bottom: 10px;
@@ -486,12 +493,12 @@ body {
   }
   .trx-meta { color: var(--muted); font-size: 12px; margin-top: 4px; }
   .trx-price { font-weight: 800; color: var(--ink); font-size: 15px; font-variant-numeric: tabular-nums; }
-  .trx-profit { font-weight: 700; color: var(--ok-fg); font-size: 12px; font-variant-numeric: tabular-nums; }
+  .trx-profit { font-weight: 700; color: #166534; font-size: 12px; font-variant-numeric: tabular-nums; }
   .badge, .trx-badge {
     border-radius: 999px; padding: 3px 9px; font-size: 11px; font-weight: 700;
     background: #e0ecff; color: var(--navy);
   }
-  .btn-sm { border-radius: 10px; padding: 6px 11px; font-size: 12px; font-weight: 700; }
+  .btn-sm { border-radius: 10px; padding: 6px 11px; font-size: 12px; font-weight: 700; white-space: nowrap; }
   .btn-info { background: #eff6ff; color: var(--navy); border: 1px solid #bfdbfe; }
   .btn-danger, button.btn-danger, [class*="danger"], [data-action*="hapus"] {
     background: var(--danger) !important;
@@ -500,11 +507,6 @@ body {
   }
   .btn-danger *, button.btn-danger *, [class*="danger"] * {
     color: #ffffff !important;
-  }
-  nav, .bottom-nav, .tabbar, [class*="bottom-bar"] {
-    backdrop-filter: blur(10px);
-    background: rgba(255,255,255,.94) !important;
-    border-top: 1px solid var(--border) !important;
   }
 </style>
 </head>
@@ -2354,11 +2356,21 @@ body {
     { id: "filterYear",    label: "Tahun" },
     { id: "filterMonth",   label: "Bulan" }
   ];
+  function collapseGridParentIfEmpty(el){
+    const p = el && el.parentElement;
+    if (!p || p.dataset.chipGridFixed) return;
+    const cs = getComputedStyle(p);
+    if (cs.display === "grid") {
+      p.style.gridTemplateColumns = "minmax(0, 1fr)";
+      p.dataset.chipGridFixed = "1";
+    }
+  }
   function buildChips(cfg){
     const sel = document.getElementById(cfg.id);
     if (!sel || sel.dataset.chipReady) return;
     sel.dataset.chipReady = "1";
     sel.classList.add("toko-filter-hidden");
+    collapseGridParentIfEmpty(sel);
     const grp = document.createElement("div");
     grp.className = "toko-chip-group";
     grp.dataset.forSelect = cfg.id;
@@ -2377,6 +2389,7 @@ body {
         sel.value = opt.value;
         sel.dispatchEvent(new Event("change", { bubbles: true }));
         if (typeof renderHistory === "function") renderHistory();
+        if (typeof applyDateFilter === "function") applyDateFilter();
         syncChips();
         btn.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
       });
@@ -2396,9 +2409,21 @@ body {
       });
     });
   }
+  function wireDateButtons(){
+    const r = document.getElementById("btnFltReset");
+    if (r && !r.dataset.wired) {
+      r.dataset.wired = "1";
+      r.addEventListener("click", () => {
+        const d1 = document.getElementById("fltTglDari"); if (d1) d1.value = "";
+        const d2 = document.getElementById("fltTglSampai"); if (d2) d2.value = "";
+        if (typeof applyDateFilter === "function") applyDateFilter();
+      });
+    }
+  }
   function init(){
     CONFIG.forEach(buildChips);
     syncChips();
+    wireDateButtons();
   }
   if (typeof window.resetHistoryFilters === "function" && !window.resetHistoryFilters._chipWrapped) {
     const origReset = window.resetHistoryFilters;
@@ -2406,6 +2431,7 @@ body {
       origReset();
       const d1 = document.getElementById("fltTglDari"); if (d1) d1.value = "";
       const d2 = document.getElementById("fltTglSampai"); if (d2) d2.value = "";
+      if (typeof renderHistory === "function") renderHistory();
       if (typeof applyDateFilter === "function") applyDateFilter();
       syncChips();
     };
@@ -2466,11 +2492,21 @@ body {
     { id: "filterYear",    label: "Tahun" },
     { id: "filterMonth",   label: "Bulan" }
   ];
+  function collapseGridParentIfEmpty(el){
+    const p = el && el.parentElement;
+    if (!p || p.dataset.chipGridFixed) return;
+    const cs = getComputedStyle(p);
+    if (cs.display === "grid") {
+      p.style.gridTemplateColumns = "minmax(0, 1fr)";
+      p.dataset.chipGridFixed = "1";
+    }
+  }
   function buildChips(cfg){
     const sel = document.getElementById(cfg.id);
     if (!sel || sel.dataset.chipReady) return;
     sel.dataset.chipReady = "1";
     sel.classList.add("toko-filter-hidden");
+    collapseGridParentIfEmpty(sel);
     const grp = document.createElement("div");
     grp.className = "toko-chip-group";
     grp.dataset.forSelect = cfg.id;
@@ -2489,6 +2525,7 @@ body {
         sel.value = opt.value;
         sel.dispatchEvent(new Event("change", { bubbles: true }));
         if (typeof renderHistory === "function") renderHistory();
+        if (typeof applyDateFilter === "function") applyDateFilter();
         syncChips();
         btn.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
       });
@@ -2508,9 +2545,21 @@ body {
       });
     });
   }
+  function wireDateButtons(){
+    const r = document.getElementById("btnFltReset");
+    if (r && !r.dataset.wired) {
+      r.dataset.wired = "1";
+      r.addEventListener("click", () => {
+        const d1 = document.getElementById("fltTglDari"); if (d1) d1.value = "";
+        const d2 = document.getElementById("fltTglSampai"); if (d2) d2.value = "";
+        if (typeof applyDateFilter === "function") applyDateFilter();
+      });
+    }
+  }
   function init(){
     CONFIG.forEach(buildChips);
     syncChips();
+    wireDateButtons();
   }
   if (typeof window.resetHistoryFilters === "function" && !window.resetHistoryFilters._chipWrapped) {
     const origReset = window.resetHistoryFilters;
@@ -2518,6 +2567,7 @@ body {
       origReset();
       const d1 = document.getElementById("fltTglDari"); if (d1) d1.value = "";
       const d2 = document.getElementById("fltTglSampai"); if (d2) d2.value = "";
+      if (typeof renderHistory === "function") renderHistory();
       if (typeof applyDateFilter === "function") applyDateFilter();
       syncChips();
     };
@@ -2541,11 +2591,21 @@ body {
     { id: "filterYear",    label: "Tahun" },
     { id: "filterMonth",   label: "Bulan" }
   ];
+  function collapseGridParentIfEmpty(el){
+    const p = el && el.parentElement;
+    if (!p || p.dataset.chipGridFixed) return;
+    const cs = getComputedStyle(p);
+    if (cs.display === "grid") {
+      p.style.gridTemplateColumns = "minmax(0, 1fr)";
+      p.dataset.chipGridFixed = "1";
+    }
+  }
   function buildChips(cfg){
     const sel = document.getElementById(cfg.id);
     if (!sel || sel.dataset.chipReady) return;
     sel.dataset.chipReady = "1";
     sel.classList.add("toko-filter-hidden");
+    collapseGridParentIfEmpty(sel);
     const grp = document.createElement("div");
     grp.className = "toko-chip-group";
     grp.dataset.forSelect = cfg.id;
@@ -2564,6 +2624,7 @@ body {
         sel.value = opt.value;
         sel.dispatchEvent(new Event("change", { bubbles: true }));
         if (typeof renderHistory === "function") renderHistory();
+        if (typeof applyDateFilter === "function") applyDateFilter();
         syncChips();
         btn.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
       });
@@ -2583,9 +2644,21 @@ body {
       });
     });
   }
+  function wireDateButtons(){
+    const r = document.getElementById("btnFltReset");
+    if (r && !r.dataset.wired) {
+      r.dataset.wired = "1";
+      r.addEventListener("click", () => {
+        const d1 = document.getElementById("fltTglDari"); if (d1) d1.value = "";
+        const d2 = document.getElementById("fltTglSampai"); if (d2) d2.value = "";
+        if (typeof applyDateFilter === "function") applyDateFilter();
+      });
+    }
+  }
   function init(){
     CONFIG.forEach(buildChips);
     syncChips();
+    wireDateButtons();
   }
   if (typeof window.resetHistoryFilters === "function" && !window.resetHistoryFilters._chipWrapped) {
     const origReset = window.resetHistoryFilters;
@@ -2593,6 +2666,7 @@ body {
       origReset();
       const d1 = document.getElementById("fltTglDari"); if (d1) d1.value = "";
       const d2 = document.getElementById("fltTglSampai"); if (d2) d2.value = "";
+      if (typeof renderHistory === "function") renderHistory();
       if (typeof applyDateFilter === "function") applyDateFilter();
       syncChips();
     };
@@ -2616,11 +2690,21 @@ body {
     { id: "filterYear",    label: "Tahun" },
     { id: "filterMonth",   label: "Bulan" }
   ];
+  function collapseGridParentIfEmpty(el){
+    const p = el && el.parentElement;
+    if (!p || p.dataset.chipGridFixed) return;
+    const cs = getComputedStyle(p);
+    if (cs.display === "grid") {
+      p.style.gridTemplateColumns = "minmax(0, 1fr)";
+      p.dataset.chipGridFixed = "1";
+    }
+  }
   function buildChips(cfg){
     const sel = document.getElementById(cfg.id);
     if (!sel || sel.dataset.chipReady) return;
     sel.dataset.chipReady = "1";
     sel.classList.add("toko-filter-hidden");
+    collapseGridParentIfEmpty(sel);
     const grp = document.createElement("div");
     grp.className = "toko-chip-group";
     grp.dataset.forSelect = cfg.id;
@@ -2639,6 +2723,7 @@ body {
         sel.value = opt.value;
         sel.dispatchEvent(new Event("change", { bubbles: true }));
         if (typeof renderHistory === "function") renderHistory();
+        if (typeof applyDateFilter === "function") applyDateFilter();
         syncChips();
         btn.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
       });
@@ -2658,9 +2743,21 @@ body {
       });
     });
   }
+  function wireDateButtons(){
+    const r = document.getElementById("btnFltReset");
+    if (r && !r.dataset.wired) {
+      r.dataset.wired = "1";
+      r.addEventListener("click", () => {
+        const d1 = document.getElementById("fltTglDari"); if (d1) d1.value = "";
+        const d2 = document.getElementById("fltTglSampai"); if (d2) d2.value = "";
+        if (typeof applyDateFilter === "function") applyDateFilter();
+      });
+    }
+  }
   function init(){
     CONFIG.forEach(buildChips);
     syncChips();
+    wireDateButtons();
   }
   if (typeof window.resetHistoryFilters === "function" && !window.resetHistoryFilters._chipWrapped) {
     const origReset = window.resetHistoryFilters;
@@ -2668,6 +2765,7 @@ body {
       origReset();
       const d1 = document.getElementById("fltTglDari"); if (d1) d1.value = "";
       const d2 = document.getElementById("fltTglSampai"); if (d2) d2.value = "";
+      if (typeof renderHistory === "function") renderHistory();
       if (typeof applyDateFilter === "function") applyDateFilter();
       syncChips();
     };
@@ -2719,11 +2817,21 @@ body {
     { id: "filterYear",    label: "Tahun" },
     { id: "filterMonth",   label: "Bulan" }
   ];
+  function collapseGridParentIfEmpty(el){
+    const p = el && el.parentElement;
+    if (!p || p.dataset.chipGridFixed) return;
+    const cs = getComputedStyle(p);
+    if (cs.display === "grid") {
+      p.style.gridTemplateColumns = "minmax(0, 1fr)";
+      p.dataset.chipGridFixed = "1";
+    }
+  }
   function buildChips(cfg){
     const sel = document.getElementById(cfg.id);
     if (!sel || sel.dataset.chipReady) return;
     sel.dataset.chipReady = "1";
     sel.classList.add("toko-filter-hidden");
+    collapseGridParentIfEmpty(sel);
     const grp = document.createElement("div");
     grp.className = "toko-chip-group";
     grp.dataset.forSelect = cfg.id;
@@ -2742,6 +2850,7 @@ body {
         sel.value = opt.value;
         sel.dispatchEvent(new Event("change", { bubbles: true }));
         if (typeof renderHistory === "function") renderHistory();
+        if (typeof applyDateFilter === "function") applyDateFilter();
         syncChips();
         btn.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
       });
@@ -2761,9 +2870,21 @@ body {
       });
     });
   }
+  function wireDateButtons(){
+    const r = document.getElementById("btnFltReset");
+    if (r && !r.dataset.wired) {
+      r.dataset.wired = "1";
+      r.addEventListener("click", () => {
+        const d1 = document.getElementById("fltTglDari"); if (d1) d1.value = "";
+        const d2 = document.getElementById("fltTglSampai"); if (d2) d2.value = "";
+        if (typeof applyDateFilter === "function") applyDateFilter();
+      });
+    }
+  }
   function init(){
     CONFIG.forEach(buildChips);
     syncChips();
+    wireDateButtons();
   }
   if (typeof window.resetHistoryFilters === "function" && !window.resetHistoryFilters._chipWrapped) {
     const origReset = window.resetHistoryFilters;
@@ -2771,6 +2892,7 @@ body {
       origReset();
       const d1 = document.getElementById("fltTglDari"); if (d1) d1.value = "";
       const d2 = document.getElementById("fltTglSampai"); if (d2) d2.value = "";
+      if (typeof renderHistory === "function") renderHistory();
       if (typeof applyDateFilter === "function") applyDateFilter();
       syncChips();
     };
