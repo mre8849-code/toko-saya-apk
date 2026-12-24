@@ -1862,23 +1862,6 @@ body {
   <h3 style="margin:0 0 10px;">Sinkronisasi & Backup Excel</h3>
   <div style="display:grid;gap:8px;margin-bottom:12px;">
     <label style="font-size:13px;">Nama Toko
-      <input id="cfgNamaToko" type="text" placeholder="TOKO SAYA" style="width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:8px;">
-    </label>
-    <label style="font-size:13px;">Kanal / Aplikasi Utama
-      <select id="cfgSumber" style="width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:8px;">
-        <option value="Pojok Bayar">Pojok Bayar</option>
-        <option value="AeMitra">AeMitra</option>
-        <option value="BRImo">BRImo</option>
-        <option value="SeaBank">SeaBank</option>
-      </select>
-    </label>
-    <label style="font-size:13px;">Admin / Margin Default (Rp)
-      <input id="cfgAdmin" type="number" value="2000" style="width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:8px;">
-    </label>
-    <label style="font-size:13px;">Catatan Setoran Mingguan / Tabungan
-      <input id="cfgTabungan" type="text" placeholder="Contoh: Setoran mingguan / myBCA" style="width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:8px;">
-    </label>
-  </div>
   <div style="display:flex;gap:8px;flex-wrap:wrap;">
     <button type="button" onclick="simpanSinkronToko()" style="padding:10px 14px;border:0;border-radius:8px;background:#0f172a;color:#fff;">Simpan & Sync</button>
     <button type="button" onclick="exportExcelRekapToko()" style="padding:10px 14px;border:0;border-radius:8px;background:#15803d;color:#fff;">Backup Excel (.xls)</button>
@@ -3208,22 +3191,7 @@ body {
   <h3 style="margin:0 0 10px;">Pengaturan </body> Backup Excel</h3>
   <div style="display:grid;gap:8px;margin-bottom:12px;">
     <label style="font-size:13px;">Nama Toko
-      <input id="cfgNamaToko" type="text" placeholder="TOKO SAYA" style="width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:8px;">
-    </label>
-    <label style="font-size:13px;">Sumber Utama
-      <select id="cfgSumber" style="width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:8px;">
-        <option value="Pojok Bayar">Pojok Bayar</option>
-        <option value="AeMitra">AeMitra</option>
-        <option value="BRImo">BRImo</option>
-        <option value="SeaBank">SeaBank</option>
-      </select>
-    </label>
-    <label style="font-size:13px;">Margin / Admin Default (Rp)
-      <input id="cfgAdmin" type="number" value="2000" style="width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:8px;">
-    </label>
-  </div>
   <div style="display:flex;gap:8px;flex-wrap:wrap;">
-    <button type="button" onclick="simpanPengaturanToko()" style="padding:10px 14px;border:0;border-radius:8px;background:#0f172a;color:#fff;">Simpan Pengaturan</button>
     <button type="button" onclick="exportExcelToko()" style="padding:10px 14px;border:0;border-radius:8px;background:#15803d;color:#fff;">Backup Excel (.xls)</button>
   </div>
 </div>
