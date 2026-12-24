@@ -5,7 +5,7 @@
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#1B365D">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>TOKO SAYA v7.2 - Kasir Pulsa, PPOB, E-Wallet & Tarik Tunai</title>
+<title>TOKO SAYA v7.3 - Kasir Pulsa, PPOB, E-Wallet & Tarik Tunai</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onerror="window.__sbLoadError=true"></script>
 <script>
   window.__bootErrors = [];
@@ -855,7 +855,7 @@
     </div>
 
     <div style="margin-top:10px; padding-top:10px; border-top:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; gap:8px;">
-      <span id="cfgMetaInfo" style="font-size:11px; color:var(--muted);">v7.2</span>
+      <span id="cfgMetaInfo" style="font-size:11px; color:var(--muted);">v7.3</span>
       <button type="button" class="btn btn-sm btn-danger" onclick="lockAppNow()">Kunci Layar</button>
     </div>
     <button type="button" class="btn btn-outline" style="width:100%; margin-top:8px;" onclick="closeSettingsModal()">Tutup</button>
@@ -2082,7 +2082,7 @@
     const info = document.getElementById("cfgMetaInfo");
     if (info) {
       const capOk = !!(window.Capacitor && typeof window.Capacitor.isNativePlatform === "function" && window.Capacitor.isNativePlatform());
-      info.textContent = `v7.2 • ${capOk ? "Capacitor Native" : "Web/Browser"}`;
+      info.textContent = `v7.3 • ${capOk ? "Capacitor Native" : "Web/Browser"}`;
     }
   }
   function openSettingsModal() {
@@ -2114,12 +2114,16 @@
     showToast("Pengaturan tersimpan!");
   }
   function exportBackupJSONFile() {
-    const payload = JSON.stringify(
-      { saldoConfig, products, transactions, settings: appSettings, version: 5, exportedAt: new Date().toISOString() },
-      null,
-      2
-    );
-    saveFileNativeOrWeb(`Backup_TOKO_SAYA_${getTodayStr()}.json`, payload, "application/json;charset=utf-8;", "Backup JSON tersimpan!");
+    try {
+      const payload = JSON.stringify(
+        { saldoConfig, products, transactions, settings: appSettings, version: 5, exportedAt: new Date().toISOString() },
+        null,
+        2
+      );
+      saveFileNativeOrWeb(`Backup_TOKO_SAYA_${getTodayStr()}.json`, payload, "application/json;charset=utf-8;", "Backup JSON tersimpan!");
+    } catch (err) {
+      notifyExport("Gagal backup JSON: " + (err && err.message ? err.message : err), true);
+    }
   }
   function lockAppNow() {
     closeSettingsModal();
@@ -2143,63 +2147,97 @@
     }
     return btoa(bin);
   }
+  function notifyExport(msg, isError = false) {
+    try {
+      showToast(msg);
+    } catch (_) {}
+    if (isError) {
+      try { alert(msg); } catch (_) {}
+    }
+  }
   async function saveFileNativeOrWeb(filename, content, mimeType, toastMsg) {
-    const { cap, Filesystem, Share } = getCapacitorPlugins() || {};
-    const isNative = !!(cap && typeof cap.isNativePlatform === "function" && cap.isNativePlatform());
-    if (isNative && Filesystem && typeof Filesystem.writeFile === "function") {
-      const preferred = (appSettings && appSettings.nativeDir) || "DOCUMENTS";
-      const directories = [...new Set([preferred, "DOCUMENTS", "DOWNLOADS", "EXTERNAL_STORAGE", "CACHE"])];
-      let lastErr = null;
-      for (const dir of directories) {
-        try {
-          const res = await Filesystem.writeFile({
-            path: filename,
-            data: base64FromUtf8(content),
-            directory: dir,
-            recursive: true
-          });
-          if (appSettings.autoShare !== false && Share && typeof Share.share === "function" && res && res.uri) {
-            try {
-              await Share.share({
-                title: filename,
-                text: filename,
-                url: res.uri,
-                dialogTitle: "Simpan / Bagikan File"
-              });
-            } catch (_) {}
+    try {
+      const { cap, Filesystem, Share } = getCapacitorPlugins() || {};
+      const isNative = !!(cap && typeof cap.isNativePlatform === "function" && cap.isNativePlatform());
+      let nativeErrMsg = "";
+
+      if (isNative && Filesystem && typeof Filesystem.writeFile === "function") {
+        const preferred = (appSettings && appSettings.nativeDir) || "DOCUMENTS";
+        const directories = [...new Set([preferred, "DOCUMENTS", "DOWNLOADS", "EXTERNAL_STORAGE", "CACHE"])];
+        for (const dir of directories) {
+          try {
+            const res = await Filesystem.writeFile({
+              path: filename,
+              data: base64FromUtf8(content),
+              directory: dir,
+              recursive: true
+            });
+            if (appSettings.autoShare !== false && Share && typeof Share.share === "function" && res && res.uri) {
+              try {
+                await Share.share({
+                  title: filename,
+                  text: filename,
+                  url: res.uri,
+                  dialogTitle: "Simpan / Bagikan File"
+                });
+              } catch (shareErr) {
+                console.warn("Share cancelled/failed:", shareErr);
+              }
+            }
+            notifyExport((toastMsg || "File tersimpan!") + ` (${dir})`);
+            return true;
+          } catch (err) {
+            nativeErrMsg = (err && err.message) ? err.message : String(err || "write failed");
+            console.warn("Native Filesystem write failed:", dir, err);
           }
-          showToast((toastMsg || "File tersimpan!") + ` (${dir})`);
-          return true;
-        } catch (err) {
-          lastErr = err;
         }
       }
-      if (lastErr) {
-        console.warn("Native Filesystem write failed:", lastErr);
-      }
-    }
 
-    const blob = new Blob([content], { type: mimeType });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = filename;
-    a.style.display = "none";
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 4000);
-
-    if (navigator.share && navigator.canShare) {
+      // Fallback Web / Blob download
       try {
-        const file = new File([blob], filename, { type: mimeType });
-        if (navigator.canShare({ files: [file] })) {
-          await navigator.share({ title: filename, files: [file] });
+        const blob = new Blob([content], { type: mimeType || "application/octet-stream" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        a.style.display = "none";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 4000);
+
+        if (navigator.share && navigator.canShare) {
+          try {
+            const file = new File([blob], filename, { type: mimeType || "application/octet-stream" });
+            if (navigator.canShare({ files: [file] })) {
+              await navigator.share({ title: filename, files: [file] });
+            }
+          } catch (_) {}
         }
-      } catch (_) {}
+        if (nativeErrMsg) {
+          notifyExport(`Native gagal (${nativeErrMsg}), coba unduh web: ${filename}`, true);
+        } else {
+          notifyExport(toastMsg || `File siap diunduh: ${filename}`);
+        }
+        return true;
+      } catch (blobErr) {
+        const msg = (blobErr && blobErr.message) ? blobErr.message : String(blobErr);
+        // Ultimate fallback: copy to clipboard
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+          try {
+            await navigator.clipboard.writeText(content);
+            notifyExport(`Gagal simpan file (${msg}). Isi disalin ke clipboard!`, true);
+            return true;
+          } catch (_) {}
+        }
+        notifyExport(`Gagal menyimpan ${filename}: ${msg}`, true);
+        return false;
+      }
+    } catch (outerErr) {
+      const msg = (outerErr && outerErr.message) ? outerErr.message : String(outerErr);
+      notifyExport(`Error ekspor: ${msg}`, true);
+      return false;
     }
-    showToast(toastMsg || "File siap diunduh!");
-    return true;
   }
 
   function exportCSV() {
