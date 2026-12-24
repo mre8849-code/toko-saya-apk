@@ -556,6 +556,9 @@ body {
 <style id="toko-only-sync-css">
   .toko-only-sync-hide { display: none !important; }
 </style>
+<style id="toko-hard-clean-css">
+  .toko-hide-force { display: none !important; visibility: hidden !important; height: 0 !important; overflow: hidden !important; }
+</style>
 </head>
 <body>
 
@@ -3295,6 +3298,48 @@ body {
     const obs = new MutationObserver(() => keepOnlySyncAndXlsx());
     obs.observe(document.body, { childList: true, subtree: true });
     setTimeout(() => obs.disconnect(), 4000);
+  }
+})();
+</script>
+<script id="toko-hard-clean-js">
+(function(){
+  function nukeUnwanted(){
+    const targets = ["Grafik Ringkas Kasir", "Pengaturan Backup Excel", "OMZET VS LABA+ADMIN", "PORSI KANAL & METODE"];
+    document.querySelectorAll("div,section,article,form,h1,h2,h3,h4,h5,p").forEach(el => {
+      if (el === document.body || el === document.documentElement) return;
+      const t = (el.textContent || "").trim();
+      if (!t) return;
+      const hit = targets.some(k => t === k || t.startsWith(k));
+      if (hit) {
+        const box = el.closest(".card,.panel,.box,section,.tab-pane,[id*=\"tab\"]") || el;
+        if (box && box !== document.body && !box.querySelector("#btnSimpanSync, [data-sync-card]")) {
+          box.classList.add("toko-hide-force");
+        } else {
+          el.classList.add("toko-hide-force");
+        }
+      }
+    });
+    document.querySelectorAll("button").forEach(btn => {
+      const t = (btn.textContent || "").trim();
+      if (t === "Segarkan" || t === "Simpan Pengaturan") {
+        btn.classList.add("toko-hide-force");
+      }
+    });
+    if (document.body) {
+      const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      const bad = [];
+      let n;
+      while ((n = w.nextNode())) {
+        const v = n.nodeValue || "";
+        if (v.includes("namaToko:") || v.includes("alert(\"Pengaturan tersimpan.\")")) bad.push(n);
+      }
+      bad.forEach(x => { x.nodeValue = ""; });
+    }
+  }
+  [0, 150, 500, 1200, 2500].forEach(ms => setTimeout(nukeUnwanted, ms));
+  if (typeof MutationObserver === "function" && document.body) {
+    const mo = new MutationObserver(() => nukeUnwanted());
+    mo.observe(document.body, { childList: true, subtree: true });
   }
 })();
 </script>
