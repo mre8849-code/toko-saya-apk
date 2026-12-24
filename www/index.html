@@ -5,7 +5,7 @@
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#1B365D">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>TOKO SAYA v7.1 - Kasir Pulsa, PPOB, E-Wallet & Tarik Tunai</title>
+<title>TOKO SAYA v7.2 - Kasir Pulsa, PPOB, E-Wallet & Tarik Tunai</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onerror="window.__sbLoadError=true"></script>
 <script>
   window.__bootErrors = [];
@@ -730,6 +730,7 @@
   <div class="header-actions">
     <button type="button" id="btnCloudAuth" class="header-btn" onclick="openCloudModal()">Cloud</button>
     <button type="button" id="btnCloudSync" class="header-btn" onclick="syncCloudNow()">Sync</button>
+    <button type="button" id="btnSettings" class="header-btn" onclick="openSettingsModal()">Setelan</button>
     <div id="cloudStatusBadge" class="header-badge">Offline</div>
   </div>
 </header>
@@ -794,6 +795,73 @@
     <button type="button" class="btn btn-outline" style="width:100%; margin-top:10px;" onclick="closeCloudModal()">Tutup</button>
   </div>
 </div>
+
+<!-- MODAL PENGATURAN -->
+<div id="settingsModal" class="modal-backdrop">
+  <div class="receipt-box">
+    <div style="font-weight:800; font-size:15px; color:var(--primary); margin-bottom:4px;">Pengaturan Aplikasi</div>
+    <p style="font-size:12px; color:var(--muted); margin-bottom:12px;">Atur nama konter, default akun, auto-logout, dan penyimpanan file.</p>
+
+    <div class="form-group">
+      <label for="cfgStoreName">Nama Header Struk</label>
+      <input type="text" id="cfgStoreName" placeholder="TOKO SAYA">
+    </div>
+
+    <div class="grid-2">
+      <div class="form-group">
+        <label for="cfgDefaultServer">Default Akun Server</label>
+        <select id="cfgDefaultServer">
+          <option value="POJOK_BAYAR">Pojok Bayar</option>
+          <option value="AEMITRA">AeMitra</option>
+          <option value="BRIMO">BRImo</option>
+          <option value="SEABANK">SeaBank</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="cfgDefaultPay">Default Pembayaran</label>
+        <select id="cfgDefaultPay">
+          <option value="Cash">Cash (Uang Laci)</option>
+          <option value="BRIMO">Transfer / QRIS → BRImo</option>
+          <option value="SEABANK">Transfer / QRIS → SeaBank</option>
+          <option value="Hutang">Hutang (Belum Bayar)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="form-group">
+        <label for="cfgIdleMinutes">Auto-Logout (Menit)</label>
+        <input type="number" id="cfgIdleMinutes" min="1" max="120" value="5">
+      </div>
+      <div class="form-group">
+        <label for="cfgNativeDir">Folder Native Prioritas</label>
+        <select id="cfgNativeDir">
+          <option value="DOCUMENTS">DOCUMENTS</option>
+          <option value="DOWNLOADS">DOWNLOADS</option>
+          <option value="EXTERNAL_STORAGE">EXTERNAL_STORAGE</option>
+          <option value="CACHE">CACHE</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-group" style="display:flex; align-items:center; gap:8px;">
+      <input type="checkbox" id="cfgAutoShare" style="width:auto;">
+      <label for="cfgAutoShare" style="margin:0; font-size:12px;">Buka menu Share/Simpan setelah ekspor native</label>
+    </div>
+
+    <div class="modal-actions" style="margin-top:8px;">
+      <button type="button" class="btn btn-primary btn-sm" style="padding:10px;" onclick="saveSettingsModal()">Simpan</button>
+      <button type="button" class="btn btn-sm" style="padding:10px; background:#0F766E;" onclick="exportBackupJSONFile()">Backup .JSON</button>
+    </div>
+
+    <div style="margin-top:10px; padding-top:10px; border-top:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; gap:8px;">
+      <span id="cfgMetaInfo" style="font-size:11px; color:var(--muted);">v7.2</span>
+      <button type="button" class="btn btn-sm btn-danger" onclick="lockAppNow()">Kunci Layar</button>
+    </div>
+    <button type="button" class="btn btn-outline" style="width:100%; margin-top:8px;" onclick="closeSettingsModal()">Tutup</button>
+  </div>
+</div>
+
 
 <!-- MODAL SALDO AWAL -->
 <div id="saldoModal" class="modal-backdrop">
@@ -1774,8 +1842,8 @@
 
   function openReceipt(t) {
     activeReceiptText = t.jenis === "TARIK_TUNAI"
-      ? ["        TOKO SAYA        ", "   BUKTI TARIK TUNAI     ", "-------------------------", `Tgl    : ${t.tanggal}`, `Tarik  : ${formatRp(t.modal)}`, `Admin  : ${formatRp(t.laba)}`, `Total  : ${formatRp(t.jual)}`, `Via    : ${t.metode}`, t.catatan ? `Info   : ${t.catatan}` : null, "-------------------------"].filter(Boolean).join("\n")
-      : ["        TOKO SAYA        ", "-------------------------", `Tgl    : ${t.tanggal}`, `Layanan: ${t.nama}`, `Harga  : ${formatRp(t.jual)}`, `Bayar  : ${t.metode} (${t.status})`, t.catatan ? `Info   : ${t.catatan}` : null, "-------------------------"].filter(Boolean).join("\n");
+      ? [String((appSettings && appSettings.storeName) || "TOKO SAYA").padStart(16, " "), "   BUKTI TARIK TUNAI     ", "-------------------------", `Tgl    : ${t.tanggal}`, `Tarik  : ${formatRp(t.modal)}`, `Admin  : ${formatRp(t.laba)}`, `Total  : ${formatRp(t.jual)}`, `Via    : ${t.metode}`, t.catatan ? `Info   : ${t.catatan}` : null, "-------------------------"].filter(Boolean).join("\n")
+      : [String((appSettings && appSettings.storeName) || "TOKO SAYA").padStart(16, " "), "-------------------------", `Tgl    : ${t.tanggal}`, `Layanan: ${t.nama}`, `Harga  : ${formatRp(t.jual)}`, `Bayar  : ${t.metode} (${t.status})`, t.catatan ? `Info   : ${t.catatan}` : null, "-------------------------"].filter(Boolean).join("\n");
     document.getElementById("receiptContent").textContent = activeReceiptText;
     document.getElementById("receiptModal").classList.add("open");
   }
@@ -1981,6 +2049,159 @@
     }).join("");
   }
 
+
+
+  const SETTINGS_KEY = "tokosaya_settings_v1";
+  const DEFAULT_SETTINGS = {
+    storeName: "TOKO SAYA",
+    defaultServer: "POJOK_BAYAR",
+    defaultPay: "Cash",
+    idleMinutes: 5,
+    nativeDir: "DOCUMENTS",
+    autoShare: true
+  };
+  let appSettings = loadSettings();
+  function loadSettings() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(SETTINGS_KEY) || "{}");
+      return { ...DEFAULT_SETTINGS, ...(raw && typeof raw === "object" ? raw : {}) };
+    } catch (_) {
+      return { ...DEFAULT_SETTINGS };
+    }
+  }
+  function applySettingsToUI() {
+    const s = appSettings;
+    const srvPrd = document.getElementById("sumberAkunPrd");
+    const srvNp = document.getElementById("npSumber");
+    const payPrd = document.getElementById("metodeBayar");
+    const payNp = document.getElementById("npBayar");
+    if (srvPrd && DEFAULT_SETTINGS.defaultServer) srvPrd.value = s.defaultServer || "POJOK_BAYAR";
+    if (srvNp && DEFAULT_SETTINGS.defaultServer) srvNp.value = s.defaultServer || "POJOK_BAYAR";
+    if (payPrd && s.defaultPay) payPrd.value = s.defaultPay;
+    if (payNp && s.defaultPay) payNp.value = s.defaultPay;
+    const info = document.getElementById("cfgMetaInfo");
+    if (info) {
+      const capOk = !!(window.Capacitor && typeof window.Capacitor.isNativePlatform === "function" && window.Capacitor.isNativePlatform());
+      info.textContent = `v7.2 • ${capOk ? "Capacitor Native" : "Web/Browser"}`;
+    }
+  }
+  function openSettingsModal() {
+    applySettingsToUI();
+    document.getElementById("cfgStoreName").value = appSettings.storeName || "TOKO SAYA";
+    document.getElementById("cfgDefaultServer").value = appSettings.defaultServer || "POJOK_BAYAR";
+    document.getElementById("cfgDefaultPay").value = appSettings.defaultPay || "Cash";
+    document.getElementById("cfgIdleMinutes").value = Number(appSettings.idleMinutes || 5);
+    document.getElementById("cfgNativeDir").value = appSettings.nativeDir || "DOCUMENTS";
+    document.getElementById("cfgAutoShare").checked = appSettings.autoShare !== false;
+    document.getElementById("settingsModal").classList.add("open");
+  }
+  function closeSettingsModal() {
+    document.getElementById("settingsModal").classList.remove("open");
+  }
+  function saveSettingsModal() {
+    appSettings = {
+      storeName: (document.getElementById("cfgStoreName").value || "TOKO SAYA").trim(),
+      defaultServer: document.getElementById("cfgDefaultServer").value || "POJOK_BAYAR",
+      defaultPay: document.getElementById("cfgDefaultPay").value || "Cash",
+      idleMinutes: Math.max(1, Math.min(120, Number(document.getElementById("cfgIdleMinutes").value || 5))),
+      nativeDir: document.getElementById("cfgNativeDir").value || "DOCUMENTS",
+      autoShare: !!document.getElementById("cfgAutoShare").checked
+    };
+    localStorage.setItem(SETTINGS_KEY, JSON.stringify(appSettings));
+    applySettingsToUI();
+    initIdleAutoLogout(appSettings.idleMinutes);
+    closeSettingsModal();
+    showToast("Pengaturan tersimpan!");
+  }
+  function exportBackupJSONFile() {
+    const payload = JSON.stringify(
+      { saldoConfig, products, transactions, settings: appSettings, version: 5, exportedAt: new Date().toISOString() },
+      null,
+      2
+    );
+    saveFileNativeOrWeb(`Backup_TOKO_SAYA_${getTodayStr()}.json`, payload, "application/json;charset=utf-8;", "Backup JSON tersimpan!");
+  }
+  function lockAppNow() {
+    closeSettingsModal();
+    showSplashLoginPrompt("Layar dikunci. Silakan login atau lanjut offline.");
+  }
+
+  function getCapacitorPlugins() {
+    const cap = window.Capacitor;
+    if (!cap) return null;
+    const plugins = cap.Plugins || {};
+    const Filesystem = plugins.Filesystem || cap.Filesystem || null;
+    const Share = plugins.Share || cap.Share || null;
+    return { cap, Filesystem, Share };
+  }
+  function base64FromUtf8(text) {
+    const bytes = new TextEncoder().encode(text);
+    let bin = "";
+    const chunk = 0x8000;
+    for (let i = 0; i < bytes.length; i += chunk) {
+      bin += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+    }
+    return btoa(bin);
+  }
+  async function saveFileNativeOrWeb(filename, content, mimeType, toastMsg) {
+    const { cap, Filesystem, Share } = getCapacitorPlugins() || {};
+    const isNative = !!(cap && typeof cap.isNativePlatform === "function" && cap.isNativePlatform());
+    if (isNative && Filesystem && typeof Filesystem.writeFile === "function") {
+      const preferred = (appSettings && appSettings.nativeDir) || "DOCUMENTS";
+      const directories = [...new Set([preferred, "DOCUMENTS", "DOWNLOADS", "EXTERNAL_STORAGE", "CACHE"])];
+      let lastErr = null;
+      for (const dir of directories) {
+        try {
+          const res = await Filesystem.writeFile({
+            path: filename,
+            data: base64FromUtf8(content),
+            directory: dir,
+            recursive: true
+          });
+          if (appSettings.autoShare !== false && Share && typeof Share.share === "function" && res && res.uri) {
+            try {
+              await Share.share({
+                title: filename,
+                text: filename,
+                url: res.uri,
+                dialogTitle: "Simpan / Bagikan File"
+              });
+            } catch (_) {}
+          }
+          showToast((toastMsg || "File tersimpan!") + ` (${dir})`);
+          return true;
+        } catch (err) {
+          lastErr = err;
+        }
+      }
+      if (lastErr) {
+        console.warn("Native Filesystem write failed:", lastErr);
+      }
+    }
+
+    const blob = new Blob([content], { type: mimeType });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    a.style.display = "none";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 4000);
+
+    if (navigator.share && navigator.canShare) {
+      try {
+        const file = new File([blob], filename, { type: mimeType });
+        if (navigator.canShare({ files: [file] })) {
+          await navigator.share({ title: filename, files: [file] });
+        }
+      } catch (_) {}
+    }
+    showToast(toastMsg || "File siap diunduh!");
+    return true;
+  }
+
   function exportCSV() {
     try {
       if (!Array.isArray(transactions) || !transactions.length) {
@@ -2004,28 +2225,7 @@
       });
       const csvContent = "\uFEFF" + rows.join("\n");
       const filename = `Laporan_TOKO_SAYA_${getTodayStr()}.csv`;
-      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
-      const url = URL.createObjectURL(blob);
-
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = filename;
-      a.style.display = "none";
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-
-      setTimeout(() => {
-        try { URL.revokeObjectURL(url); } catch (_) {}
-      }, 4000);
-
-      if (navigator.share && navigator.canShare) {
-        const file = new File([blob], filename, { type: "text/csv;charset=utf-8;" });
-        if (navigator.canShare({ files: [file] })) {
-          navigator.share({ title: filename, files: [file] }).catch(() => {});
-        }
-      }
-      showToast("CSV siap diunduh / dibagikan!");
+      saveFileNativeOrWeb(filename, csvContent, "text/csv;charset=utf-8;", "CSV tersimpan / siap dibagikan!");
     } catch (err) {
       try {
         const fallbackRows = ["Tanggal,Jenis,Nama_Transaksi,Akun_Sumber,Modal_Atau_Tarik,Total_Bayar,Laba_Admin,Metode,Status,Catatan"];
@@ -2161,17 +2361,7 @@ ${buildSheet("Produk", prdRows)}
 ${buildSheet("Transaksi", trxRows)}
 </Workbook>`;
       const filename = `Backup_TOKO_SAYA_${getTodayStr()}.xls`;
-      const blob = new Blob(["﻿" + xml], { type: "application/vnd.ms-excel;charset=utf-8;" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = filename;
-      a.style.display = "none";
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 4000);
-      showToast("Backup Excel (.xls) diunduh!");
+      saveFileNativeOrWeb(filename, "\uFEFF" + xml, "application/vnd.ms-excel;charset=utf-8;", "Backup Excel (.xls) tersimpan!");
     } catch (err) {
       alert("Gagal membuat backup Excel: " + (err?.message || err));
     }
@@ -2417,7 +2607,8 @@ Cancel = Gabungkan dengan riwayat yang ada`);
       showSplashLoginPrompt("SDK offline, lanjutkan mode lokal");
     }
 
-    initIdleAutoLogout(5);
+    applySettingsToUI();
+    initIdleAutoLogout(appSettings.idleMinutes);
 
     window.addEventListener("online", () => {
       updateCloudUI();
