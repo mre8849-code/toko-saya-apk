@@ -562,6 +562,9 @@ body {
 <style id="toko-panel-off">
   #toko-grafik-panel, .toko-excel-settings-hidden, .toko-hide-force { display: none !important; }
 </style>
+<style id="toko-final-clean-css">
+  .toko-nuke { display: none !important; }
+</style>
 </head>
 <body>
 
@@ -3355,6 +3358,54 @@ body {
   hidePanel();
   setTimeout(hidePanel, 300);
   setTimeout(hidePanel, 1200);
+})();
+</script>
+<script id="toko-final-clean-js">
+(function(){
+  function isLastTabActive(){
+    const btns = Array.from(document.querySelectorAll("button, a, [role=tab]")).filter(el => {
+      const t = (el.textContent || "").trim();
+      return t === "Kasir" || t === "Riwayat & Hutang" || t === "Harga & Data";
+    });
+    const lastBtn = btns.find(b => (b.textContent || "").trim() === "Harga & Data");
+    if (!lastBtn) return true;
+    const r = lastBtn.getBoundingClientRect();
+    const bar = document.querySelector("div[style*=\"border-top\"]") || lastBtn.parentElement;
+    const ind = bar && bar.querySelector("[style*=\"background\"]");
+    if (lastBtn.classList.contains("active") || lastBtn.getAttribute("aria-selected") === "true") return true;
+    return !!(ind && Math.abs(ind.getBoundingClientRect().left - r.left) < 40);
+  }
+  function cleanNow(){
+    const onLast = isLastTabActive();
+    document.querySelectorAll("div,section,form,article").forEach(el => {
+      if (el === document.body || el === document.documentElement) return;
+      const t = (el.textContent || "");
+      const isSync = t.includes("Sinkronisasi & Backup Excel") && t.includes("Backup Excel (.xlsx)") && !t.includes("Pengaturan Backup Excel");
+      if (isSync && el.offsetHeight < 520) {
+        el.classList.toggle("toko-nuke", !onLast);
+      }
+      const isLegacy = t.includes("Pengaturan Backup Excel") && t.includes("Simpan Pengaturan") && el.offsetHeight < 650;
+      if (isLegacy) {
+        el.classList.add("toko-nuke");
+      }
+    });
+    if (document.body) {
+      const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      let n;
+      while ((n = w.nextNode())) {
+        const v = n.nodeValue || "";
+        if (v.includes("namaToko:") || v.includes("alert(\"Pengaturan tersimpan.\")")) {
+          n.nodeValue = "";
+        }
+      }
+    }
+  }
+  [0, 150, 500, 1200].forEach(ms => setTimeout(cleanNow, ms));
+  document.addEventListener("click", () => setTimeout(cleanNow, 80), true);
+  if (typeof MutationObserver === "function" && document.body) {
+    const mo = new MutationObserver(() => cleanNow());
+    mo.observe(document.body, { childList: true, subtree: true });
+  }
 })();
 </script>
   <h3 style="margin:0 0 10px;">Pengaturan </body> Backup Excel</h3>
