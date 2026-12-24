@@ -1444,6 +1444,9 @@ body {
     document.getElementById("filterMonth").value = "";
     document.getElementById("filterDate").value = "";
     renderHistory();
+  const d1 = document.getElementById("fltTglDari"); if (d1) d1.value = "";
+  const d2 = document.getElementById("fltTglSampai"); if (d2) d2.value = "";
+  if (typeof applyDateFilter === "function") applyDateFilter();
   }
   function lunasiHutang(id) {
     const idx = transactions.findIndex(t => t.id === id);
