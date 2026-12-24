@@ -1,20 +1,15 @@
-name: Build Android APK
+name: Build Android Apk
 
 on:
   push:
-    branches: [main]
+    branches:
+      - main
   workflow_dispatch:
-
-permissions:
-  contents: read
-
-concurrency:
-  group: android-build-${{ github.ref }}
-  cancel-in-progress: true
 
 jobs:
   build-apk:
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -30,20 +25,10 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Cache Gradle packages & wrapper
-        uses: actions/cache@v4
-        with:
-          path: |
-            ~/.gradle/caches
-            ~/.gradle/wrapper
-          key: gradle-${{ runner.os }}-${{ hashFiles('android/**/*.gradle*', 'android/gradle/wrapper/gradle-wrapper.properties') }}
-          restore-keys: |
-            gradle-${{ runner.os }}-
-
       - name: Install dependencies
         run: |
           npm install --legacy-peer-deps
-          npm install --no-save @capacitor/cli@7 @capacitor/android@7
+          npm install --no-save --legacy-peer-deps @capacitor/cli@7 @capacitor/android@7
 
       - name: Sync Capacitor Android
         run: |
@@ -57,17 +42,17 @@ jobs:
         run: |
           chmod +x ./gradlew
           for i in 1 2 3; do
-            echo "Gradle attempt $i..."
-            if ./gradlew assembleDebug --no-daemon --build-cache; then
-              exit 0
+            echo "Attempt $i..."
+            ./gradlew assembleDebug --no-daemon && break
+            if [ $i -eq 3 ]; then
+              echo "Build failed after 3 attempts"
+              exit 1
             fi
-            [ "$i" -lt 3 ] && sleep 30
+            sleep 10
           done
-          exit 1
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: toko-saya-debug-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
-          retention-days: 14
