@@ -2532,6 +2532,36 @@ body {
   setTimeout(hookCsvButtons, 600);
 })();
 </script>
+<script id="toko-excel-fix-js">
+(function(){
+  window.exportExcelToko = function(){
+    const cfgNow = (typeof loadCfg === "function") ? loadCfg() : {};
+    const laciEl = document.getElementById("dispSaldoTunai");
+    const laciText = laciEl ? laciEl.textContent.trim() : "Rp 0";
+    const esc = s => String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+    const rows = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k === "toko_ saya_cfg_v1" || k === "toko_saya_cfg_v1") continue;
+      rows.push("<tr><td>" + esc(k) + "</td><td>" + esc(localStorage.getItem(k)) + "</td></tr>");
+    }
+    const html = "<table border=\"1\"><tr><th colspan=\"2\">" + esc(cfgNow.namaToko || "TOKO SAYA") + " (" + esc(cfgNow.sumber || "Pojok Bayar") + ")</th></tr>" +
+      "<tr><td>Uang Laci</td><td style=\"background:#fef08a;font-weight:700\">" + esc(laciText) + "</td></tr>" +
+      "<tr><th>Kunci</th><th>Nilai</th></tr>" + rows.join("") + "</table>";
+    const blob = new Blob(["\uFEFF" + html], { type: "application/vnd.ms-excel;charset=utf-8;" });
+    const file = (typeof File === "function") ? new File([blob], "toko-saya-backup.xls", { type: "application/vnd.ms-excel" }) : null;
+    if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+      navigator.share({ files: [file], title: "Backup Excel TOKO SAYA" }).catch(() => {});
+      return;
+    }
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url; a.download = "toko-saya-backup.xls";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+  };
+})();
+</script>
   <h3 style="margin:0 0 10px;">Pengaturan </body> Backup Excel</h3>
   <div style="display:grid;gap:8px;margin-bottom:12px;">
     <label style="font-size:13px;">Nama Toko
@@ -3061,189 +3091,3 @@ body {
     alert("Pengaturan tersimpan.");
   };
 
-  window.exportExcelToko = function(){
-    const cfgNow = loadCfg();
-    const laciEl = document.getElementById("dispSaldoTunai");
-    const laciText = laciEl ? laciEl.textContent.trim() : "Rp 0";
-    const rows = [];
-    for(let i = 0; i < localStorage.length; i++){
-      const k = localStorage.key(i);
-      if(k === KEY) continue;
-      rows.push("<tr><td>" + k + "</td><td>" + localStorage.getItem(k) + "</td></tr>");
-    }
-    const table = "<table border="1"><tr><th colspan="2">" + (cfgNow.namaToko || "TOKO SAYA") + " (" + (cfgNow.sumber || "Pojok Bayar") + ")</th></tr><tr><td><b>Uang Laci</b></td><td style="background:#fef08a;font-weight:bold;">" + laciText + "</td></tr><tr><th>Kunci</th><th>Nilai</th></tr>" + rows.join("") + "</table>";
-    const blob = new Blob([table], { type: "application/vnd.ms-excel;charset=utf-8;" });
-    const url = URL.createObjectURL(blob);
-    const aTag = document.createElement("a");
-    aTag.href = url;
-    aTag.download = "toko-saya-backup.xls";
-    document.body.appendChild(aTag);
-    aTag.click();
-    aTag.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 1500);
-  };
-})();
-</script>
-<script id="toko-filter-chips-js">
-(function(){
-  const CONFIG = [
-    { id: "filterStatus",  label: "Jenis" },
-    { id: "filterAccount", label: "Akun / Kanal" },
-    { id: "filterYear",    label: "Tahun" },
-    { id: "filterMonth",   label: "Bulan" }
-  ];
-  function collapseGridParentIfEmpty(el){
-    const p = el && el.parentElement;
-    if (!p || p.dataset.chipGridFixed) return;
-    const cs = getComputedStyle(p);
-    if (cs.display === "grid") {
-      p.style.gridTemplateColumns = "minmax(0, 1fr)";
-      p.dataset.chipGridFixed = "1";
-    }
-  }
-  function buildChips(cfg){
-    const sel = document.getElementById(cfg.id);
-    if (!sel || sel.dataset.chipReady) return;
-    sel.dataset.chipReady = "1";
-    sel.classList.add("toko-filter-hidden");
-    collapseGridParentIfEmpty(sel);
-    const grp = document.createElement("div");
-    grp.className = "toko-chip-group";
-    grp.dataset.forSelect = cfg.id;
-    const lbl = document.createElement("div");
-    lbl.className = "toko-chip-label";
-    lbl.textContent = cfg.label;
-    const wrap = document.createElement("div");
-    wrap.className = "toko-chip-wrap";
-    Array.from(sel.options).forEach(opt => {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "toko-chip" + (opt.value === sel.value ? " active" : "");
-      btn.dataset.val = opt.value;
-      btn.textContent = opt.textContent.replace(/\s*\/.*$/,"").trim() || opt.textContent;
-      btn.addEventListener("click", () => {
-        sel.value = opt.value;
-        sel.dispatchEvent(new Event("change", { bubbles: true }));
-        if (typeof renderHistory === "function") renderHistory();
-        if (typeof applyDateFilter === "function") applyDateFilter();
-        syncChips();
-        btn.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
-      });
-      wrap.appendChild(btn);
-    });
-    grp.appendChild(lbl);
-    grp.appendChild(wrap);
-    sel.parentNode.insertBefore(grp, sel.nextSibling);
-  }
-  function syncChips(){
-    CONFIG.forEach(cfg => {
-      const sel = document.getElementById(cfg.id);
-      const grp = document.querySelector(`.toko-chip-group[data-for-select="${cfg.id}"]`);
-      if (!sel || !grp) return;
-      grp.querySelectorAll(".toko-chip").forEach(b => {
-        b.classList.toggle("active", b.dataset.val === sel.value);
-      });
-    });
-  }
-  function wireDateButtons(){
-    const r = document.getElementById("btnFltReset");
-    if (r && !r.dataset.wired) {
-      r.dataset.wired = "1";
-      r.addEventListener("click", () => {
-        const d1 = document.getElementById("fltTglDari"); if (d1) d1.value = "";
-        const d2 = document.getElementById("fltTglSampai"); if (d2) d2.value = "";
-        if (typeof applyDateFilter === "function") applyDateFilter();
-      });
-    }
-  }
-  function init(){
-    CONFIG.forEach(buildChips);
-    syncChips();
-    wireDateButtons();
-  }
-  if (typeof window.resetHistoryFilters === "function" && !window.resetHistoryFilters._chipWrapped) {
-    const origReset = window.resetHistoryFilters;
-    const wrapped = function(){
-      origReset();
-      const d1 = document.getElementById("fltTglDari"); if (d1) d1.value = "";
-      const d2 = document.getElementById("fltTglSampai"); if (d2) d2.value = "";
-      if (typeof renderHistory === "function") renderHistory();
-      if (typeof applyDateFilter === "function") applyDateFilter();
-      syncChips();
-    };
-    wrapped._chipWrapped = true;
-    window.resetHistoryFilters = wrapped;
-  }
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", init);
-  } else {
-    init();
-  }
-  setTimeout(init, 600);
-})();
-</script>
-<script id="toko-csv-fix-js">
-(function(){
-  function buildCsvFromStorage(){
-    let list = [];
-    try { list = JSON.parse(localStorage.getItem("tokosaya_trx_v5") || "[]"); } catch(e) {}
-    if ((!list || !list.length) && Array.isArray(window.transactions)) list = window.transactions;
-    const esc = v => "\"" + String(v ?? "").replace(/"/g, "\"\"") + "\"";
-    const head = ["Tanggal","Nama","Jenis","Sumber","Metode","Status","Modal","Jual","Laba","Catatan"];
-    const rows = (list || []).map(t => [
-      t.tanggal || "", t.nama || "", t.jenis || "", t.sumber || t.akun || "",
-      t.metode || "", t.status || "", t.modal ?? 0, t.jual ?? 0, t.laba ?? 0, t.catatan || ""
-    ].map(esc).join(","));
-    return [head.map(esc).join(","), ...rows].join("\r\n");
-  }
-  function showCsvModal(csv, filename){
-    let m = document.getElementById("tokoCsvModal");
-    if (m) m.remove();
-    m = document.createElement("div");
-    m.id = "tokoCsvModal";
-    m.style.cssText = "position:fixed;inset:0;z-index:9999;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:16px;";
-    m.innerHTML = "<div style=\"background:#fff;border-radius:16px;width:100%;max-width:460px;padding:16px;box-shadow:0 20px 40px rgba(0,0,0,.25);\">" +
-      "<div style=\"font-weight:800;font-size:15px;color:#0f2d52;margin-bottom:8px;\">Ekspor CSV: " + filename + "</div>" +
-      "<textarea id=\"tokoCsvBox\" readonly style=\"width:100%;height:190px;font-size:11px;border:1px solid #cbd5e1;border-radius:10px;padding:8px;\">" + csv.replace(/</g,"&lt;") + "</textarea>" +
-      "<div style=\"display:flex;gap:8px;margin-top:10px;\">" +
-      "<button type=\"button\" id=\"btnCopyCsv\" style=\"flex:1;padding:10px;border:0;border-radius:10px;background:#0f2d52;color:#fff;font-weight:700;\">Salin CSV</button>" +
-      "<button type=\"button\" id=\"btnCloseCsv\" style=\"padding:10px 14px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;color:#0f172a;font-weight:700;\">Tutup</button>" +
-      "</div></div>";
-    document.body.appendChild(m);
-    document.getElementById("btnCloseCsv").onclick = () => m.remove();
-    document.getElementById("btnCopyCsv").onclick = async () => {
-      const ta = document.getElementById("tokoCsvBox");
-      ta.select();
-      try { await navigator.clipboard.writeText(csv); } catch(e) { document.execCommand("copy"); }
-      document.getElementById("btnCopyCsv").textContent = "Tersalin!";
-    };
-  }
-  async function runExportCsv(){
-    const csv = buildCsvFromStorage();
-    const d = new Date();
-    const pad = n => String(n).padStart(2, "0");
-    const name = "toko-saya-" + d.getFullYear() + "-" + pad(d.getMonth()+1) + "-" + pad(d.getDate()) + ".csv";
-    const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
-    const file = (typeof File === "function") ? new File([blob], name, { type: "text/csv" }) : null;
-    if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
-      try { await navigator.share({ files: [file], title: "Ekspor CSV TOKO SAYA" }); return; } catch(e) {}
-    }
-    showCsvModal(csv, name);
-  }
-  window.tokoExportCsvSmart = runExportCsv;
-  function hookCsvButtons(){
-    document.querySelectorAll("button").forEach(btn => {
-      if ((btn.textContent || "").trim().toLowerCase().includes("ekspor csv") && !btn.dataset.csvHooked) {
-        btn.dataset.csvHooked = "1";
-        btn.removeAttribute("onclick");
-        btn.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); runExportCsv(); }, true);
-      }
-    });
-  }
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", hookCsvButtons);
-  else hookCsvButtons();
-  setTimeout(hookCsvButtons, 600);
-})();
-</script>
-</body>
-</html>
