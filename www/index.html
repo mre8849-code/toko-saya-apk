@@ -565,6 +565,9 @@ body {
 <style id="toko-final-clean-css">
   .toko-nuke { display: none !important; }
 </style>
+<style id="toko-hn-css">
+  .toko-hn-hide { display: none !important; }
+</style>
 </head>
 <body>
 
@@ -3404,6 +3407,69 @@ body {
   document.addEventListener("click", () => setTimeout(cleanNow, 80), true);
   if (typeof MutationObserver === "function" && document.body) {
     const mo = new MutationObserver(() => cleanNow());
+    mo.observe(document.body, { childList: true, subtree: true });
+  }
+})();
+</script>
+<script id="toko-hn-js">
+(function(){
+  function activeTabLabel(){
+    const tabs = Array.from(document.querySelectorAll("button, a, [role=tab], nav *")
+      ).filter(el => {
+        const t = (el.textContent || "").trim();
+        return t === "Kasir" || t === "Riwayat & Hutang" || t === "Harga & Data";
+      });
+    const active = tabs.find(el => {
+      const cs = getComputedStyle(el);
+      const p = el.parentElement ? getComputedStyle(el.parentElement) : null;
+      return el.classList.contains("active") || el.getAttribute("aria-selected") === "true"
+        || (cs && (cs.fontWeight === "700" || Number(cs.fontWeight) >= 600) && cs.color !== "rgb(100, 116, 139)")
+        || (p && p.classList.contains("active"));
+    });
+    return active ? (active.textContent || "").trim() : "";
+  }
+  function hideCardByHeading(title, onlyWhenNotLastTab){
+    const onLast = activeTabLabel() === "Harga & Data";
+    const all = Array.from(document.querySelectorAll("h1,h2,h3,h4,h5,div,p,label,span"));
+    all.forEach(el => {
+      if ((el.textContent || "").trim() !== title) return;
+      let cur = el;
+      for (let i = 0; i < 6 && cur && cur !== document.body; i++) {
+        const txt = cur.textContent || "";
+        const hasNav = txt.includes("Kasir") && txt.includes("Riwayat & Hutang") && txt.includes("Harga & Data");
+        if (hasNav) break;
+        const isCard = cur.matches(".card,.panel,.box,section,form,article,div[class*=\"card\"]") || i === 2;
+        if (isCard) {
+          if (!onlyWhenNotLastTab) cur.classList.add("toko-hn-hide");
+          else cur.classList.toggle("toko-hn-hide", !onLast);
+          break;
+        }
+        cur = cur.parentElement;
+      }
+    });
+  }
+  function runHn(){
+    hideCardByHeading("Pengaturan Backup Excel", false);
+    hideCardByHeading("Sinkronisasi & Backup Excel", true);
+    document.querySelectorAll("button").forEach(b => {
+      const t = (b.textContent || "").trim();
+      if (t === "Simpan Pengaturan") b.classList.add("toko-hn-hide");
+    });
+    if (document.body) {
+      const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      let n;
+      while ((n = w.nextNode())) {
+        const v = n.nodeValue || "";
+        if (v.includes("namaToko:") || v.includes("alert(\"Pengaturan tersimpan.\")")) {
+          n.nodeValue = "";
+        }
+      }
+    }
+  }
+  [0, 120, 400, 1000, 2000].forEach(ms => setTimeout(runHn, ms));
+  document.addEventListener("click", () => setTimeout(runHn, 60), true);
+  if (typeof MutationObserver === "function" && document.body) {
+    const mo = new MutationObserver(() => runHn());
     mo.observe(document.body, { childList: true, subtree: true });
   }
 })();
