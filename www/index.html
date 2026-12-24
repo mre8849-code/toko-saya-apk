@@ -1879,6 +1879,134 @@
   };
 })();
 </script>
+<style id="toko-ui-upgrade-style">
+  #tab-kasir .kpi-card, #toko-sync-panel, .trx-row, .prd-row {
+    transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06);
+  }
+  #tab-kasir .kpi-card:active, .btn:active { transform: scale(0.985); }
+  #dispSaldoTunai {
+    background: linear-gradient(90deg, #fef08a 0%, #fde047 100%);
+    color: #0f172a;
+    padding: 6px 12px;
+    border-radius: 10px;
+    display: inline-block;
+    box-shadow: 0 4px 12px rgba(202, 138, 4, 0.22);
+  }
+  #toko-grafik-panel {
+    margin: 14px 16px;
+    padding: 14px;
+    border: 1px solid #cbd5e1;
+    border-radius: 14px;
+    background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+  }
+  .toko-chart-grid { display: grid; gap: 12px; grid-template-columns: 1fr; }
+  .toko-chart-box { border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px; background: #fff; }
+  .toko-chart-title { font-size: 12px; font-weight: 700; color: #334155; margin-bottom: 6px; }
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; animation: none !important; }
+  }
+</style>
+<div id="toko-grafik-panel">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+    <strong style="font-size:14px;color:#0f172a;">Grafik Ringkas Kasir</strong>
+    <button type="button" class="btn btn-sm" onclick="renderTokoCharts()">Segarkan</button>
+  </div>
+  <div class="toko-chart-grid">
+    <div class="toko-chart-box">
+      <div class="toko-chart-title">Omzet vs Laba+Admin (7 Periode Terakhir)</div>
+      <div id="tokoChartTrend"></div>
+    </div>
+    <div class="toko-chart-box">
+      <div class="toko-chart-title">Porsi Kanal & Metode (Pojok Bayar, AeMitra, BRImo, SeaBank)</div>
+      <div id="tokoChartKanal"></div>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  function getTrx(){
+    if (Array.isArray(window.transactions)) return window.transactions;
+    for (const k of ["tokosaya_trx_v5", "tokosaya_trx_v4"]) {
+      try {
+        const raw = localStorage.getItem(k);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) return parsed;
+        }
+      } catch(e){}
+    }
+    return [];
+  }
+  function esc(s){ return String(s || "").replace(/[<>&"]/g, c => ({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c])); }
+  window.renderTokoCharts = function(){
+    const list = getTrx();
+    const trendEl = document.getElementById("tokoChartTrend");
+    const kanalEl = document.getElementById("tokoChartKanal");
+    if (!trendEl || !kanalEl) return;
+
+    const byDate = {};
+    const byKanal = {};
+    for (const t of list) {
+      const d = String(t.tanggal || "Hari ini").slice(0, 10);
+      if (!byDate[d]) byDate[d] = { omzet: 0, laba: 0 };
+      byDate[d].omzet += Number(t.jual || t.modal || 0);
+      byDate[d].laba += Number(t.laba || 0);
+
+      const src = String(t.akunSumber || t.akunMasuk || t.metode || "Lainnya");
+      byKanal[src] = (byKanal[src] || 0) + Number(t.jual || t.modal || 0);
+    }
+
+    const keys = Object.keys(byDate).slice(-7);
+    if (!keys.length) {
+      trendEl.innerHTML = "<div style='font-size:12px;color:#64748b;'>Belum ada data transaksi.</div>";
+    } else {
+      const maxVal = Math.max(1, ...keys.map(k => Math.max(byDate[k].omzet, byDate[k].laba)));
+      const w = 320, h = 110, pad = 16;
+      const step = (w - pad * 2) / keys.length;
+      const bars = keys.map((k, i) => {
+        const x = pad + i * step;
+        const oh = Math.round((byDate[k].omzet / maxVal) * 72);
+        const lh = Math.round((byDate[k].laba / maxVal) * 72);
+        return (
+          "<rect x='" + (x + 2) + "' y='" + (90 - oh) + "' width='" + Math.max(6, step * 0.38) + "' height='" + oh + "' rx='2' fill='#2563eb'/>" +
+          "<rect x='" + (x + 4 + step * 0.38) + "' y='" + (90 - lh) + "' width='" + Math.max(6, step * 0.32) + "' height='" + lh + "' rx='2' fill='#16a34a'/>" +
+          "<text x='" + (x + step * 0.45) + "' y='105' font-size='8' text-anchor='middle' fill='#475569'>" + esc(k.slice(-5)) + "</text>"
+        );
+      }).join("");
+      trendEl.innerHTML = "<svg viewBox='0 0 " + w + " " + h + "' style='width:100%;height:auto;'>" + bars + "</svg>";
+    }
+
+    const kanalEntries = Object.entries(byKanal).sort((a,b) => b[1] - a[1]).slice(0, 5);
+    const totalKanal = Math.max(1, kanalEntries.reduce((s, [,v]) => s + v, 0));
+    if (!kanalEntries.length) {
+      kanalEl.innerHTML = "<div style='font-size:12px;color:#64748b;'>Belum ada komposisi kanal.</div>";
+    } else {
+      kanalEl.innerHTML = kanalEntries.map(([name, val]) => {
+        const pct = Math.round((val / totalKanal) * 100);
+        return (
+          "<div style='margin-bottom:6px;'>" +
+            "<div style='display:flex;justify-content:space-between;font-size:11px;color:#334155;'><span>" + esc(name) + "</span><b>" + pct + "%</b></div>" +
+            "<div style='height:7px;background:#e2e8f0;border-radius:999px;overflow:hidden;'><div style='width:" + pct + "%;height:100%;background:#0f766e;'></div></div>" +
+          "</div>"
+        );
+      }).join("");
+    }
+  };
+
+  const origUpdate = window.updateDashboard;
+  if (typeof origUpdate === "function") {
+    window.updateDashboard = function(){
+      const res = origUpdate.apply(this, arguments);
+      try { window.renderTokoCharts(); } catch(e){}
+      return res;
+    };
+  }
+  document.addEventListener("DOMContentLoaded", () => setTimeout(() => window.renderTokoCharts(), 120));
+  setTimeout(() => window.renderTokoCharts(), 300);
+})();
+</script>
   <h3 style="margin:0 0 10px;">Pengaturan </body> Backup Excel</h3>
   <div style="display:grid;gap:8px;margin-bottom:12px;">
     <label style="font-size:13px;">Nama Toko
