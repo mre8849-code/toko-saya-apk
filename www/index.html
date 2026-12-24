@@ -2128,6 +2128,113 @@
   setTimeout(mountDateField, 250);
 })();
 </script>
+<script id="toko-date-filter-script">
+(function(){
+  function isoOffset(days){
+    const d = new Date();
+    d.setDate(d.getDate() + days);
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
+    return `${y}-${m}-${day}`;
+  }
+  function findHistoryContainer(){
+    const candidates = [
+      document.getElementById("historyList"),
+      document.getElementById("riwayatList"),
+      document.getElementById("trxList")
+    ];
+    for (const el of candidates) if (el) return el;
+    const row = document.querySelector(".trx-row");
+    return row ? row.parentElement : null;
+  }
+  function extractRowDate(row){
+    const txt = (row.textContent || "");
+    const m = txt.match(/\b(20\d{2}-\d{2}-\d{2})\b/);
+    return m ? m[1] : "";
+  }
+  function applyDateFilter(){
+    const fromEl = document.getElementById("fltTglDari");
+    const toEl = document.getElementById("fltTglSampai");
+    const infoEl = document.getElementById("fltTglInfo");
+    const container = findHistoryContainer();
+    if (!container) return;
+
+    const fromVal = fromEl ? fromEl.value : "";
+    const toVal = toEl ? toEl.value : "";
+    const rows = Array.from(container.children).filter(el => el.id !== "tokoDateFilterBar");
+
+    let shown = 0, total = 0;
+    for (const row of rows) {
+      const hasTrx = row.classList.contains("trx-row") || !!row.querySelector(".trx-profit, [onclick*='hapusTrxPermanen']");
+      if (!hasTrx) continue;
+      total++;
+      const tgl = extractRowDate(row);
+      let ok = true;
+      if (fromVal && (!tgl || tgl < fromVal)) ok = false;
+      if (toVal && (!tgl || tgl > toVal)) ok = false;
+      row.style.display = ok ? "" : "none";
+      if (ok) shown++;
+    }
+    if (infoEl) {
+      infoEl.textContent = (fromVal || toVal)
+        ? `Tampil ${shown} dari ${total} transaksi`
+        : `Semua tanggal (${total} transaksi)`;
+    }
+  }
+  function mountDateFilter(){
+    const tab = document.getElementById("tab-riwayat");
+    const container = findHistoryContainer();
+    const host = container || tab;
+    if (!host || document.getElementById("tokoDateFilterBar")) return;
+
+    const bar = document.createElement("div");
+    bar.id = "tokoDateFilterBar";
+    bar.style.cssText = "display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0 12px;padding:10px;border:1px solid #e2e8f0;border-radius:12px;background:#f8fafc;";
+    bar.innerHTML =
+      "<span style='font-size:12px;font-weight:700;color:#334155;'>Filter Tanggal</span>" +
+      "<input type='date' id='fltTglDari' style='padding:6px 8px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;'>" +
+      "<span style='font-size:12px;color:#64748b;'>s/d</span>" +
+      "<input type='date' id='fltTglSampai' style='padding:6px 8px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;'>" +
+      "<button type='button' class='btn btn-sm' id='btnFltKemarin'>Kemarin</button>" +
+      "<button type='button' class='btn btn-sm' id='btnFltHariIni'>Hari Ini</button>" +
+      "<button type='button' class='btn btn-sm' id='btnFltReset'>Reset</button>" +
+      "<span id='fltTglInfo' style='font-size:11.5px;color:#475569;margin-left:auto;'></span>";
+
+    if (container && container.parentElement) {
+      container.parentElement.insertBefore(bar, container);
+    } else {
+      host.prepend(bar);
+    }
+
+    const fromEl = document.getElementById("fltTglDari");
+    const toEl = document.getElementById("fltTglSampai");
+    fromEl.addEventListener("change", applyDateFilter);
+    toEl.addEventListener("change", applyDateFilter);
+
+    document.getElementById("btnFltKemarin").onclick = () => {
+      const y = isoOffset(-1);
+      fromEl.value = y; toEl.value = y;
+      applyDateFilter();
+    };
+    document.getElementById("btnFltHariIni").onclick = () => {
+      const t = isoOffset(0);
+      fromEl.value = t; toEl.value = t;
+      applyDateFilter();
+    };
+    document.getElementById("btnFltReset").onclick = () => {
+      fromEl.value = ""; toEl.value = "";
+      applyDateFilter();
+    };
+
+    const obs = new MutationObserver(() => setTimeout(applyDateFilter, 30));
+    if (container) obs.observe(container, { childList: true, subtree: true });
+    applyDateFilter();
+  }
+  document.addEventListener("DOMContentLoaded", () => setTimeout(mountDateFilter, 180));
+  setTimeout(mountDateFilter, 400);
+})();
+</script>
   <h3 style="margin:0 0 10px;">Pengaturan </body> Backup Excel</h3>
   <div style="display:grid;gap:8px;margin-bottom:12px;">
     <label style="font-size:13px;">Nama Toko
