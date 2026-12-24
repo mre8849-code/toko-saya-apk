@@ -1880,30 +1880,93 @@
 })();
 </script>
 <style id="toko-ui-upgrade-style">
-  #tab-kasir .kpi-card, #toko-sync-panel, .trx-row, .prd-row {
-    transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
-    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06);
+  :root {
+    --bg-app: #f1f5f9;
+    --bg-card: #ffffff;
+    --ink-main: #0f172a;
+    --ink-muted: #64748b;
+    --line-soft: #e2e8f0;
+    --accent-primary: #4f46e5;
+    --accent-success: #059669;
+    --accent-danger: #dc2626;
+    --laci-bg: linear-gradient(135deg, #fef08a 0%, #facc15 100%);
   }
-  #tab-kasir .kpi-card:active, .btn:active { transform: scale(0.985); }
+  body {
+    background: radial-gradient(circle at top right, #e0e7ff 0%, var(--bg-app) 45%, #eef2ff 100%) fixed !important;
+    color: var(--ink-main);
+    font-variant-numeric: tabular-nums;
+  }
+  #tab-kasir .kpi-card,
+  #toko-sync-panel,
+  #toko-grafik-panel,
+  .toko-chart-box,
+  .trx-row,
+  .prd-row {
+    background: var(--bg-card);
+    border: 1px solid var(--line-soft) !important;
+    border-radius: 16px !important;
+    box-shadow: 0 10px 25px -12px rgba(15, 23, 42, 0.14);
+    transition: transform .16s ease, box-shadow .16s ease, border-color .16s ease;
+  }
+  #tab-kasir .kpi-card:active,
+  .btn:active {
+    transform: scale(0.98);
+  }
   #dispSaldoTunai {
-    background: linear-gradient(90deg, #fef08a 0%, #fde047 100%);
-    color: #0f172a;
-    padding: 6px 12px;
-    border-radius: 10px;
-    display: inline-block;
-    box-shadow: 0 4px 12px rgba(202, 138, 4, 0.22);
+    background: var(--laci-bg) !important;
+    color: #0f172a !important;
+    padding: 8px 14px !important;
+    border-radius: 12px !important;
+    border: 1px solid rgba(202, 138, 4, 0.35);
+    box-shadow: 0 8px 18px -6px rgba(202, 138, 4, 0.45) !important;
+    font-weight: 800 !important;
+    letter-spacing: -0.02em;
   }
-  #toko-grafik-panel {
-    margin: 14px 16px;
-    padding: 14px;
-    border: 1px solid #cbd5e1;
-    border-radius: 14px;
-    background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
-    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+  #toko-sync-panel h3,
+  #toko-grafik-panel strong {
+    letter-spacing: -0.015em;
+    color: var(--ink-main);
   }
-  .toko-chart-grid { display: grid; gap: 12px; grid-template-columns: 1fr; }
-  .toko-chart-box { border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px; background: #fff; }
-  .toko-chart-title { font-size: 12px; font-weight: 700; color: #334155; margin-bottom: 6px; }
+  #toko-sync-panel input,
+  #toko-sync-panel select {
+    background: #f8fafc !important;
+    border: 1px solid #cbd5e1 !important;
+    border-radius: 10px !important;
+    padding: 10px 12px !important;
+    outline: none;
+  }
+  #toko-sync-panel input:focus,
+  #toko-sync-panel select:focus {
+    border-color: var(--accent-primary) !important;
+    box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.14);
+    background: #ffffff !important;
+  }
+  .btn {
+    border-radius: 10px !important;
+    font-weight: 600 !important;
+  }
+  .btn-danger {
+    background: var(--accent-danger) !important;
+  }
+  .toko-chart-grid {
+    display: grid;
+    gap: 12px;
+    grid-template-columns: 1fr;
+  }
+  @media (min-width: 640px) {
+    .toko-chart-grid { grid-template-columns: 1fr 1fr; }
+  }
+  .toko-chart-box {
+    padding: 12px !important;
+  }
+  .toko-chart-title {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink-muted);
+    margin-bottom: 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
   @media (prefers-reduced-motion: reduce) {
     * { transition: none !important; animation: none !important; }
   }
