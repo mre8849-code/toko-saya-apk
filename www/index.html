@@ -2741,6 +2741,85 @@ body {
   setTimeout(polishOperatorGrid, 500);
 })();
 </script>
+<script src="vendor/xlsx.full.min.js"></script>
+<script id="toko-xlsx-js">
+(function(){
+  function getTransactions(){
+    try {
+      const raw = JSON.parse(localStorage.getItem("tokosaya_trx_v5") || "[]");
+      if (Array.isArray(raw) && raw.length) return raw;
+    } catch (e) {}
+    return Array.isArray(window.transactions) ? window.transactions : [];
+  }
+  function buildWorkbook(){
+    if (typeof XLSX === "undefined") return null;
+    let cfg = {};
+    try { cfg = JSON.parse(localStorage.getItem("toko_saya_cfg_v1") || "{}"); } catch (e) {}
+    const laciEl = document.getElementById("dispSaldoTunai");
+    const laciText = laciEl ? laciEl.textContent.trim() : "Rp 0";
+    const trxRows = getTransactions().map(t => ({
+      Tanggal: t.tanggal || t.tgl || "",
+      Nama: t.nama || "",
+      Jenis: t.jenis || "",
+      Sumber: t.sumber || t.akun || "",
+      Metode: t.metode || "",
+      Status: t.status || "",
+      Modal: Number(t.modal ?? 0),
+      Jual: Number(t.jual ?? 0),
+      Laba: Number(t.laba ?? 0),
+      Catatan: t.catatan || ""
+    }));
+    const summaryRows = [
+      { Item: "Nama Toko", Nilai: cfg.namaToko || "TOKO SAYA" },
+      { Item: "Kanal Utama", Nilai: cfg.sumber || "Pojok Bayar" },
+      { Item: "Kanal Aktif", Nilai: Array.isArray(cfg.kanalAktif) ? cfg.kanalAktif.join(", ") : "" },
+      { Item: "Uang Laci", Nilai: laciText }
+    ];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (!k || k === "toko_saya_cfg_v1" || k === "toko_saya_trx_v5") continue;
+      summaryRows.push({ Item: k, Nilai: String(localStorage.getItem(k) ?? "") });
+    }
+    const wb = XLSX.utils.book_new();
+    const wsTrx = XLSX.utils.json_to_sheet(trxRows.length ? trxRows : [{ Info: "Belum ada transaksi" }]);
+    const wsSum = XLSX.utils.json_to_sheet(summaryRows);
+    XLSX.utils.book_append_sheet(wb, wsTrx, "Transaksi");
+    XLSX.utils.book_append_sheet(wb, wsSum, "Ringkasan");
+    return wb;
+  }
+  async function exportXlsx(){
+    const wb = buildWorkbook();
+    if (!wb) { alert("Library XLSX belum termuat."); return; }
+    const d = new Date();
+    const pad = n => String(n).padStart(2, "0");
+    const fname = "toko-saya-backup-" + d.getFullYear() + pad(d.getMonth()+1) + pad(d.getDate()) + ".xlsx";
+    const out = XLSX.write(wb, { bookType: "xlsx", type: "array" });
+    const mime = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+    const blob = new Blob([out], { type: mime });
+    const file = (typeof File === "function") ? new File([blob], fname, { type: mime }) : null;
+    if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+      try { await navigator.share({ files: [file], title: "Backup Excel TOKO SAYA" }); return; } catch (e) {}
+    }
+    XLSX.writeFile(wb, fname);
+  }
+  function wireXlsxButtons(){
+    document.querySelectorAll("button").forEach(btn => {
+      const txt = (btn.textContent || "").trim().toLowerCase();
+      if (txt.includes("backup excel")) {
+        btn.textContent = "Backup Excel (.xlsx)";
+        if (!btn.dataset.xlsxHooked) {
+          btn.dataset.xlsxHooked = "1";
+          btn.removeAttribute("onclick");
+          btn.addEventListener("click", e => { e.preventDefault(); e.stopPropagation(); exportXlsx(); }, true);
+        }
+      }
+    });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", wireXlsxButtons);
+  else wireXlsxButtons();
+  setTimeout(wireXlsxButtons, 600);
+})();
+</script>
   <h3 style="margin:0 0 10px;">Pengaturan </body> Backup Excel</h3>
   <div style="display:grid;gap:8px;margin-bottom:12px;">
     <label style="font-size:13px;">Nama Toko
