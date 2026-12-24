@@ -1584,7 +1584,7 @@ body {
       const badgeClass = isTarik ? "badge-tt" : (isNp ? "badge-tf" : (t.status === "Lunas" ? "badge-lunas" : "badge-hutang"));
       const badgeText = isTarik ? "Tarik Tunai" : (isNp ? "Non-Pulsa" : t.status);
       const srcInfo = t.akunSumber ? ` • Dari ${ACCT_LABELS[t.akunSumber] || t.akunSumber}` : "";
-      return `<div class="trx-item"><div><div class="trx-hp">${t.nama} <span class="badge ${badgeClass}">${badgeText}</span></div><div class="trx-meta">${t.tanggal}${srcInfo} • ${t.metode}</div>${t.catatan ? `<div class="trx-meta">Ket: ${t.catatan}</div>` : ""}<div style="margin-top:6px; display:flex; gap:6px; flex-wrap:wrap;"><button type="button" class="btn btn-sm btn-info" onclick="showReceiptById(${t.id})">Struk</button>${t.status === "Belum" ? `<button type="button" class="btn btn-sm" onclick="lunasiHutang(${t.id})">Lunasi</button>` : ""}<button type="button" class="btn btn-sm btn-danger" onclick="hapusTrx(${t.id})">Hapus</button><button type="button" class="btn btn-sm btn-danger" onclick="hapusTrxPermanen('${t.id}')">Hapus Permanen</button></div></div><div class="trx-right"><div class="trx-price">${formatRp(isTarik ? t.modal : t.jual)}</div><div class="trx-profit">+${formatRp(t.laba)}</div></div></div>`;
+      return `<div class="trx-item"><div><div class="trx-hp">${t.nama} <span class="badge ${badgeClass}">${badgeText}</span></div><div class="trx-meta">${t.tanggal}${srcInfo} • ${t.metode}</div>${t.catatan ? `<div class="trx-meta">Ket: ${t.catatan}</div>` : ""}<div style="margin-top:6px; display:flex; gap:6px; flex-wrap:wrap;"><button type="button" class="btn btn-sm btn-info" onclick="showReceiptById(${t.id})">Struk</button>${t.status === "Belum" ? `<button type="button" class="btn btn-sm" onclick="lunasiHutang(${t.id})">Lunasi</button>` : ""}<button type="button" class="btn btn-sm btn-danger" onclick="hapusTrxPermanen('${t.id}')">Hapus</button></div></div><div class="trx-right"><div class="trx-price">${formatRp(isTarik ? t.modal : t.jual)}</div><div class="trx-profit">+${formatRp(t.laba)}</div></div></div>`;
     }).join("");
   }
 
@@ -2445,6 +2445,31 @@ body {
   }
   setTimeout(init, 600);
 })();
+  function unifyDeleteButtons(){
+    document.querySelectorAll("button").forEach(btn => {
+      const txt = (btn.textContent || "").trim();
+      const oc = btn.getAttribute("onclick") || "";
+      if (txt === "Hapus Permanen" || oc.includes("hapusTrxPermanen")) {
+        if (txt === "Hapus Permanen") { btn.remove(); return; }
+      }
+      if (txt === "Hapus" && oc.includes("hapusTrx(") && !oc.includes("hapusTrxPermanen")) {
+        const m = oc.match(/hapusTrx\(([^)]+)\)/);
+        if (m) {
+          let arg = m[1].trim();
+          if (/^\d+$/.test(arg)) arg = "'" + arg + "'";
+          btn.setAttribute("onclick", "hapusTrxPermanen(" + arg + ")");
+        }
+      }
+    });
+  }
+  unifyDeleteButtons();
+  setTimeout(unifyDeleteButtons, 400);
+  const _origRenderHistory = window.renderHistory;
+  if (typeof _origRenderHistory === "function" && !_origRenderHistory._permWrapped) {
+    const _w = function(){ const r = _origRenderHistory.apply(this, arguments); unifyDeleteButtons(); return r; };
+    _w._permWrapped = true;
+    window.renderHistory = _w;
+  }
 </script>
   <h3 style="margin:0 0 10px;">Pengaturan </body> Backup Excel</h3>
   <div style="display:grid;gap:8px;margin-bottom:12px;">
