@@ -549,6 +549,10 @@ body {
     text-align: center !important;
   }
 </style>
+<style id="toko-hide-excel-settings">
+  #cfgNamaToko, #cfgSumber, #cfgAdmin, [id*="cfgBackup" i], [id*="excelSettings" i] { display: none !important; }
+  .toko-excel-settings-hidden { display: none !important; }
+</style>
 </head>
 <body>
 
@@ -3203,6 +3207,52 @@ body {
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", wireXlsxButtons);
   else wireXlsxButtons();
   setTimeout(wireXlsxButtons, 600);
+})();
+</script>
+<script id="toko-purge-excel-settings-js">
+(function(){
+  function purgeBlock(){
+    const headings = Array.from(document.querySelectorAll("h1,h2,h3,h4,h5,div,p,label,span"));
+    headings.forEach(el => {
+      const txt = (el.textContent || "").trim();
+      if (txt === "Pengaturan Backup Excel") {
+        const card = el.closest(".card,.panel,.box,section,form,div[class*=\"card\"]") || el.parentElement;
+        if (card && card !== document.body && !card.textContent.includes("PORSI KANAL")) {
+          card.classList.add("toko-excel-settings-hidden");
+          card.remove();
+        } else {
+          el.remove();
+        }
+      }
+    });
+    document.querySelectorAll("button").forEach(btn => {
+      const t = (btn.textContent || "").trim();
+      if (t === "Simpan Pengaturan" || /^Backup Excel/i.test(t)) {
+        const box = btn.closest(".card,.panel,.box,section,form") || btn.parentElement;
+        if (box && box.textContent.includes("Nama Toko") && !box.textContent.includes("PORSI KANAL")) {
+          box.remove();
+        }
+      }
+    });
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    const toClean = [];
+    let n;
+    while ((n = walker.nextNode())) {
+      const v = n.nodeValue || "";
+      if (v.includes("namaToko:") && v.includes("Pengaturan tersimpan.")) {
+        toClean.push(n);
+      }
+    }
+    toClean.forEach(node => node.remove());
+  }
+  purgeBlock();
+  setTimeout(purgeBlock, 250);
+  setTimeout(purgeBlock, 900);
+  if (typeof MutationObserver === "function" && document.body) {
+    const obs = new MutationObserver(() => purgeBlock());
+    obs.observe(document.body, { childList: true, subtree: true });
+    setTimeout(() => obs.disconnect(), 4000);
+  }
 })();
 </script>
   <h3 style="margin:0 0 10px;">Pengaturan </body> Backup Excel</h3>
