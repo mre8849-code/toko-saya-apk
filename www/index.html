@@ -1797,6 +1797,38 @@
   };
 })();
 </script>
+<script>
+(function(){
+  if (typeof window.hapusTrxPermanen === "function") return;
+  window.hapusTrxPermanen = function(id){
+    if (!Array.isArray(window.transactions)) return;
+    const idx = transactions.findIndex(t => String(t.id) === String(id));
+    if (idx === -1) return;
+    const trx = transactions[idx];
+    if (!confirm("Hapus permanen transaksi " + (trx.kode || trx.nama || id) + "?")) return;
+
+    // Kembalikan efek saldo jika state saldo tersedia
+    if (typeof accounts === "object" && accounts) {
+      if (trx.akunSumber && typeof accounts[trx.akunSumber] === "number") {
+        accounts[trx.akunSumber] += Number(trx.modal || 0);
+      }
+      if (trx.akunMasuk && typeof accounts[trx.akunMasuk] === "number") {
+        if (trx.jenis === "TARIK_TUNAI") {
+          accounts[trx.akunMasuk] += Number(trx.modal || 0);
+        } else {
+          accounts[trx.akunMasuk] -= Number(trx.jual || 0);
+        }
+      }
+    }
+
+    transactions.splice(idx, 1);
+    if (typeof saveState === "function") saveState();
+    if (typeof renderHistory === "function") renderHistory();
+    if (typeof updateDashboard === "function") updateDashboard();
+    if (typeof renderProductDropdown === "function") renderProductDropdown();
+  };
+})();
+</script>
   <h3 style="margin:0 0 10px;">Pengaturan </body> Backup Excel</h3>
   <div style="display:grid;gap:8px;margin-bottom:12px;">
     <label style="font-size:13px;">Nama Toko
