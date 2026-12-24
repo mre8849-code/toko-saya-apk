@@ -422,6 +422,39 @@ body {
   padding-bottom: calc(env(safe-area-inset-bottom, 12px) + 68px);
 }
 </style>
+<style id="toko-fintech-polish">
+  :root { --bg-soft:#f4f7fb; --card:#ffffff; --line:#e2e8f0; --ink:#0f172a; --muted:#64748b; --navy:#163a63; --gold:#facc15; }
+  body { background: var(--bg-soft); color: var(--ink); font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  select, input, button { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif !important; }
+  .trx-card, .trx-row, [class*="trx-item"] { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; margin-bottom: 10px; box-shadow: 0 2px 8px rgba(15,23,42,.04); }
+  .trx-meta { color: var(--muted); font-size: 12px; margin-top: 3px; }
+  .trx-price { font-weight: 800; color: var(--ink); font-size: 15px; }
+  .trx-profit { font-weight: 700; color: #15803d; font-size: 12px; }
+  .badge, .trx-badge { border-radius: 999px; padding: 2px 8px; font-size: 11px; font-weight: 700; background: #e0ecff; color: var(--navy); }
+  .btn-sm { border-radius: 9px; padding: 5px 10px; font-size: 11.5px; font-weight: 700; border: 1px solid transparent; }
+  .btn-info { background: #eef4ff; color: var(--navy); border-color: #cbd5e1; }
+  .btn-danger { background: #fff1f2; color: #be123c; border-color: #fecdd3; }
+  #tokoDateFilterBar { background: #fff !important; border: 1px solid var(--line) !important; border-radius: 14px !important; box-shadow: 0 2px 8px rgba(15,23,42,.03); }
+</style>
+<style id="toko-fintech-polish">
+  :root { --bg-soft:#f3f6fb; --card:#ffffff; --line:#e2e8f0; --ink:#0f172a; --muted:#64748b; --navy:#163a63; --navy-2:#1d4ed8; --gold:#facc15; }
+  body { background: var(--bg-soft); color: var(--ink); font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  select, input, button { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif !important; }
+  .toko-chip-wrap { display:flex; gap:6px; overflow-x:auto; padding:2px 0 8px; scrollbar-width:none; -webkit-overflow-scrolling:touch; }
+  .toko-chip-wrap::-webkit-scrollbar { display:none; }
+  .toko-chip { flex:0 0 auto; border:1px solid #cbd5e1; background:#ffffff; color:#334155; border-radius:999px; padding:6px 12px; font-size:12px; font-weight:700; cursor:pointer; white-space:nowrap; }
+  .toko-chip.active { background:var(--navy); color:#ffffff; border-color:var(--navy); box-shadow:0 2px 6px rgba(22,58,99,.22); }
+  .toko-filter-hidden { display:none !important; }
+  .trx-card, .trx-row, [class*="trx-item"] { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:12px 14px; margin-bottom:10px; box-shadow:0 2px 8px rgba(15,23,42,.04); }
+  .trx-meta { color:var(--muted); font-size:12px; margin-top:3px; }
+  .trx-price { font-weight:800; color:var(--ink); font-size:15px; }
+  .trx-profit { font-weight:700; color:#15803d; font-size:12px; }
+  .badge, .trx-badge { border-radius:999px; padding:2px 8px; font-size:11px; font-weight:700; background:#e0ecff; color:var(--navy); }
+  .btn-sm { border-radius:9px; padding:5px 10px; font-size:11.5px; font-weight:700; border:1px solid transparent; }
+  .btn-info { background:#eef4ff; color:var(--navy); border-color:#cbd5e1; }
+  .btn-danger { background:#fff1f2; color:#be123c; border-color:#fecdd3; }
+  #tokoDateFilterBar { background:#ffffff !important; border:1px solid var(--line) !important; border-radius:14px !important; box-shadow:0 2px 8px rgba(15,23,42,.03); }
+</style>
 </head>
 <body>
 
@@ -2261,6 +2294,62 @@ body {
   setTimeout(mountDateFilter, 400);
 })();
 </script>
+<script id="toko-filter-chips-js">
+(function(){
+  const IDS = ["filterStatus", "filterAccount", "filterYear", "filterMonth"];
+  function buildChipsFor(selId){
+    const sel = document.getElementById(selId);
+    if (!sel || sel.dataset.chipReady) return;
+    sel.dataset.chipReady = "1";
+    sel.classList.add("toko-filter-hidden");
+    const wrap = document.createElement("div");
+    wrap.className = "toko-chip-wrap";
+    wrap.dataset.forSelect = selId;
+    Array.from(sel.options).forEach(opt => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "toko-chip" + (opt.value === sel.value ? " active" : "");
+      btn.dataset.val = opt.value;
+      btn.textContent = opt.textContent.replace(/\s*\/.*$/,"").trim() || opt.textContent;
+      btn.addEventListener("click", () => {
+        sel.value = opt.value;
+        sel.dispatchEvent(new Event("change", { bubbles: true }));
+        if (typeof renderHistory === "function") renderHistory();
+        syncChips();
+      });
+      wrap.appendChild(btn);
+    });
+    sel.parentNode.insertBefore(wrap, sel.nextSibling);
+  }
+  function syncChips(){
+    IDS.forEach(id => {
+      const sel = document.getElementById(id);
+      const wrap = document.querySelector(`.toko-chip-wrap[data-for-select="${id}"]`);
+      if (!sel || !wrap) return;
+      wrap.querySelectorAll(".toko-chip").forEach(b => {
+        b.classList.toggle("active", b.dataset.val === sel.value);
+      });
+    });
+  }
+  function initChips(){
+    IDS.forEach(buildChipsFor);
+    syncChips();
+  }
+  if (typeof window.resetHistoryFilters === "function") {
+    const origReset = window.resetHistoryFilters;
+    window.resetHistoryFilters = function(){
+      origReset();
+      syncChips();
+    };
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initChips);
+  } else {
+    initChips();
+  }
+  setTimeout(initChips, 600);
+})();
+</script>
   <h3 style="margin:0 0 10px;">Pengaturan </body> Backup Excel</h3>
   <div style="display:grid;gap:8px;margin-bottom:12px;">
     <label style="font-size:13px;">Nama Toko
@@ -2299,8 +2388,176 @@ body {
 
   window.simpanPengaturanToko = function(){
     const data = {
+<script id="toko-filter-chips-js">
+(function(){
+  const IDS = ["filterStatus", "filterAccount", "filterYear", "filterMonth"];
+  function buildChipsFor(selId){
+    const sel = document.getElementById(selId);
+    if (!sel || sel.dataset.chipReady) return;
+    sel.dataset.chipReady = "1";
+    sel.classList.add("toko-filter-hidden");
+    const wrap = document.createElement("div");
+    wrap.className = "toko-chip-wrap";
+    wrap.dataset.forSelect = selId;
+    Array.from(sel.options).forEach(opt => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "toko-chip" + (opt.value === sel.value ? " active" : "");
+      btn.dataset.val = opt.value;
+      btn.textContent = opt.textContent.replace(/\s*\/.*$/,"").trim() || opt.textContent;
+      btn.addEventListener("click", () => {
+        sel.value = opt.value;
+        sel.dispatchEvent(new Event("change", { bubbles: true }));
+        if (typeof renderHistory === "function") renderHistory();
+        syncChips();
+      });
+      wrap.appendChild(btn);
+    });
+    sel.parentNode.insertBefore(wrap, sel.nextSibling);
+  }
+  function syncChips(){
+    IDS.forEach(id => {
+      const sel = document.getElementById(id);
+      const wrap = document.querySelector(`.toko-chip-wrap[data-for-select="${id}"]`);
+      if (!sel || !wrap) return;
+      wrap.querySelectorAll(".toko-chip").forEach(b => {
+        b.classList.toggle("active", b.dataset.val === sel.value);
+      });
+    });
+  }
+  function initChips(){
+    IDS.forEach(buildChipsFor);
+    syncChips();
+  }
+  if (typeof window.resetHistoryFilters === "function") {
+    const origReset = window.resetHistoryFilters;
+    window.resetHistoryFilters = function(){
+      origReset();
+      syncChips();
+    };
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initChips);
+  } else {
+    initChips();
+  }
+  setTimeout(initChips, 600);
+})();
+</script>
       namaToko: (n </body></body> n.value.trim()) || "TOKO SAYA",
+<script id="toko-filter-chips-js">
+(function(){
+  const IDS = ["filterStatus", "filterAccount", "filterYear", "filterMonth"];
+  function buildChipsFor(selId){
+    const sel = document.getElementById(selId);
+    if (!sel || sel.dataset.chipReady) return;
+    sel.dataset.chipReady = "1";
+    sel.classList.add("toko-filter-hidden");
+    const wrap = document.createElement("div");
+    wrap.className = "toko-chip-wrap";
+    wrap.dataset.forSelect = selId;
+    Array.from(sel.options).forEach(opt => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "toko-chip" + (opt.value === sel.value ? " active" : "");
+      btn.dataset.val = opt.value;
+      btn.textContent = opt.textContent.replace(/\s*\/.*$/,"").trim() || opt.textContent;
+      btn.addEventListener("click", () => {
+        sel.value = opt.value;
+        sel.dispatchEvent(new Event("change", { bubbles: true }));
+        if (typeof renderHistory === "function") renderHistory();
+        syncChips();
+      });
+      wrap.appendChild(btn);
+    });
+    sel.parentNode.insertBefore(wrap, sel.nextSibling);
+  }
+  function syncChips(){
+    IDS.forEach(id => {
+      const sel = document.getElementById(id);
+      const wrap = document.querySelector(`.toko-chip-wrap[data-for-select="${id}"]`);
+      if (!sel || !wrap) return;
+      wrap.querySelectorAll(".toko-chip").forEach(b => {
+        b.classList.toggle("active", b.dataset.val === sel.value);
+      });
+    });
+  }
+  function initChips(){
+    IDS.forEach(buildChipsFor);
+    syncChips();
+  }
+  if (typeof window.resetHistoryFilters === "function") {
+    const origReset = window.resetHistoryFilters;
+    window.resetHistoryFilters = function(){
+      origReset();
+      syncChips();
+    };
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initChips);
+  } else {
+    initChips();
+  }
+  setTimeout(initChips, 600);
+})();
+</script>
       sumber: (s </body></body> s.value) || "Pojok Bayar",
+<script id="toko-filter-chips-js">
+(function(){
+  const IDS = ["filterStatus", "filterAccount", "filterYear", "filterMonth"];
+  function buildChipsFor(selId){
+    const sel = document.getElementById(selId);
+    if (!sel || sel.dataset.chipReady) return;
+    sel.dataset.chipReady = "1";
+    sel.classList.add("toko-filter-hidden");
+    const wrap = document.createElement("div");
+    wrap.className = "toko-chip-wrap";
+    wrap.dataset.forSelect = selId;
+    Array.from(sel.options).forEach(opt => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "toko-chip" + (opt.value === sel.value ? " active" : "");
+      btn.dataset.val = opt.value;
+      btn.textContent = opt.textContent.replace(/\s*\/.*$/,"").trim() || opt.textContent;
+      btn.addEventListener("click", () => {
+        sel.value = opt.value;
+        sel.dispatchEvent(new Event("change", { bubbles: true }));
+        if (typeof renderHistory === "function") renderHistory();
+        syncChips();
+      });
+      wrap.appendChild(btn);
+    });
+    sel.parentNode.insertBefore(wrap, sel.nextSibling);
+  }
+  function syncChips(){
+    IDS.forEach(id => {
+      const sel = document.getElementById(id);
+      const wrap = document.querySelector(`.toko-chip-wrap[data-for-select="${id}"]`);
+      if (!sel || !wrap) return;
+      wrap.querySelectorAll(".toko-chip").forEach(b => {
+        b.classList.toggle("active", b.dataset.val === sel.value);
+      });
+    });
+  }
+  function initChips(){
+    IDS.forEach(buildChipsFor);
+    syncChips();
+  }
+  if (typeof window.resetHistoryFilters === "function") {
+    const origReset = window.resetHistoryFilters;
+    window.resetHistoryFilters = function(){
+      origReset();
+      syncChips();
+    };
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initChips);
+  } else {
+    initChips();
+  }
+  setTimeout(initChips, 600);
+})();
+</script>
       admin: Number((a </body></body> a.value) || 0)
     };
     localStorage.setItem(KEY, JSON.stringify(data));
@@ -2328,6 +2585,62 @@ body {
     aTag.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1500);
   };
+})();
+</script>
+<script id="toko-filter-chips-js">
+(function(){
+  const IDS = ["filterStatus", "filterAccount", "filterYear", "filterMonth"];
+  function buildChipsFor(selId){
+    const sel = document.getElementById(selId);
+    if (!sel || sel.dataset.chipReady) return;
+    sel.dataset.chipReady = "1";
+    sel.classList.add("toko-filter-hidden");
+    const wrap = document.createElement("div");
+    wrap.className = "toko-chip-wrap";
+    wrap.dataset.forSelect = selId;
+    Array.from(sel.options).forEach(opt => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "toko-chip" + (opt.value === sel.value ? " active" : "");
+      btn.dataset.val = opt.value;
+      btn.textContent = opt.textContent.replace(/\s*\/.*$/,"").trim() || opt.textContent;
+      btn.addEventListener("click", () => {
+        sel.value = opt.value;
+        sel.dispatchEvent(new Event("change", { bubbles: true }));
+        if (typeof renderHistory === "function") renderHistory();
+        syncChips();
+      });
+      wrap.appendChild(btn);
+    });
+    sel.parentNode.insertBefore(wrap, sel.nextSibling);
+  }
+  function syncChips(){
+    IDS.forEach(id => {
+      const sel = document.getElementById(id);
+      const wrap = document.querySelector(`.toko-chip-wrap[data-for-select="${id}"]`);
+      if (!sel || !wrap) return;
+      wrap.querySelectorAll(".toko-chip").forEach(b => {
+        b.classList.toggle("active", b.dataset.val === sel.value);
+      });
+    });
+  }
+  function initChips(){
+    IDS.forEach(buildChipsFor);
+    syncChips();
+  }
+  if (typeof window.resetHistoryFilters === "function") {
+    const origReset = window.resetHistoryFilters;
+    window.resetHistoryFilters = function(){
+      origReset();
+      syncChips();
+    };
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initChips);
+  } else {
+    initChips();
+  }
+  setTimeout(initChips, 600);
 })();
 </script>
 </body>
