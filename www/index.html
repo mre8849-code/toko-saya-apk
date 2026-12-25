@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#1B365D">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>TOKO SAYA v7.1 - Kasir Pulsa, PPOB, E-Wallet & Tarik Tunai</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>TOKO SAYA v7.12 - Kasir Pulsa, PPOB, E-Wallet & Tarik Tunai</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <style>
@@ -491,8 +491,9 @@
   header {
     background: linear-gradient(135deg, #0F2544 0%, #1B365D 55%, #2B5B84 100%);
     backdrop-filter: blur(12px);
-    padding: 14px 16px;
+    padding: calc(14px + env(safe-area-inset-top, 28px)) 16px 14px;
     border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    min-height: 64px;
   }
 
   .header-btn, .header-badge {
@@ -699,6 +700,208 @@
       transition-duration: 0.01ms !important;
     }
   }
+
+  /* === v7.3 Modern Sign-In & Auth UI === */
+  .auth-field {
+    position: relative;
+    margin-bottom: 12px;
+  }
+  .auth-label {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+    margin-bottom: 5px;
+    color: rgba(255, 255, 255, 0.85);
+  }
+  .auth-label.dark {
+    color: #334155;
+  }
+  .auth-input-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+  .auth-input-icon {
+    position: absolute;
+    left: 12px;
+    width: 17px;
+    height: 17px;
+    color: #64748B;
+    pointer-events: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .auth-input-wrap input {
+    width: 100%;
+    margin-bottom: 0 !important;
+    padding: 11px 40px 11px 38px !important;
+    border-radius: 11px !important;
+    border: 1.5px solid #CBD5E1 !important;
+    background: #FFFFFF !important;
+    color: #0F172A !important;
+    font-size: 14px !important;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+  .auth-input-wrap input:focus {
+    outline: none;
+    border-color: #2563EB !important;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.18) !important;
+  }
+  .auth-eye-btn {
+    position: absolute;
+    right: 8px;
+    background: transparent;
+    border: none;
+    padding: 6px;
+    color: #64748B;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+  }
+  .auth-eye-btn:active {
+    background: rgba(100, 116, 139, 0.12);
+  }
+  .auth-btn-primary {
+    width: 100%;
+    padding: 12px;
+    border: none;
+    border-radius: 11px;
+    background: linear-gradient(135deg, #2563EB, #1D4ED8);
+    color: #FFFFFF;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 6px 16px rgba(37, 99, 235, 0.35);
+    transition: transform 0.16s ease, filter 0.16s ease;
+  }
+  .auth-btn-primary:active { transform: scale(0.98); }
+  .auth-btn-secondary {
+    width: 100%;
+    padding: 11px;
+    border: 1.5px solid rgba(255, 255, 255, 0.28);
+    border-radius: 11px;
+    background: rgba(255, 255, 255, 0.12);
+    color: #FFFFFF;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.2s ease, transform 0.16s ease;
+  }
+  .auth-btn-secondary.dark {
+    border-color: #CBD5E1;
+    background: #F8FAFC;
+    color: #1E293B;
+  }
+  .auth-btn-secondary:active { transform: scale(0.98); }
+  .auth-divider {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 12px 0;
+    font-size: 11px;
+    color: rgba(255, 255, 255, 0.6);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .auth-divider::before, .auth-divider::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: rgba(255, 255, 255, 0.18);
+  }
+  .auth-actions-grid {
+    display: grid;
+    grid-template-columns: 1.2fr 0.8fr;
+    gap: 8px;
+    margin-top: 6px;
+  }
+  .auth-msg-box {
+    font-size: 12px;
+    margin-top: 10px;
+    text-align: center;
+    min-height: 16px;
+    font-weight: 600;
+  }
+  .splash-card {
+    background: rgba(15, 23, 42, 0.58) !important;
+    border: 1px solid rgba(255, 255, 255, 0.2) !important;
+    backdrop-filter: blur(16px) !important;
+    padding: 26px 20px 22px !important;
+  }
+
+  /* === v7.4 3D Spinning Logo TS & Dual-Orbit === */
+  .splash-loader-wrap {
+    perspective: 700px;
+    width: 82px !important;
+    height: 82px !important;
+    margin: 0 auto 16px !important;
+  }
+  .splash-orbit {
+    border: 2.5px solid rgba(56, 189, 248, 0.2) !important;
+    border-top-color: #FBBF24 !important;
+    border-right-color: #38BDF8 !important;
+    animation: orbitSpin 1.8s linear infinite !important;
+    box-shadow: 0 0 14px rgba(56, 189, 248, 0.35);
+  }
+  .splash-orbit-inner {
+    position: absolute;
+    inset: 7px;
+    border-radius: 50%;
+    border: 2px solid rgba(168, 85, 247, 0.18);
+    border-bottom-color: #A855F7;
+    border-left-color: #34D399;
+    animation: orbitSpinReverse 2.4s linear infinite;
+  }
+  .splash-pulse-ring {
+    inset: 2px !important;
+    border: 1.5px solid rgba(251, 191, 36, 0.55) !important;
+    box-shadow: 0 0 22px rgba(245, 158, 11, 0.25);
+  }
+  .splash-emblem-3d {
+    position: relative;
+    z-index: 2;
+    width: 48px;
+    height: 48px;
+    transform-style: preserve-3d;
+    animation: coinFlip3D 3.2s ease-in-out infinite;
+  }
+  .splash-emblem-face {
+    position: absolute;
+    inset: 0;
+    border-radius: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    font-size: 16px;
+    letter-spacing: -0.5px;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    box-shadow: 0 8px 22px rgba(15, 23, 42, 0.45);
+    border: 1.5px solid rgba(255, 255, 255, 0.45);
+  }
+  .splash-emblem-front {
+    background: linear-gradient(145deg, #FDE68A, #F59E0B, #B45309);
+    color: #0F172A;
+  }
+  .splash-emblem-back {
+    background: linear-gradient(145deg, #38BDF8, #2563EB, #6D28D9);
+    color: #FFFFFF;
+    transform: rotateY(180deg);
+  }
+  @keyframes orbitSpinReverse {
+    to { transform: rotate(-360deg); }
+  }
+  @keyframes coinFlip3D {
+    0% { transform: rotateY(0deg) rotateX(8deg); }
+    50% { transform: rotateY(180deg) rotateX(-8deg); }
+    100% { transform: rotateY(360deg) rotateX(8deg); }
+  }
 </style>
 </head>
 <body>
@@ -723,24 +926,52 @@
       <div class="splash-loader-wrap" aria-hidden="true">
         <div class="splash-pulse-ring"></div>
         <div class="splash-orbit"></div>
-        <div class="splash-emblem">TS</div>
+        <div class="splash-orbit-inner"></div>
+        <div class="splash-emblem-3d">
+          <div class="splash-emblem-face splash-emblem-front">TS</div>
+          <div class="splash-emblem-face splash-emblem-back">RP</div>
+        </div>
       </div>
       <div style="font-size:19px; font-weight:800; letter-spacing:0.5px;">TOKO SAYA</div>
       <div id="splashStatusText" style="font-size:12px; opacity:0.88; margin-top:4px;">Memeriksa sesi login...</div>
       <div class="splash-dots" aria-hidden="true"><span></span><span></span><span></span></div>
     </div>
 
-    <div id="splashFormBox" style="display:none; margin-top:12px; text-align:left;">
-      <input type="email" id="splashEmail" placeholder="Email akun" autocomplete="email">
-      <input type="password" id="splashPassword" placeholder="Password (min. 6 karakter)" autocomplete="current-password">
-      <div class="modal-actions" style="margin-top:4px;">
-        <button type="button" class="btn btn-primary btn-sm" style="padding:10px;" onclick="splashSignIn()">Masuk</button>
-        <button type="button" class="btn btn-sm" style="padding:10px;" onclick="splashSignUp()">Daftar</button>
+    <div id="splashFormBox" style="display:none; margin-top:16px; text-align:left;">
+      <div class="auth-field">
+        <label class="auth-label" for="splashEmail">Email Akun</label>
+        <div class="auth-input-wrap">
+          <span class="auth-input-icon" aria-hidden="true">
+            <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 6h16a2 2 0 012 2v8a2 2 0 01-2 2H4a2 2 0 01-2-2V8a2 2 0 012-2z"/><path d="M22 8l-10 6L2 8"/></svg>
+          </span>
+          <input type="email" id="splashEmail" placeholder="nama@email.com" autocomplete="email">
+        </div>
       </div>
-      <button type="button" class="btn-saldo-edit" style="width:100%; margin-top:10px; padding:9px;" onclick="dismissSplashLogin()">
-        Lanjut Offline (Tanpa Login)
+
+      <div class="auth-field">
+        <label class="auth-label" for="splashPassword">Password</label>
+        <div class="auth-input-wrap">
+          <span class="auth-input-icon" aria-hidden="true">
+            <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+          </span>
+          <input type="password" id="splashPassword" placeholder="Minimal 6 karakter" autocomplete="current-password">
+          <button type="button" class="auth-eye-btn" onclick="togglePassVis('splashPassword', this)" aria-label="Tampilkan password">
+            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="auth-actions-grid">
+        <button type="button" class="auth-btn-primary" onclick="splashSignIn()">Masuk</button>
+        <button type="button" class="auth-btn-secondary" onclick="splashSignUp()">Daftar</button>
+      </div>
+
+      <div class="auth-divider">atau</div>
+
+      <button type="button" class="auth-btn-secondary" style="padding:10px; font-size:12px;" onclick="dismissSplashLogin()">
+        Lanjut Mode Offline (Tanpa Login)
       </button>
-      <p id="splashMsg" style="font-size:12px; color:#FDE68A; margin-top:8px; text-align:center;"></p>
+      <p id="splashMsg" class="auth-msg-box" style="color:#FDE68A;"></p>
     </div>
   </div>
 </div>
@@ -751,17 +982,30 @@
     <div style="font-weight:800; font-size:15px; color:var(--primary); margin-bottom:4px;">Sinkronisasi Cloud Supabase</div>
     <p id="cloudModalInfo" style="font-size:12px; color:var(--muted); margin-bottom:12px;">Login untuk menyinkronkan saldo, harga, dan transaksi antar perangkat.</p>
     <div id="cloudLoggedOutBox">
-      <div class="form-group">
-        <label for="cloudEmail">Email</label>
-        <input type="email" id="cloudEmail" placeholder="kasir@tokosaya.id" autocomplete="email">
+      <div class="auth-field">
+        <label class="auth-label dark" for="cloudEmail">Email Akun</label>
+        <div class="auth-input-wrap">
+          <span class="auth-input-icon" aria-hidden="true">
+            <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 6h16a2 2 0 012 2v8a2 2 0 01-2 2H4a2 2 0 01-2-2V8a2 2 0 012-2z"/><path d="M22 8l-10 6L2 8"/></svg>
+          </span>
+          <input type="email" id="cloudEmail" placeholder="nama@email.com" autocomplete="email">
+        </div>
       </div>
-      <div class="form-group">
-        <label for="cloudPassword">Password</label>
-        <input type="password" id="cloudPassword" placeholder="Minimal 6 karakter" autocomplete="current-password">
+      <div class="auth-field">
+        <label class="auth-label dark" for="cloudPassword">Password</label>
+        <div class="auth-input-wrap">
+          <span class="auth-input-icon" aria-hidden="true">
+            <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+          </span>
+          <input type="password" id="cloudPassword" placeholder="Minimal 6 karakter" autocomplete="current-password">
+          <button type="button" class="auth-eye-btn" onclick="togglePassVis('cloudPassword', this)" aria-label="Tampilkan password">
+            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
       </div>
-      <div class="modal-actions" style="margin-top:6px;">
-        <button type="button" class="btn btn-primary btn-sm" style="padding:10px;" onclick="cloudSignIn()">Masuk</button>
-        <button type="button" class="btn btn-sm" style="padding:10px;" onclick="cloudSignUp()">Daftar</button>
+      <div class="auth-actions-grid">
+        <button type="button" class="auth-btn-primary" onclick="cloudSignIn()">Masuk</button>
+        <button type="button" class="auth-btn-secondary dark" onclick="cloudSignUp()">Daftar</button>
       </div>
     </div>
     <div id="cloudLoggedInBox" style="display:none;">
@@ -797,10 +1041,105 @@
   </div>
 </div>
 
+
+
+<!-- MODAL PINDAH SALDO ANTAR APLIKASI -->
+<div id="transferModal" class="modal-backdrop">
+  <div class="receipt-box">
+    <div style="font-weight:800; font-size:15px; color:#0369A1; margin-bottom:4px;">Pindah Saldo Antar Aplikasi</div>
+    <p style="font-size:12px; color:var(--muted); margin-bottom:12px;">Admin pindah saldo dipotong langsung dari laba (tidak menambah omzet).</p>
+    <div class="grid-2">
+      <div class="form-group">
+        <label for="tfFromAcct">Dari Akun</label>
+        <select id="tfFromAcct" onchange="updateTransferPreview()">
+          <option value="BRIMO">BRImo</option>
+          <option value="SEABANK">SeaBank</option>
+          <option value="POJOK_BAYAR">Pojok Bayar</option>
+          <option value="AEMITRA">AeMitra</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="tfToAcct">Ke Akun</label>
+        <select id="tfToAcct" onchange="updateTransferPreview()">
+          <option value="SEABANK">SeaBank</option>
+          <option value="BRIMO">BRImo</option>
+          <option value="POJOK_BAYAR">Pojok Bayar</option>
+          <option value="AEMITRA">AeMitra</option>
+        </select>
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="form-group">
+        <label for="tfNominal">Nominal Dipindah (Rp)</label>
+        <input type="number" id="tfNominal" placeholder="Contoh: 500000" oninput="updateTransferPreview()">
+      </div>
+      <div class="form-group">
+        <label for="tfAdmin">Biaya Admin (Rp)</label>
+        <input type="number" id="tfAdmin" placeholder="Contoh: 2500" oninput="updateTransferPreview()">
+      </div>
+    </div>
+    <div class="tt-summary blue">
+      <div class="tt-summary-row"><span>Saldo Akun Asal Berkurang:</span><span id="tfPrevOut">Rp 0</span></div>
+      <div class="tt-summary-row"><span>Saldo Akun Tujuan Bertambah:</span><span id="tfPrevIn">Rp 0</span></div>
+      <div class="tt-summary-row"><span>Dampak ke Laba Hari Ini:</span><span id="tfPrevLaba">Rp 0</span></div>
+    </div>
+    <div class="form-group">
+      <label for="tfTanggal">Tanggal</label>
+      <input type="date" id="tfTanggal">
+    </div>
+    <div class="form-group">
+      <label for="tfNote">Catatan (Opsional)</label>
+      <input type="text" id="tfNote" placeholder="Contoh: Isi saldo SeaBank">
+    </div>
+    <div class="modal-actions" style="margin-top:6px;">
+      <button type="button" class="btn btn-outline" style="width:100%;" onclick="closeTransferModal()">Batal</button>
+      <button type="button" class="btn btn-sky btn-sm" style="padding:10px;" onclick="saveTransferRecord()">Simpan Mutasi</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL TUTUP KASIR & CEK SELISIH LACI -->
+<div id="closingModal" class="modal-backdrop">
+  <div class="receipt-box">
+    <div style="font-weight:800; font-size:15px; color:var(--primary); margin-bottom:4px;">Tutup Kasir &amp; Cek Selisih Laci</div>
+    <p style="font-size:12px; color:var(--muted); margin-bottom:12px;">Bandingkan saldo Uang Laci sistem dengan hasil hitung fisik di laci.</p>
+    <div class="tt-summary" style="background:#FFFBEB; border-color:#FCD34D;">
+      <div class="tt-summary-row" style="color:#92400E;"><span>Laci Sistem:</span><span id="closingSysLaci">Rp 0</span></div>
+      <div class="tt-summary-row" style="color:#92400E;"><span>Total Piutang:</span><span id="closingHutang">Rp 0</span></div>
+    </div>
+    <div class="form-group">
+      <label for="inFisikLaci" style="color:var(--laci-text);">Hitung Fisik Uang Laci (Rp)</label>
+      <input type="number" id="inFisikLaci" placeholder="Contoh: 1250000" oninput="calcClosingDiff()">
+    </div>
+    <div class="tt-summary" id="closingDiffBox">
+      <div class="tt-summary-row"><span>Selisih (Fisik - Sistem):</span><span id="closingDiffVal">Rp 0</span></div>
+    </div>
+    <div class="form-group">
+      <label for="inClosingNote">Catatan Tutup Kasir (Opsional)</label>
+      <input type="text" id="inClosingNote" placeholder="Contoh: Pas / Pecahan kecil kurang">
+    </div>
+    <div class="modal-actions" style="margin-top:6px;">
+      <button type="button" class="btn btn-primary btn-sm" style="padding:10px;" onclick="saveClosingRecord()">Simpan Rekap</button>
+      <button type="button" class="btn btn-sm" style="padding:10px; background:#16A34A;" onclick="copyClosingReport()">Salin Rekap</button>
+    </div>
+    <button type="button" class="btn btn-outline" style="width:100%; margin-top:8px;" onclick="closeClosingModal()">Tutup</button>
+  </div>
+</div>
+
 <!-- MODAL STRUK -->
 <div id="receiptModal" class="modal-backdrop">
   <div class="receipt-box">
-    <div style="font-weight:800; font-size:15px; color:var(--primary); margin-bottom:10px; text-align:center;">STRUK TRANSAKSI</div>
+    <div style="font-weight:800; font-size:15px; color:var(--primary); margin-bottom:8px; text-align:center;">STRUK TRANSAKSI</div>
+    <div class="grid-2" style="margin-bottom:8px;">
+      <div class="form-group" style="margin-bottom:0;">
+        <label for="rcptStoreName" style="font-size:11px;">Nama Konter / Toko</label>
+        <input type="text" id="rcptStoreName" placeholder="TOKO SAYA" oninput="refreshActiveReceipt()">
+      </div>
+      <div class="form-group" style="margin-bottom:0;">
+        <label for="rcptToken" style="font-size:11px;">Token / SN / Ref (Opsional)</label>
+        <input type="text" id="rcptToken" placeholder="Contoh: 1234-5678-..." oninput="refreshActiveReceipt()">
+      </div>
+    </div>
     <div id="receiptContent" class="receipt-paper"></div>
     <div class="modal-actions">
       <button type="button" class="btn btn-primary btn-sm" style="padding:10px;" onclick="copyReceipt()">Salin Struk</button>
@@ -819,7 +1158,11 @@
           <div class="saldo-title">Total Uang Laci (Tunai)</div>
           <div class="saldo-main" id="dispSaldoTunai">Rp 0</div>
         </div>
-        <button type="button" class="btn-saldo-edit" onclick="openSaldoModal()">Atur Saldo</button>
+        <div style="display:flex; flex-direction:column; gap:6px;">
+          <button type="button" class="btn-saldo-edit" onclick="openSaldoModal()">Atur Saldo</button>
+          <button type="button" class="btn-saldo-edit" style="background:rgba(251,191,36,0.18); border-color:rgba(251,191,36,0.65); color:#FEF08A;" onclick="openClosingModal()">Tutup Kasir</button>
+          <button type="button" class="btn-saldo-edit" style="background:rgba(56,189,248,0.2); border-color:rgba(56,189,248,0.7); color:#E0F2FE;" onclick="openTransferModal()">Pindah Saldo</button>
+        </div>
       </div>
       <div class="acct-grid">
         <div class="acct-pill"><span>Pojok Bayar</span><strong id="dispPojok">Rp 0</strong></div>
@@ -842,7 +1185,7 @@
 
     <div class="card">
       <div class="mode-switch">
-        <button type="button" id="btnModeProduk" class="mode-btn active" onclick="switchInputMode('PRODUK')">Pulsa (Harga)</button>
+        <button type="button" id="btnModeProduk" class="mode-btn active" onclick="switchInputMode('PRODUK')">Pulsa &amp; Token</button>
         <button type="button" id="btnModeNonPulsa" class="mode-btn tf" onclick="switchInputMode('NON_PULSA')">Non-Pulsa (Bebas)</button>
         <button type="button" id="btnModeTarik" class="mode-btn tt" onclick="switchInputMode('TARIK')">Tarik Tunai</button>
       </div>
@@ -850,7 +1193,7 @@
       <!-- FORM 1: PULSA -->
       <div id="panelProduk">
         <div id="emptyProductAlert" class="empty-banner">
-          <span>Daftar harga Pulsa masih kosong. Silakan isi di Harga &amp; Data.</span>
+          <span>Daftar harga Pulsa / Token PLN masih kosong. Silakan isi di Harga &amp; Data.</span>
           <button type="button" class="btn btn-primary btn-sm" onclick="goToProduk()">Isi Harga</button>
         </div>
 
@@ -859,6 +1202,7 @@
             <label>Pilih Operator</label>
             <div class="chip-row" id="kasirOpChips" style="margin-bottom:2px;">
               <button type="button" class="chip active" onclick="setKasirOpFilter('ALL', this)">Semua</button>
+              <button type="button" class="chip" onclick="setKasirOpFilter('Token PLN', this)">Token PLN</button>
               <button type="button" class="chip" onclick="setKasirOpFilter('Telkomsel', this)">Telkomsel</button>
               <button type="button" class="chip" onclick="setKasirOpFilter('Indosat', this)">Indosat</button>
               <button type="button" class="chip" onclick="setKasirOpFilter('XL', this)">XL</button>
@@ -870,7 +1214,7 @@
           </div>
 
           <div class="form-group">
-            <label for="produkSelect">Pilih Nominal Pulsa</label>
+            <label for="produkSelect">Pilih Nominal Pulsa / Token PLN</label>
             <select id="produkSelect"></select>
           </div>
 
@@ -901,9 +1245,18 @@
             </div>
           </div>
           <div class="form-group">
-            <div class="form-group"><label for="trxTanggal">Tanggal Transaksi</label><input type="date" id="trxTanggal" required></div>
-            <label for="catatan">Nama Pembeli / Keterangan (Opsional)</label>
-            <input type="text" id="catatan" placeholder="Contoh: Pak Budi">
+            <label for="trxTanggal">Tanggal Transaksi</label>
+            <input type="date" id="trxTanggal" required>
+          </div>
+          <div class="grid-2">
+            <div class="form-group">
+              <label for="tujuanPrd">No. HP / ID Pelanggan (Opsional)</label>
+              <input type="text" id="tujuanPrd" placeholder="Contoh: 0812... / ID PLN">
+            </div>
+            <div class="form-group">
+              <label for="catatan">Nama Pembeli / Ket. (Opsional)</label>
+              <input type="text" id="catatan" placeholder="Contoh: Pak Budi">
+            </div>
           </div>
           <button type="submit" class="btn">SIMPAN &amp; BUAT STRUK</button>
         </form>
@@ -958,9 +1311,18 @@
             <div class="tt-summary-row"><span>Estimasi Laba:</span><span id="npPrevLaba">Rp 0</span></div>
           </div>
           <div class="form-group">
-            <div class="form-group"><label for="npTanggal">Tanggal Transaksi</label><input type="date" id="npTanggal" required></div>
-            <label for="npCatatan">Nama Pembeli / Keterangan (Opsional)</label>
-            <input type="text" id="npCatatan" placeholder="Contoh: Pak Budi">
+            <label for="npTanggal">Tanggal Transaksi</label>
+            <input type="date" id="npTanggal" required>
+          </div>
+          <div class="grid-2">
+            <div class="form-group">
+              <label for="npTujuan">No. HP / ID Pelanggan (Opsional)</label>
+              <input type="text" id="npTujuan" placeholder="Contoh: ID PLN / No. VA">
+            </div>
+            <div class="form-group">
+              <label for="npCatatan">Nama Pembeli / Ket. (Opsional)</label>
+              <input type="text" id="npCatatan" placeholder="Contoh: Pak Budi">
+            </div>
           </div>
           <button type="submit" class="btn btn-sky">SIMPAN NON-PULSA &amp; STRUK</button>
         </form>
@@ -997,9 +1359,18 @@
             <div class="tt-summary-row"><span>Dana Masuk ke Akun:</span><span id="ttPrevRek">Rp 0</span></div>
           </div>
           <div class="form-group">
-            <div class="form-group"><label for="ttTanggal">Tanggal Transaksi</label><input type="date" id="ttTanggal" required></div>
-            <label for="ttCatatan">Nama Pelanggan / Keterangan (Opsional)</label>
-            <input type="text" id="ttCatatan" placeholder="Contoh: Ibu Ani">
+            <label for="ttTanggal">Tanggal Transaksi</label>
+            <input type="date" id="ttTanggal" required>
+          </div>
+          <div class="grid-2">
+            <div class="form-group">
+              <label for="ttTujuan">No. Rek / Tujuan (Opsional)</label>
+              <input type="text" id="ttTujuan" placeholder="Contoh: 4 digit / E-Wallet">
+            </div>
+            <div class="form-group">
+              <label for="ttCatatan">Nama Pelanggan / Ket. (Opsional)</label>
+              <input type="text" id="ttCatatan" placeholder="Contoh: Ibu Ani">
+            </div>
           </div>
           <button type="submit" class="btn btn-purple">SIMPAN TARIK TUNAI</button>
         </form>
@@ -1012,7 +1383,10 @@
     <div class="card">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; gap:6px;">
         <div class="card-title" style="margin:0; border:none; padding:0;">Riwayat Transaksi</div>
-        <button type="button" class="btn-outline" onclick="exportCSV()">Ekspor CSV</button><button type="button" class="btn-outline" onclick="exportXLSX()">Ekspor .xlsx</button>
+        <div style="display:flex; gap:6px;">
+          <button type="button" class="btn-outline" onclick="exportCSV()">Ekspor CSV</button>
+          <button type="button" class="btn-outline" onclick="exportXLSX()">Ekspor .xlsx</button>
+        </div>
       </div>
       <div class="grid-2" style="margin-bottom:8px;">
         <input type="text" id="searchTrx" placeholder="Cari Layanan / Nama..." oninput="renderHistory()">
@@ -1053,15 +1427,24 @@
     </div>
   </div>
 
+
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; border-bottom:1px solid var(--border); padding-bottom:8px;">
+        <div class="card-title" style="margin:0; border:none; padding:0;">Riwayat Tutup Kasir</div>
+        <span id="closingCountBadge" class="badge badge-lunas">0 Rekap</span>
+      </div>
+      <div id="closingHistoryList"></div>
+    </div>
+
   <!-- TAB 3: PRODUK & BACKUP -->
   <div id="tab-produk" class="section">
     <div class="card">
-      <div class="card-title">Tambah / Edit Nominal Pulsa per Operator</div>
+      <div class="card-title">Tambah / Edit Nominal Pulsa &amp; Token PLN</div>
       <form id="prdForm">
         <div class="grid-2">
           <div class="form-group">
             <label for="prdOperator">Operator</label>
-            <select id="prdOperator" required>
+            <select id="prdOperator" required onchange="onPrdOperatorChange()">
               <option value="Telkomsel">Telkomsel</option>
               <option value="Indosat">Indosat</option>
               <option value="XL">XL</option>
@@ -1069,10 +1452,11 @@
               <option value="Tri">Tri</option>
               <option value="Smartfren">Smartfren</option>
               <option value="by.U">by.U</option>
+              <option value="Token PLN">Token PLN</option>
             </select>
           </div>
           <div class="form-group">
-            <label for="prdNominal">Nominal Pulsa (Rp)</label>
+            <label for="prdNominal">Nominal Pulsa / Token (Rp)</label>
             <input type="number" id="prdNominal" placeholder="Contoh: 10000" required oninput="autoFillPrdCode()">
           </div>
         </div>
@@ -1109,6 +1493,7 @@
       </div>
       <div class="chip-row" id="prdOpChips">
         <button type="button" class="chip active" onclick="setPrdOpFilter('ALL', this)">Semua</button>
+        <button type="button" class="chip" onclick="setPrdOpFilter('Token PLN', this)">Token PLN</button>
         <button type="button" class="chip" onclick="setPrdOpFilter('Telkomsel', this)">Telkomsel</button>
         <button type="button" class="chip" onclick="setPrdOpFilter('Indosat', this)">Indosat</button>
         <button type="button" class="chip" onclick="setPrdOpFilter('XL', this)">XL</button>
@@ -1152,7 +1537,7 @@
 
 <script>
   const ACCT_LABELS = { POJOK_BAYAR: "Pojok Bayar", AEMITRA: "AeMitra", BRIMO: "BRImo", SEABANK: "SeaBank" };
-  const OP_PREFIX = { Telkomsel: "TSEL", Indosat: "ISAT", XL: "XL", AXIS: "AXIS", Tri: "TRI", Smartfren: "SF", "by.U": "BYU" };
+  const OP_PREFIX = { Telkomsel: "TSEL", Indosat: "ISAT", XL: "XL", AXIS: "AXIS", Tri: "TRI", Smartfren: "SF", "by.U": "BYU", "Token PLN": "PLN" };
 
   const SUPABASE_URL = "https://uttklbmknsbfoplrmlic.supabase.co";
   const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_mkVnFaBw1isyanNqoyGO_w_aivVPKWi";
@@ -1173,6 +1558,7 @@
   let products = JSON.parse(localStorage.getItem("tokosaya_products_v5")) || JSON.parse(localStorage.getItem("tokosaya_products_v3")) || [];
   let transactions = JSON.parse(localStorage.getItem("tokosaya_trx_v5")) || JSON.parse(localStorage.getItem("tokosaya_trx_v4")) || [];
   let saldoConfig = JSON.parse(localStorage.getItem("tokosaya_saldo_v5")) || { awalLaci: 0, POJOK_BAYAR: 0, AEMITRA: 0, BRIMO: 0, SEABANK: 0 };
+  let closingHistory = JSON.parse(localStorage.getItem("tokosaya_closing_v5")) || [];
 
   let kasirOpFilter = "ALL";
   let prdOpFilter = "ALL";
@@ -1184,12 +1570,12 @@
     return (n < 0 ? "-Rp " : "Rp ") + Math.abs(n).toLocaleString("id-ID");
   }
   function setDefaultTrxDates() {
-  const today = getTodayStr();
-  ["trxTanggal", "npTanggal", "ttTanggal"].forEach(id => {
-    const el = document.getElementById(id);
-    if (el && !el.value) el.value = today;
-  });
-}
+    const today = getTodayStr();
+    ["trxTanggal", "npTanggal", "ttTanggal"].forEach(id => {
+      const el = document.getElementById(id);
+      if (el && !el.value) el.value = today;
+    });
+  }
   function getTodayStr() {
     const d = new Date();
     return new Date(d.getTime() - (d.getTimezoneOffset() * 60000)).toISOString().split("T")[0];
@@ -1217,17 +1603,32 @@
     updateCloudUI();
   }
   function saveState(skipQueue = false) {
+    cachedBalances = null;
     localStorage.setItem("tokosaya_products_v5", JSON.stringify(products));
     localStorage.setItem("tokosaya_trx_v5", JSON.stringify(transactions));
     localStorage.setItem("tokosaya_saldo_v5", JSON.stringify(saldoConfig));
+    localStorage.setItem("tokosaya_closing_v5", JSON.stringify(closingHistory));
     if (!skipQueue) {
       enqueueSync("saldo");
       enqueueSync("products");
       enqueueSync("transactions");
+      enqueueSync("closing");
       if (currentUser && navigator.onLine) flushPendingSync();
     }
   }
   function csvEscape(val) { return '"' + String(val ?? '').replace(/"/g, '""') + '"'; }
+  function escapeHtml(val) {
+    return String(val ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+  let isSubmittingTrx = false;
+  let historyLimit = 80;
+  let cachedBalances = null;
+
 
   function hideSplashNow() {
     const el = document.getElementById("splashLogin");
@@ -1247,6 +1648,15 @@
     if (statusText) statusText.textContent = text;
     if (formBox) formBox.style.display = "block";
     if (msg) msg.textContent = "";
+  }
+  function togglePassVis(inputId, btn) {
+    const inp = document.getElementById(inputId);
+    if (!inp) return;
+    const isPass = inp.type === "password";
+    inp.type = isPass ? "text" : "password";
+    btn.innerHTML = isPass
+      ? '<svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>'
+      : '<svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
   }
   function dismissSplashLogin() {
     hideSplashNow();
@@ -1623,6 +2033,206 @@
     }
   }
 
+
+
+  function openTransferModal() {
+    document.getElementById("tfFromAcct").value = "BRIMO";
+    document.getElementById("tfToAcct").value = "SEABANK";
+    document.getElementById("tfNominal").value = "";
+    document.getElementById("tfAdmin").value = "2500";
+    document.getElementById("tfTanggal").value = getTodayStr();
+    document.getElementById("tfNote").value = "";
+    updateTransferPreview();
+    document.getElementById("transferModal").classList.add("open");
+  }
+  function closeTransferModal() {
+    document.getElementById("transferModal").classList.remove("open");
+  }
+  function updateTransferPreview() {
+    const nom = Number(document.getElementById("tfNominal").value || 0);
+    const adm = Number(document.getElementById("tfAdmin").value || 0);
+    document.getElementById("tfPrevOut").textContent = formatRp(nom + adm);
+    document.getElementById("tfPrevIn").textContent = formatRp(nom);
+    document.getElementById("tfPrevLaba").textContent = formatRp(-adm);
+  }
+  function saveTransferRecord() {
+    const fromAcct = document.getElementById("tfFromAcct").value;
+    const toAcct = document.getElementById("tfToAcct").value;
+    const nom = Number(document.getElementById("tfNominal").value || 0);
+    const adm = Number(document.getElementById("tfAdmin").value || 0);
+    if (fromAcct === toAcct) {
+      alert("Akun asal dan akun tujuan tidak boleh sama.");
+      return;
+    }
+    if (nom <= 0) {
+      alert("Nominal pindah saldo harus lebih dari 0.");
+      return;
+    }
+    const bal = computeBalances(true);
+    const totalOut = nom + adm;
+    if ((bal.accts[fromAcct] ?? 0) - totalOut < 0) {
+      if (!confirm(`Saldo ${ACCT_LABELS[fromAcct] || fromAcct} akan minus (${formatRp((bal.accts[fromAcct] ?? 0) - totalOut)}). Lanjutkan?`)) return;
+    }
+    const tanggal = document.getElementById("tfTanggal").value || getTodayStr();
+    const note = (document.getElementById("tfNote").value || "").trim();
+    const trx = {
+      id: Date.now(),
+      jenis: "MUTASI_SALDO",
+      tanggal,
+      kode: "MUTASI",
+      nama: `Pindah Saldo ${ACCT_LABELS[fromAcct]} → ${ACCT_LABELS[toAcct]}`,
+      modal: nom,
+      jual: nom,
+      laba: -Math.abs(adm),
+      akunSumber: fromAcct,
+      akunMasuk: toAcct,
+      metode: `${ACCT_LABELS[fromAcct]} → ${ACCT_LABELS[toAcct]} (Admin ${formatRp(adm)})`,
+      status: "Lunas",
+      catatan: note
+    };
+    transactions.unshift(trx);
+    saveState();
+    updateDashboard();
+    if (document.getElementById("tab-riwayat").classList.contains("active")) renderHistory();
+    closeTransferModal();
+    showToast("Mutasi saldo tersimpan (admin dipotong dari laba)!");
+  }
+
+  let activeClosingText = "";
+  function openClosingModal() {
+    const bal = computeBalances(true);
+    document.getElementById("closingSysLaci").textContent = formatRp(bal.laci);
+    document.getElementById("closingHutang").textContent = formatRp(bal.hutang);
+    document.getElementById("inFisikLaci").value = "";
+    document.getElementById("inClosingNote").value = "";
+    calcClosingDiff();
+    document.getElementById("closingModal").classList.add("open");
+  }
+  function closeClosingModal() {
+    document.getElementById("closingModal").classList.remove("open");
+  }
+  function calcClosingDiff() {
+    const bal = computeBalances();
+    const rawFisik = document.getElementById("inFisikLaci").value;
+    const diffEl = document.getElementById("closingDiffVal");
+    const boxEl = document.getElementById("closingDiffBox");
+    if (rawFisik === "") {
+      diffEl.textContent = "Rp 0 (Belum dihitung)";
+      boxEl.style.background = "#F8FAFC";
+      boxEl.style.borderColor = "#CBD5E1";
+      activeClosingText = "";
+      return;
+    }
+    const fisik = Number(rawFisik || 0);
+    const diff = fisik - bal.laci;
+    const status = diff === 0 ? "PAS" : (diff > 0 ? "LEBIH" : "KURANG");
+    diffEl.textContent = `${formatRp(diff)} (${status})`;
+    boxEl.style.background = diff === 0 ? "#DCFCE7" : (diff > 0 ? "#FEF9C3" : "#FEE2E2");
+    boxEl.style.borderColor = diff === 0 ? "#86EFAC" : (diff > 0 ? "#FDE047" : "#FCA5A5");
+    const note = (document.getElementById("inClosingNote").value || "").trim();
+    activeClosingText = [
+      "TUTUP KASIR - TOKO SAYA",
+      `Tanggal : ${getTodayStr()}`,
+      `Laci Sistem : ${formatRp(bal.laci)}`,
+      `Laci Fisik  : ${formatRp(fisik)}`,
+      `Selisih     : ${formatRp(diff)} (${status})`,
+      `Total Aset  : ${formatRp(bal.totalAset)}`,
+      note ? `Catatan     : ${note}` : null
+    ].filter(Boolean).join("\n");
+  }
+  function copyClosingReport() {
+    calcClosingDiff();
+    if (!activeClosingText) {
+      alert("Masukkan hitung fisik uang laci terlebih dahulu.");
+      return;
+    }
+    navigator.clipboard.writeText(activeClosingText)
+      .then(() => showToast("Rekap tutup kasir disalin!"))
+      .catch(() => alert(activeClosingText));
+  }
+
+
+  function saveClosingRecord() {
+    calcClosingDiff();
+    const rawFisik = document.getElementById("inFisikLaci").value;
+    if (rawFisik === "") {
+      alert("Masukkan hitung fisik uang laci terlebih dahulu.");
+      return;
+    }
+    const bal = computeBalances(true);
+    const fisik = Number(rawFisik || 0);
+    const diff = fisik - bal.laci;
+    const status = diff === 0 ? "PAS" : (diff > 0 ? "LEBIH" : "KURANG");
+    const note = (document.getElementById("inClosingNote").value || "").trim();
+    const rec = {
+      id: Date.now(),
+      tanggal: getTodayStr(),
+      waktu: new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }),
+      laciSistem: bal.laci,
+      laciFisik: fisik,
+      selisih: diff,
+      status,
+      hutang: bal.hutang,
+      totalAset: bal.totalAset,
+      catatan: note
+    };
+    closingHistory.unshift(rec);
+    saveState();
+    renderClosingHistory();
+    closeClosingModal();
+    showToast("Rekap tutup kasir tersimpan!");
+  }
+  function deleteClosingRecord(id) {
+    if (!confirm("Hapus rekap tutup kasir ini?")) return;
+    closingHistory = closingHistory.filter(r => r.id !== id);
+    saveState();
+    renderClosingHistory();
+  }
+  function copyClosingById(id) {
+    const r = closingHistory.find(x => x.id === id);
+    if (!r) return;
+    const txt = [
+      "TUTUP KASIR - TOKO SAYA",
+      `Tanggal : ${r.tanggal} (${r.waktu || ""})`,
+      `Laci Sistem : ${formatRp(r.laciSistem)}`,
+      `Laci Fisik  : ${formatRp(r.laciFisik)}`,
+      `Selisih     : ${formatRp(r.selisih)} (${r.status})`,
+      `Total Aset  : ${formatRp(r.totalAset)}`,
+      r.catatan ? `Catatan     : ${r.catatan}` : null
+    ].filter(Boolean).join("\n");
+    navigator.clipboard.writeText(txt)
+      .then(() => showToast("Rekap tutup kasir disalin!"))
+      .catch(() => alert(txt));
+  }
+  function renderClosingHistory() {
+    const box = document.getElementById("closingHistoryList");
+    const badge = document.getElementById("closingCountBadge");
+    if (!box) return;
+    if (badge) badge.textContent = `${closingHistory.length} Rekap`;
+    if (!closingHistory.length) {
+      box.innerHTML = `<p style="text-align:center; color:#64748B; padding:14px 0; font-size:13px;">Belum ada riwayat tutup kasir tersimpan.</p>`;
+      return;
+    }
+    box.innerHTML = closingHistory.slice(0, 30).map(r => {
+      const badgeCls = r.status === "PAS" ? "badge-lunas" : (r.status === "LEBIH" ? "badge-tf" : "badge-hutang");
+      return `<div class="trx-item">
+        <div>
+          <div class="trx-hp">${escapeHtml(r.tanggal)} <span style="font-size:11px; color:#64748B; font-weight:600;">${escapeHtml(r.waktu || "")}</span> <span class="badge ${badgeCls}">${escapeHtml(r.status)}</span></div>
+          <div class="trx-meta">Sistem: ${formatRp(r.laciSistem)} • Fisik: ${formatRp(r.laciFisik)}</div>
+          ${r.catatan ? `<div class="trx-meta">Ket: ${escapeHtml(r.catatan)}</div>` : ""}
+          <div style="margin-top:6px; display:flex; gap:6px;">
+            <button type="button" class="btn btn-sm btn-info" onclick="copyClosingById(${r.id})">Salin</button>
+            <button type="button" class="btn btn-sm btn-danger" onclick="deleteClosingRecord(${r.id})">Hapus</button>
+          </div>
+        </div>
+        <div class="trx-right">
+          <div class="trx-price">${formatRp(r.selisih)}</div>
+          <div class="trx-profit" style="color:#64748B;">Aset ${formatRp(r.totalAset)}</div>
+        </div>
+      </div>`;
+    }).join("");
+  }
+
   function openSaldoModal() {
     document.getElementById("inAwalLaci").value = saldoConfig.awalLaci || "";
     document.getElementById("inAwalPojok").value = saldoConfig.POJOK_BAYAR || "";
@@ -1679,6 +2289,7 @@
   function detectOperator(p) {
     if (p && p.operator) return p.operator;
     const text = `${p?.kode || ""} ${p?.nama || ""}`.toUpperCase();
+    if ((p && p.kat === "PLN") || text.includes("PLN") || text.includes("TOKEN")) return "Token PLN";
     if (text.includes("AXIS")) return "AXIS";
     if (/\bXL\b/.test(text) || text.startsWith("XL")) return "XL";
     if (text.includes("TSEL") || text.includes("TELKOMSEL")) return "Telkomsel";
@@ -1705,6 +2316,12 @@
     btn.classList.add("active");
     renderProductList();
   }
+  function onPrdOperatorChange() {
+    const op = document.getElementById("prdOperator").value;
+    if (op === "Token PLN") document.getElementById("prdKat").value = "PLN";
+    else if (document.getElementById("prdKat").value === "PLN") document.getElementById("prdKat").value = "Pulsa";
+    autoFillPrdCode();
+  }
   function autoFillPrdCode() {
     if (editingProductKey) return;
     const op = document.getElementById("prdOperator").value;
@@ -1712,7 +2329,9 @@
     if (!nom) return;
     const ribuan = nom >= 1000 ? Math.round(nom / 1000) : nom;
     document.getElementById("prdKode").value = `${OP_PREFIX[op] || op.toUpperCase()}${ribuan}`;
-    document.getElementById("prdNama").value = `Pulsa ${op} ${nom.toLocaleString("id-ID")}`;
+    document.getElementById("prdNama").value = op === "Token PLN"
+      ? `Token PLN ${nom.toLocaleString("id-ID")}`
+      : `Pulsa ${op} ${nom.toLocaleString("id-ID")}`;
   }
   function findProductByKey(key) {
     const [kat, kode] = (key || "").split("::");
@@ -1734,7 +2353,10 @@
   }
   function renderProductDropdown() {
     const sel = document.getElementById("produkSelect");
-    const pulsaAll = products.filter(p => (p.kat || "Pulsa") === "Pulsa");
+    const pulsaAll = products.filter(p => {
+      const kat = p.kat || "Pulsa";
+      return kat === "Pulsa" || kat === "PLN";
+    });
     const pulsaList = pulsaAll
       .filter(p => kasirOpFilter === "ALL" || detectOperator(p) === kasirOpFilter)
       .sort((a, b) => detectOperator(a).localeCompare(detectOperator(b)) || extractNominal(a) - extractNominal(b));
@@ -1750,10 +2372,53 @@
     updatePricePreview();
   }
 
+  let activeReceiptTrx = null;
+  function buildReceiptText(t, storeName, tokenSn) {
+    const toko = (storeName || "TOKO SAYA").trim().toUpperCase();
+    const noRef = `TRX-${String(t.id || Date.now()).slice(-6)}`;
+    const lines = [
+      `      ${toko}      `,
+      t.jenis === "TARIK_TUNAI" ? "   BUKTI TARIK TUNAI   " : "    STRUK PEMBAYARAN   ",
+      "---------------------------",
+      `No.Ref : ${noRef}`,
+      `Tanggal: ${t.tanggal}`
+    ];
+    if (t.tujuan) lines.push(`Tujuan : ${t.tujuan}`);
+    if (t.jenis === "TARIK_TUNAI") {
+      lines.push(`Tarik  : ${formatRp(t.modal)}`);
+      lines.push(`Admin  : ${formatRp(t.laba)}`);
+      lines.push(`Total  : ${formatRp(t.jual)}`);
+      lines.push(`Via    : ${t.metode}`);
+    } else {
+      lines.push(`Layanan: ${t.nama}`);
+      lines.push(`Harga  : ${formatRp(t.jual)}`);
+      lines.push(`Bayar  : ${t.metode} (${t.status})`);
+    }
+    if (tokenSn) lines.push(`Token/SN: ${tokenSn}`);
+    if (t.catatan) lines.push(`Ket    : ${t.catatan}`);
+    lines.push("---------------------------");
+    lines.push("  Terima kasih & sukses!   ");
+    return lines.join("\n");
+  }
+  function refreshActiveReceipt() {
+    if (!activeReceiptTrx) return;
+    const storeInput = document.getElementById("rcptStoreName");
+    const tokenInput = document.getElementById("rcptToken");
+    const storeName = storeInput ? storeInput.value : (localStorage.getItem("tokosaya_store_name_v1") || "TOKO SAYA");
+    if (storeInput && storeName.trim()) localStorage.setItem("tokosaya_store_name_v1", storeName.trim());
+    const tokenSn = tokenInput ? tokenInput.value.trim() : (activeReceiptTrx.tokenSn || "");
+    activeReceiptTrx.tokenSn = tokenSn;
+    activeReceiptText = buildReceiptText(activeReceiptTrx, storeName, tokenSn);
+    document.getElementById("receiptContent").textContent = activeReceiptText;
+  }
   function openReceipt(t) {
-    activeReceiptText = t.jenis === "TARIK_TUNAI"
-      ? ["        TOKO SAYA        ", "   BUKTI TARIK TUNAI     ", "-------------------------", `Tgl    : ${t.tanggal}`, `Tarik  : ${formatRp(t.modal)}`, `Admin  : ${formatRp(t.laba)}`, `Total  : ${formatRp(t.jual)}`, `Via    : ${t.metode}`, t.catatan ? `Info   : ${t.catatan}` : null, "-------------------------"].filter(Boolean).join("\n")
-      : ["        TOKO SAYA        ", "-------------------------", `Tgl    : ${t.tanggal}`, `Layanan: ${t.nama}`, `Harga  : ${formatRp(t.jual)}`, `Bayar  : ${t.metode} (${t.status})`, t.catatan ? `Info   : ${t.catatan}` : null, "-------------------------"].filter(Boolean).join("\n");
+    activeReceiptTrx = { ...t };
+    const savedStore = localStorage.getItem("tokosaya_store_name_v1") || "TOKO SAYA";
+    const storeInput = document.getElementById("rcptStoreName");
+    const tokenInput = document.getElementById("rcptToken");
+    if (storeInput) storeInput.value = savedStore;
+    if (tokenInput) tokenInput.value = t.tokenSn || "";
+    activeReceiptText = buildReceiptText(activeReceiptTrx, savedStore, t.tokenSn || "");
     document.getElementById("receiptContent").textContent = activeReceiptText;
     document.getElementById("receiptModal").classList.add("open");
   }
@@ -1767,9 +2432,16 @@
     let laci = Number(saldoConfig.awalLaci || 0);
     const accts = { POJOK_BAYAR: Number(saldoConfig.POJOK_BAYAR || 0), AEMITRA: Number(saldoConfig.AEMITRA || 0), BRIMO: Number(saldoConfig.BRIMO || 0), SEABANK: Number(saldoConfig.SEABANK || 0) };
     transactions.forEach(t => {
-      if (t.tanggal === today) { omzet += Number(t.jual || 0); laba += Number(t.laba || 0); count++; }
+      if (t.tanggal === today) { if (t.jenis !== "MUTASI_SALDO") omzet += Number(t.jual || 0); laba += Number(t.laba || 0); count++; }
       if (t.status === "Belum") hutang += Number(t.jual || 0);
-      if (t.jenis === "TARIK_TUNAI") {
+      if (t.jenis === "MUTASI_SALDO") {
+        const src = accts[t.akunSumber] !== undefined ? t.akunSumber : "BRIMO";
+        const dst = accts[t.akunMasuk] !== undefined ? t.akunMasuk : "SEABANK";
+        const nom = Number(t.modal || 0);
+        const adm = Math.abs(Number(t.laba || 0));
+        accts[src] -= (nom + adm);
+        accts[dst] += nom;
+      } else if (t.jenis === "TARIK_TUNAI") {
         laci -= Number(t.modal || 0);
         const target = accts[t.akunMasuk] !== undefined ? t.akunMasuk : "BRIMO";
         if (t.caraAdmin === "ADMIN_CASH") { laci += Number(t.laba || 0); accts[target] += Number(t.modal || 0); }
@@ -1847,7 +2519,12 @@
     if (acc === "CASH") return t.jenis === "TARIK_TUNAI" || (t.status === "Lunas" && !t.akunMasuk);
     return t.akunMasuk === acc || t.akunSumber === acc;
   }
+  function loadMoreHistory() {
+    historyLimit += 80;
+    renderHistory();
+  }
   function resetHistoryFilters() {
+    historyLimit = 80;
     document.getElementById("searchTrx").value = "";
     document.getElementById("filterStatus").value = "ALL";
     document.getElementById("filterAccount").value = "ALL";
@@ -1869,6 +2546,7 @@
 
   function renderHistory() {
     populateYearFilter();
+    renderClosingHistory();
     const filter = document.getElementById("filterStatus").value;
     const fAccount = document.getElementById("filterAccount").value;
     const q = document.getElementById("searchTrx").value.trim().toLowerCase();
@@ -1899,14 +2577,27 @@
 
     const list = document.getElementById("historyList");
     if (!filtered.length) { list.innerHTML = `<p style="text-align:center; color:#64748B; padding:20px 0; font-size:13px;">Tidak ada transaksi yang cocok.</p>`; return; }
-    list.innerHTML = filtered.map(t => {
+    const pageItems = filtered.slice(0, historyLimit);
+    const remaining = filtered.length - pageItems.length;
+    const moreBtn = remaining > 0
+      ? `<div style="text-align:center; margin-top:10px;"><button type="button" class="btn-outline" onclick="loadMoreHistory()">Muat ${Math.min(remaining, 80)} transaksi lagi (sisa ${remaining})</button></div>`
+      : "";
+    list.innerHTML = pageItems.map(t => {
+      const isMutasi = t.jenis === "MUTASI_SALDO";
       const isTarik = t.jenis === "TARIK_TUNAI";
       const isNp = t.jenis === "NON_PULSA" || t.jenis === "TRANSFER";
-      const badgeClass = isTarik ? "badge-tt" : (isNp ? "badge-tf" : (t.status === "Lunas" ? "badge-lunas" : "badge-hutang"));
-      const badgeText = isTarik ? "Tarik Tunai" : (isNp ? "Non-Pulsa" : t.status);
-      const srcInfo = t.akunSumber ? ` • Dari ${ACCT_LABELS[t.akunSumber] || t.akunSumber}` : "";
-      return `<div class="trx-item"><div><div class="trx-hp">${t.nama} <span class="badge ${badgeClass}">${badgeText}</span></div><div class="trx-meta">${t.tanggal}${srcInfo} • ${t.metode}</div>${t.catatan ? `<div class="trx-meta">Ket: ${t.catatan}</div>` : ""}<div style="margin-top:6px; display:flex; gap:6px; flex-wrap:wrap;"><button type="button" class="btn btn-sm btn-info" onclick="showReceiptById(${t.id})">Struk</button>${t.status === "Belum" ? `<button type="button" class="btn btn-sm" onclick="lunasiHutang(${t.id})">Lunasi</button>` : ""}<button type="button" class="btn btn-sm btn-danger" onclick="hapusTrx(${t.id})">Hapus</button></div></div><div class="trx-right"><div class="trx-price">${formatRp(isTarik ? t.modal : t.jual)}</div><div class="trx-profit">+${formatRp(t.laba)}</div></div></div>`;
-    }).join("");
+      const badgeClass = isMutasi ? "badge-tf" : (isTarik ? "badge-tt" : (isNp ? "badge-tf" : (t.status === "Lunas" ? "badge-lunas" : "badge-hutang")));
+      const badgeText = escapeHtml(isMutasi ? "Mutasi" : (isTarik ? "Tarik Tunai" : (isNp ? "Non-Pulsa" : t.status)));
+      const srcInfo = t.akunSumber ? ` • Dari ${escapeHtml(ACCT_LABELS[t.akunSumber] || t.akunSumber)}` : "";
+      const safeNama = escapeHtml(t.nama);
+      const safeTgl = escapeHtml(t.tanggal);
+      const safeMetode = escapeHtml(t.metode);
+      const safeCatatan = escapeHtml(t.catatan);
+      const labaNum = Number(t.laba || 0);
+      const labaStr = labaNum < 0 ? formatRp(labaNum) : `+${formatRp(labaNum)}`;
+      const labaColor = labaNum < 0 ? "color:#C0392B;" : "";
+      return `<div class="trx-item"><div><div class="trx-hp">${safeNama} <span class="badge ${badgeClass}">${badgeText}</span></div><div class="trx-meta">${safeTgl}${srcInfo} • ${safeMetode}</div>${t.catatan ? `<div class="trx-meta">Ket: ${safeCatatan}</div>` : ""}<div style="margin-top:6px; display:flex; gap:6px; flex-wrap:wrap;"><button type="button" class="btn btn-sm btn-info" onclick="showReceiptById(${t.id})">Struk</button>${t.status === "Belum" ? `<button type="button" class="btn btn-sm" onclick="lunasiHutang(${t.id})">Lunasi</button>` : ""}<button type="button" class="btn btn-sm btn-danger" onclick="hapusTrx(${t.id})">Hapus</button></div></div><div class="trx-right"><div class="trx-price">${formatRp(isTarik ? t.modal : t.jual)}</div><div class="trx-profit" style="${labaColor}">${labaStr}</div></div></div>`;
+    }).join("") + moreBtn;
   }
 
   function editProduk(kat, kode) {
@@ -1965,12 +2656,21 @@
     transactions.forEach(t => {
       csv += [csvEscape(t.tanggal), csvEscape(t.jenis || "PRODUK"), csvEscape(t.nama), csvEscape(t.akunSumber ? (ACCT_LABELS[t.akunSumber] || t.akunSumber) : "-"), Number(t.modal || 0), Number(t.jual || 0), Number(t.laba || 0), csvEscape(t.metode), csvEscape(t.status), csvEscape(t.catatan || "")].join(",") + "\n";
     });
+    if (isAcodePreview()) {
+      alert("Unduhan CSV dinonaktifkan di preview Acode. Uji fitur ini di APK TOKO SAYA.");
+      return;
+    }
+    const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
     const a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
+    a.href = url;
     a.download = `Laporan_TOKO_SAYA_${getTodayStr()}.csv`;
+    document.body.appendChild(a);
     a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
   }
-    function computeBalances() {
+  function computeBalances(forceRecalc = false) {
+    if (cachedBalances && !forceRecalc) return cachedBalances;
     let laci = Number(saldoConfig.awalLaci || 0);
     let hutang = 0;
     const accts = {
@@ -1981,7 +2681,14 @@
     };
     transactions.forEach(t => {
       if (t.status === "Belum") hutang += Number(t.jual || 0);
-      if (t.jenis === "TARIK_TUNAI") {
+      if (t.jenis === "MUTASI_SALDO") {
+        const src = accts[t.akunSumber] !== undefined ? t.akunSumber : "BRIMO";
+        const dst = accts[t.akunMasuk] !== undefined ? t.akunMasuk : "SEABANK";
+        const nom = Number(t.modal || 0);
+        const adm = Math.abs(Number(t.laba || 0));
+        accts[src] -= (nom + adm);
+        accts[dst] += nom;
+      } else if (t.jenis === "TARIK_TUNAI") {
         laci -= Number(t.modal || 0);
         const target = accts[t.akunMasuk] !== undefined ? t.akunMasuk : "BRIMO";
         if (t.caraAdmin === "ADMIN_CASH") { laci += Number(t.laba || 0); accts[target] += Number(t.modal || 0); }
@@ -1996,11 +2703,41 @@
       }
     });
     const totalAkun = accts.POJOK_BAYAR + accts.AEMITRA + accts.BRIMO + accts.SEABANK;
-    return { laci, accts, hutang, totalAset: laci + totalAkun + hutang };
+    cachedBalances = { laci, accts, hutang, totalAset: laci + totalAkun + hutang };
+    return cachedBalances;
   }
 
-  function exportXLSX() {
+  function isAcodePreview() {
+    return location.hostname === "127.0.0.1" && location.port === "8158";
+  }
+
+  function loadScriptOnce(src) {
+    return new Promise((resolve, reject) => {
+      if (document.querySelector(`script[src="${src}"]`)) return resolve(true);
+      const s = document.createElement("script");
+      s.src = src;
+      s.async = true;
+      s.onload = () => resolve(true);
+      s.onerror = () => reject(new Error("Gagal muat: " + src));
+      document.head.appendChild(s);
+    });
+  }
+
+  async function exportXLSX() {
     if (!transactions.length) { alert("Belum ada transaksi untuk diekspor."); return; }
+    if (isAcodePreview()) {
+      alert("Unduhan .xlsx dinonaktifkan di preview Acode. Uji fitur ini di APK TOKO SAYA.");
+      return;
+    }
+    if (typeof XLSX === "undefined") {
+      const cdns = [
+        "https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js",
+        "https://unpkg.com/xlsx@0.18.5/dist/xlsx.full.min.js"
+      ];
+      for (const url of cdns) {
+        try { await loadScriptOnce(url); if (typeof XLSX !== "undefined") break; } catch (_) {}
+      }
+    }
     if (typeof XLSX === "undefined") {
       alert("Library XLSX belum termuat. Mengunduh CSV sebagai cadangan.");
       exportCSV();
@@ -2029,16 +2766,25 @@
       { Komponen: "Total Aset", Nilai_Rp: bal.totalAset }
     ];
     const wb = XLSX.utils.book_new();
-    const wsTrx = XLSX.utils.json_to_sheet(rows);
     const wsSum = XLSX.utils.json_to_sheet(summaryRows);
+    const wsTrx = XLSX.utils.json_to_sheet(rows);
     XLSX.utils.book_append_sheet(wb, wsSum, "Rekap_Saldo");
     XLSX.utils.book_append_sheet(wb, wsTrx, "Riwayat");
-    XLSX.writeFile(wb, `Laporan_TOKO_SAYA_${getTodayStr()}.xlsx`);
+    const out = XLSX.write(wb, { bookType: "xlsx", type: "array" });
+    const blob = new Blob([out], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `Laporan_TOKO_SAYA_${getTodayStr()}.xlsx`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
   }
 
   async function backupJSON() {
     const payload = JSON.stringify(
-      { saldoConfig, products, transactions, version: 5, exportedAt: new Date().toISOString() },
+      { saldoConfig, products, transactions, closingHistory, version: 5, exportedAt: new Date().toISOString() },
       null,
       2
     );
@@ -2051,6 +2797,7 @@
   }
   function applyBackupObject(parsed) {
     if (!parsed || !Array.isArray(parsed.products) || !Array.isArray(parsed.transactions)) {
+    if (Array.isArray(parsed.closingHistory)) closingHistory = parsed.closingHistory;
       alert("Format file backup tidak sesuai.");
       return;
     }
@@ -2097,17 +2844,24 @@
 
     document.getElementById("trxForm").addEventListener("submit", e => {
       e.preventDefault();
+      if (isSubmittingTrx) return;
       const p = findProductByKey(document.getElementById("produkSelect").value);
       if (!p) { alert("Silakan isi daftar harga produk terlebih dahulu."); goToProduk(); return; }
       const akunSumber = document.getElementById("sumberAkunPrd").value;
       const bayar = document.getElementById("metodeBayar").value;
       const modal = getProductModal(p, akunSumber);
-      const trx = { id: Date.now(), jenis: "PRODUK", tanggal: document.getElementById("trxTanggal").value || getTodayStr(), kode: p.kode, nama: p.nama, modal, jual: Number(p.jual), laba: Number(p.jual) - modal, akunSumber, akunMasuk: (bayar === "BRIMO" || bayar === "SEABANK") ? bayar : null, metode: bayar === "Cash" ? "Cash" : (bayar === "Hutang" ? "Hutang" : ACCT_LABELS[bayar]), status: bayar === "Hutang" ? "Belum" : "Lunas", catatan: document.getElementById("catatan").value.trim() };
-      transactions.unshift(trx); saveState(); e.target.reset(); setDefaultTrxDates(); setDefaultTrxDates(); renderProductDropdown(); updateDashboard(); openReceipt(trx);
+      const bal = computeBalances();
+      if ((bal.accts[akunSumber] ?? 0) - modal < 0) {
+        if (!confirm(`Saldo ${ACCT_LABELS[akunSumber] || akunSumber} akan minus (${formatRp((bal.accts[akunSumber] ?? 0) - modal)}). Lanjutkan?`)) return;
+      }
+      isSubmittingTrx = true;
+      const trx = { id: Date.now(), jenis: "PRODUK", tanggal: document.getElementById("trxTanggal").value || getTodayStr(), kode: p.kode, nama: p.nama, modal, jual: Number(p.jual), laba: Number(p.jual) - modal, akunSumber, akunMasuk: (bayar === "BRIMO" || bayar === "SEABANK") ? bayar : null, metode: bayar === "Cash" ? "Cash" : (bayar === "Hutang" ? "Hutang" : ACCT_LABELS[bayar]), status: bayar === "Hutang" ? "Belum" : "Lunas", tujuan: document.getElementById("tujuanPrd").value.trim(), catatan: document.getElementById("catatan").value.trim() };
+      transactions.unshift(trx); saveState(); e.target.reset(); setDefaultTrxDates(); renderProductDropdown(); updateDashboard(); openReceipt(trx); isSubmittingTrx = false;
     });
 
     document.getElementById("npForm").addEventListener("submit", e => {
       e.preventDefault();
+      if (isSubmittingTrx) return;
       const kat = document.getElementById("npKategori").value;
       const akunSumber = document.getElementById("npSumber").value;
       const namaInput = document.getElementById("npNama").value.trim();
@@ -2115,19 +2869,31 @@
       const nominal = Number(document.getElementById("npNominal").value || 0);
       const bayar = document.getElementById("npBayar").value;
       if (nominal <= 0) { alert("Nominal / harga jual harus lebih dari 0."); return; }
-      const trx = { id: Date.now(), jenis: "NON_PULSA", tanggal: document.getElementById("npTanggal").value || getTodayStr(), kode: kat.toUpperCase().replace(/\s+/g, "_"), nama: `${namaInput} [${kat}]`, modal, jual: nominal, laba: nominal - modal, akunSumber, akunMasuk: (bayar === "BRIMO" || bayar === "SEABANK") ? bayar : null, metode: bayar === "Cash" ? "Cash" : (bayar === "Hutang" ? "Hutang" : ACCT_LABELS[bayar]), status: bayar === "Hutang" ? "Belum" : "Lunas", catatan: document.getElementById("npCatatan").value.trim() };
-      transactions.unshift(trx); saveState(); e.target.reset(); setDefaultTrxDates(); updateNpPreview(); updateDashboard(); openReceipt(trx);
+      const bal = computeBalances();
+      if ((bal.accts[akunSumber] ?? 0) - modal < 0) {
+        if (!confirm(`Saldo ${ACCT_LABELS[akunSumber] || akunSumber} akan minus (${formatRp((bal.accts[akunSumber] ?? 0) - modal)}). Lanjutkan?`)) return;
+      }
+      isSubmittingTrx = true;
+      const trx = { id: Date.now(), jenis: "NON_PULSA", tanggal: document.getElementById("npTanggal").value || getTodayStr(), kode: kat.toUpperCase().replace(/\s+/g, "_"), nama: `${namaInput} [${kat}]`, modal, jual: nominal, laba: nominal - modal, akunSumber, akunMasuk: (bayar === "BRIMO" || bayar === "SEABANK") ? bayar : null, metode: bayar === "Cash" ? "Cash" : (bayar === "Hutang" ? "Hutang" : ACCT_LABELS[bayar]), status: bayar === "Hutang" ? "Belum" : "Lunas", tujuan: document.getElementById("npTujuan").value.trim(), catatan: document.getElementById("npCatatan").value.trim() };
+      transactions.unshift(trx); saveState(); e.target.reset(); setDefaultTrxDates(); updateNpPreview(); updateDashboard(); openReceipt(trx); isSubmittingTrx = false;
     });
 
     document.getElementById("tarikForm").addEventListener("submit", e => {
       e.preventDefault();
+      if (isSubmittingTrx) return;
       const nom = Number(document.getElementById("ttNominal").value || 0);
       const adm = Number(document.getElementById("ttAdmin").value || 0);
       const cara = document.getElementById("ttCaraAdmin").value;
       const akunMasuk = document.getElementById("ttAkunMasuk").value;
       if (nom <= 0) { alert("Nominal tarik tunai harus lebih dari 0."); return; }
-      const trx = { id: Date.now(), jenis: "TARIK_TUNAI", tanggal: document.getElementById("ttTanggal").value || getTodayStr(), kode: "TARIK", nama: `Tarik Tunai ${formatRp(nom)}`, modal: nom, jual: nom + adm, laba: adm, caraAdmin: cara, akunSumber: null, akunMasuk, metode: `${ACCT_LABELS[akunMasuk]} (${cara === "ADMIN_CASH" ? "Admin Cash" : "Admin Sekalian"})`, status: "Lunas", catatan: document.getElementById("ttCatatan").value.trim() };
-      transactions.unshift(trx); saveState(); e.target.reset(); setDefaultTrxDates(); updateTarikPreview(); updateDashboard(); openReceipt(trx);
+      const keluarLaci = cara === "ADMIN_CASH" ? (nom - adm) : nom;
+      const bal = computeBalances();
+      if (bal.laci - keluarLaci < 0) {
+        if (!confirm(`Uang Laci (Tunai) akan minus (${formatRp(bal.laci - keluarLaci)}). Lanjutkan?`)) return;
+      }
+      isSubmittingTrx = true;
+      const trx = { id: Date.now(), jenis: "TARIK_TUNAI", tanggal: document.getElementById("ttTanggal").value || getTodayStr(), kode: "TARIK", nama: `Tarik Tunai ${formatRp(nom)}`, modal: nom, jual: nom + adm, laba: adm, caraAdmin: cara, akunSumber: null, akunMasuk, metode: `${ACCT_LABELS[akunMasuk]} (${cara === "ADMIN_CASH" ? "Admin Cash" : "Admin Sekalian"})`, status: "Lunas", tujuan: document.getElementById("ttTujuan").value.trim(), catatan: document.getElementById("ttCatatan").value.trim() };
+      transactions.unshift(trx); saveState(); e.target.reset(); setDefaultTrxDates(); updateTarikPreview(); updateDashboard(); openReceipt(trx); isSubmittingTrx = false;
     });
 
     document.getElementById("prdForm").addEventListener("submit", e => {
@@ -2173,7 +2939,7 @@
         }
         if (currentUser) {
           document.getElementById("splashStatusText").textContent = "Login terdeteksi, membuka kasir...";
-          setTimeout(hideSplashNow, 500);
+          setTimeout(hideSplashNow, 1800);
         }
       } else {
         showSplashLoginPrompt("Silakan masuk ke akun cloud");
@@ -2195,7 +2961,7 @@
       showSplashLoginPrompt("SDK offline, lanjutkan mode lokal");
     }
 
-    initIdleAutoLogout(5);
+    initIdleAutoLogout(15);
 
     window.addEventListener("online", () => {
       updateCloudUI();
