@@ -5,7 +5,7 @@
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#1B365D">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>TOKO SAYA v7.14 - Kasir Pulsa, PPOB, E-Wallet & Tarik Tunai</title>
+<title>TOKO SAYA v7.24 - Kasir Pulsa, PPOB, E-Wallet & Tarik Tunai</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <style>
@@ -983,7 +983,7 @@
 <header>
   <div>
     <h1>TOKO SAYA</h1>
-    <p id="headerDate">v7.14 • Kasir Pulsa, PPOB, E-Wallet &amp; Tarik Tunai</p>
+    <p id="headerDate">v7.24 • Kasir Pulsa, PPOB, E-Wallet &amp; Tarik Tunai</p>
   </div>
   <div class="header-actions">
     <button type="button" id="btnCloudAuth" class="header-btn" onclick="openCloudModal()">Cloud</button>
@@ -2011,6 +2011,15 @@
       }));
     }
     if (!tRes.error && Array.isArray(tRes.data)) {
+      loadDeletedTrxIds();
+      const deletedSet = new Set(deletedTrxIds.map(String));
+      const pendingDeletes = tRes.data
+        .filter(r => r && r.id !== undefined && deletedSet.has(String(r.id)))
+        .map(r => r.id);
+      if (pendingDeletes.length) {
+        await deleteTransactionsCloud(pendingDeletes);
+      }
+      tRes.data = tRes.data.filter(r => !(r && r.id !== undefined && deletedSet.has(String(r.id))));
       transactions = tRes.data.map(r => ({
         id: Number(r.id),
         jenis: r.jenis || "PRODUK",
@@ -2035,6 +2044,10 @@
     if (document.getElementById("tab-riwayat").classList.contains("active")) renderHistory();
   }
   async function flushPendingSync() {
+    loadDeletedTrxIds();
+    if (deletedTrxIds.length && sb && currentUser && navigator.onLine) {
+      await deleteTransactionsCloud(deletedTrxIds.slice());
+    }
     if (!sb || !currentUser || !navigator.onLine || isSyncingCloud) return;
     const q = readPendingQueue();
     if (!q.length) return;
@@ -2611,10 +2624,61 @@
     const idx = transactions.findIndex(t => t.id === id);
     if (idx !== -1) { transactions[idx].status = "Lunas"; transactions[idx].akunMasuk = null; transactions[idx].metode = "Cash (Lunas)"; saveState(); updateDashboard(); renderHistory(); showToast("Piutang LUNAS!"); }
   }
-  function hapusTrx(id) {
+
+  const DELETED_TRX_KEY = "tokosaya_deleted_trx_v1";
+  let deletedTrxIds = [];
+  function loadDeletedTrxIds() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(DELETED_TRX_KEY) || "[]");
+      deletedTrxIds = Array.isArray(raw) ? raw.map(String) : [];
+    } catch (_) {
+      deletedTrxIds = [];
+    }
+  }
+  function saveDeletedTrxIds() {
+    try {
+      localStorage.setItem(DELETED_TRX_KEY, JSON.stringify(Array.from(new Set(deletedTrxIds.map(String)))));
+    } catch (_) {}
+  }
+  function markTrxDeleted(id) {
+    loadDeletedTrxIds();
+    const sid = String(id);
+    if (!deletedTrxIds.includes(sid)) {
+      deletedTrxIds.push(sid);
+      saveDeletedTrxIds();
+    }
+  }
+  async function deleteTransactionsCloud(ids) {
+    const cleanIds = Array.from(new Set((ids || []).map(x => String(x)).filter(Boolean)));
+    if (!cleanIds.length) return true;
+    if (!sb || !currentUser || !navigator.onLine) return false;
+    const chunkSize = 200;
+    for (let i = 0; i < cleanIds.length; i += chunkSize) {
+      const chunk = cleanIds.slice(i, i + chunkSize);
+      const { error } = await sb
+        .from("tokosaya_transactions")
+        .delete()
+        .eq("user_id", currentUser.id)
+        .in("id", chunk);
+      if (error) return false;
+    }
+    loadDeletedTrxIds();
+    deletedTrxIds = deletedTrxIds.filter(id => !cleanIds.includes(String(id)));
+    saveDeletedTrxIds();
+    return true;
+  }
+
+  async function hapusTrx(id) {
     if (!confirm("Hapus transaksi ini?")) return;
-    transactions = transactions.filter(t => t.id !== id);
+    transactions = transactions.filter(t => String(t.id) !== String(id));
+    markTrxDeleted(id);
     saveState(); updateDashboard(); renderHistory();
+    const deletedOk = await deleteTransactionsCloud([id]);
+    if (deletedOk) {
+      showToast("Transaksi dihapus & tersinkron ke cloud");
+    } else {
+      showToast("Transaksi dihapus (antre hapus cloud)");
+    }
   }
   function showReceiptById(id) { const t = transactions.find(x => x.id === id); if (t) openReceipt(t); }
 
@@ -2725,24 +2789,67 @@
     }).join("");
   }
 
+  
+  function triggerBinaryDownload(filename, mimeType, bytesOrText, isTextBom = false) {
+    try {
+      let blob;
+      if (typeof bytesOrText === "string") {
+        const payload = isTextBom ? ("\uFEFF" + bytesOrText) : bytesOrText;
+        blob = new Blob([payload], { type: mimeType });
+      } else {
+        blob = new Blob([bytesOrText], { type: mimeType });
+      }
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      a.rel = "noopener";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 3000);
+      return true;
+    } catch (err) {
+      return false;
+    }
+  }
+
+  function getExportableTransactions() {
+    if (typeof getFilteredHistoryTransactions === "function") {
+      const filtered = getFilteredHistoryTransactions();
+      if (Array.isArray(filtered) && filtered.length) return filtered;
+    }
+    return transactions;
+  }
+
   function exportCSV() {
-    if (!transactions.length) { alert("Belum ada transaksi untuk diekspor."); return; }
+    const rowsData = getExportableTransactions();
+    if (!rowsData.length) { alert("Belum ada transaksi untuk diekspor."); return; }
     let csv = "Tanggal,Jenis,Nama_Transaksi,Akun_Sumber,Modal_Atau_Tarik,Total_Bayar,Laba_Admin,Metode,Status,Catatan\n";
-    transactions.forEach(t => {
-      csv += [csvEscape(t.tanggal), csvEscape(t.jenis || "PRODUK"), csvEscape(t.nama), csvEscape(t.akunSumber ? (ACCT_LABELS[t.akunSumber] || t.akunSumber) : "-"), Number(t.modal || 0), Number(t.jual || 0), Number(t.laba || 0), csvEscape(t.metode), csvEscape(t.status), csvEscape(t.catatan || "")].join(",") + "\n";
+    rowsData.forEach(t => {
+      csv += [
+        csvEscape(t.tanggal),
+        csvEscape(t.jenis || "PRODUK"),
+        csvEscape(t.nama),
+        csvEscape(t.akunSumber ? (ACCT_LABELS[t.akunSumber] || t.akunSumber) : "-"),
+        Number(t.modal || 0),
+        Number(t.jual || 0),
+        Number(t.laba || 0),
+        csvEscape(t.metode),
+        csvEscape(t.status),
+        csvEscape(t.catatan || "")
+      ].join(",") + "\n";
     });
     if (isAcodePreview()) {
       alert("Unduhan CSV dinonaktifkan di preview Acode. Uji fitur ini di APK TOKO SAYA.");
       return;
     }
-    const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `Laporan_TOKO_SAYA_${getTodayStr()}.csv`;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 1500);
+    const fname = `Laporan_TOKO_SAYA_${getTodayStr()}.csv`;
+    if (triggerBinaryDownload(fname, "text/csv;charset=utf-8;", csv, true)) {
+      showToast("CSV siap diunduh (" + rowsData.length + " trx)");
+    } else {
+      alert("Gagal mengunduh CSV di perangkat ini.");
+    }
   }
   function computeBalances(forceRecalc = false) {
     if (cachedBalances && !forceRecalc) return cachedBalances;
@@ -2799,7 +2906,8 @@
   }
 
   async function exportXLSX() {
-    if (!transactions.length) { alert("Belum ada transaksi untuk diekspor."); return; }
+    const rowsData = getExportableTransactions();
+    if (!rowsData.length) { alert("Belum ada transaksi untuk diekspor."); return; }
     if (isAcodePreview()) {
       alert("Unduhan .xlsx dinonaktifkan di preview Acode. Uji fitur ini di APK TOKO SAYA.");
       return;
@@ -2814,48 +2922,213 @@
       }
     }
     if (typeof XLSX === "undefined") {
-      alert("Library XLSX belum termuat. Mengunduh CSV sebagai cadangan.");
+      showToast("Library XLSX offline/gagal, ekspor CSV");
       exportCSV();
       return;
     }
-    const rows = transactions.map(t => ({
-      Tanggal: t.tanggal,
-      Jenis: t.jenis || "PRODUK",
-      Nama_Transaksi: t.nama,
-      Akun_Sumber: t.akunSumber ? (ACCT_LABELS[t.akunSumber] || t.akunSumber) : "-",
-      Modal_Atau_Tarik: Number(t.modal || 0),
-      Total_Bayar: Number(t.jual || 0),
-      Laba_Admin: Number(t.laba || 0),
-      Metode: t.metode || "",
-      Status: t.status || "Lunas",
-      Catatan: t.catatan || ""
-    }));
-    const bal = computeBalances();
-    const summaryRows = [
-      { Komponen: "Total Uang Laci (Tunai)", Nilai_Rp: bal.laci },
-      { Komponen: "Pojok Bayar", Nilai_Rp: bal.accts.POJOK_BAYAR },
-      { Komponen: "AeMitra", Nilai_Rp: bal.accts.AEMITRA },
-      { Komponen: "BRImo", Nilai_Rp: bal.accts.BRIMO },
-      { Komponen: "SeaBank", Nilai_Rp: bal.accts.SEABANK },
-      { Komponen: "Total Piutang", Nilai_Rp: bal.hutang },
-      { Komponen: "Total Aset", Nilai_Rp: bal.totalAset }
-    ];
+
+    const bal = computeBalances(true);
     const wb = XLSX.utils.book_new();
-    const wsSum = XLSX.utils.json_to_sheet(summaryRows);
-    const wsTrx = XLSX.utils.json_to_sheet(rows);
+    const nTrx = rowsData.length;
+    const lastRow = nTrx + 1;
+
+    // 1. Sheet Rekap_Saldo (Keterangan bersih tanpa "Fix #VALUE!", Total Aset = SUM(B3:B8))
+    const sumAOA = [
+      ["Komponen", "Nilai_Rp", "Keterangan"],
+      ["Saldo Awal Laci (Tunai)", Number(saldoConfig.awalLaci || 0), "Modal awal laci"],
+      ["Total Uang Laci (Tunai)", Number(bal.laci || 0), "Posisi laci tersinkron"],
+      ["Pojok Bayar", Number(bal.accts.POJOK_BAYAR || 0), "Saldo server"],
+      ["AeMitra", Number(bal.accts.AEMITRA || 0), "Saldo server"],
+      ["BRImo", Number(bal.accts.BRIMO || 0), "Saldo rekening"],
+      ["SeaBank", Number(bal.accts.SEABANK || 0), "Saldo rekening"],
+      ["Total Piutang", { t: "n", f: `SUMIF(Riwayat!I2:I${lastRow},"Belum",Riwayat!F2:F${lastRow})` }, "Rumus SUMIF dari Riwayat"],
+      ["Total Aset (Laci + Akun + Piutang)", { t: "n", f: "SUM(B3:B8)" }, "Akumulasi laci, akun, dan piutang"],
+      ["Total Modal / Tarik (Riwayat)", { t: "n", f: `SUM(Riwayat!E2:E${lastRow})` }, "Rumus SUM kolom E"],
+      ["Total Bayar / Omzet (Riwayat)", { t: "n", f: `SUM(Riwayat!F2:F${lastRow})` }, "Rumus SUM kolom F"],
+      ["Total Laba / Admin (Riwayat)", { t: "n", f: `SUM(Riwayat!G2:G${lastRow})` }, "Rumus SUM kolom G"]
+    ];
+    const wsSum = XLSX.utils.aoa_to_sheet(sumAOA);
+    wsSum["!cols"] = [{ wch: 34 }, { wch: 20 }, { wch: 36 }];
+    wsSum["!autofilter"] = { ref: "A1:C12" };
+    for (let r = 2; r <= 12; r++) {
+      const cell = wsSum["B" + r];
+      if (cell) cell.z = "#,##0";
+    }
+
+    // 2. Sheet Riwayat
+    const trxHeaders = [
+      "Tanggal", "Jenis", "Nama_Transaksi", "Akun_Sumber",
+      "Modal_Atau_Tarik", "Total_Bayar", "Laba_Admin", "Selisih_Hitung",
+      "Status", "Metode", "Catatan"
+    ];
+    const trxAOA = [trxHeaders];
+    rowsData.forEach((t, idx) => {
+      const rNum = idx + 2;
+      const statusVal = t.status || "Lunas";
+      const jenisVal = t.jenis || "PRODUK";
+      const formulaDiff = jenisVal === "MUTASI_SALDO" ? `G${rNum}` : `F${rNum}-E${rNum}`;
+      trxAOA.push([
+        t.tanggal || "",
+        jenisVal,
+        t.nama || "",
+        t.akunSumber ? (ACCT_LABELS[t.akunSumber] || t.akunSumber) : "-",
+        Number(t.modal || 0),
+        Number(t.jual || 0),
+        Number(t.laba || 0),
+        { t: "n", f: formulaDiff },
+        statusVal,
+        t.metode || "",
+        t.catatan || ""
+      ]);
+    });
+
+    const totalRow = nTrx + 2;
+    trxAOA.push([
+      "TOTAL",
+      "",
+      { t: "n", f: `COUNTA(C2:C${lastRow})` },
+      "",
+      { t: "n", f: `SUM(E2:E${lastRow})` },
+      { t: "n", f: `SUM(F2:F${lastRow})` },
+      { t: "n", f: `SUM(G2:G${lastRow})` },
+      { t: "n", f: `SUM(H2:H${lastRow})` },
+      "",
+      "",
+      ""
+    ]);
+
+    const wsTrx = XLSX.utils.aoa_to_sheet(trxAOA);
+    wsTrx["!cols"] = [
+      { wch: 13 }, { wch: 16 }, { wch: 30 }, { wch: 16 },
+      { wch: 16 }, { wch: 16 }, { wch: 14 }, { wch: 15 },
+      { wch: 11 }, { wch: 22 }, { wch: 26 }
+    ];
+    wsTrx["!autofilter"] = { ref: `A1:K${lastRow}` };
+
+    for (let r = 2; r <= totalRow; r++) {
+      ["E", "F", "G", "H"].forEach(col => {
+        const cell = wsTrx[col + r];
+        if (cell && cell.t === "n") cell.z = "#,##0";
+      });
+    }
+
+    // 3. Sheet Ringkasan_Akun
+    const acctsList = ["Pojok Bayar", "AeMitra", "BRImo", "SeaBank", "-"];
+    const akunAOA = [
+      ["Akun_Sumber", "Jumlah_Trx", "Total_Modal_Tarik", "Total_Bayar", "Total_Laba_Admin"]
+    ];
+    acctsList.forEach((acc, i) => {
+      const r = i + 2;
+      akunAOA.push([
+        acc,
+        { t: "n", f: `COUNTIF(Riwayat!D2:D${lastRow},A${r})` },
+        { t: "n", f: `SUMIF(Riwayat!D2:D${lastRow},A${r},Riwayat!E2:E${lastRow})` },
+        { t: "n", f: `SUMIF(Riwayat!D2:D${lastRow},A${r},Riwayat!F2:F${lastRow})` },
+        { t: "n", f: `SUMIF(Riwayat!D2:D${lastRow},A${r},Riwayat!G2:G${lastRow})` }
+      ]);
+    });
+    const akunTotRow = acctsList.length + 2;
+    akunAOA.push([
+      "TOTAL",
+      { t: "n", f: `SUM(B2:B${akunTotRow - 1})` },
+      { t: "n", f: `SUM(C2:C${akunTotRow - 1})` },
+      { t: "n", f: `SUM(D2:D${akunTotRow - 1})` },
+      { t: "n", f: `SUM(E2:E${akunTotRow - 1})` }
+    ]);
+    const wsAkun = XLSX.utils.aoa_to_sheet(akunAOA);
+    wsAkun["!cols"] = [{ wch: 18 }, { wch: 14 }, { wch: 18 }, { wch: 18 }, { wch: 18 }];
+    for (let r = 2; r <= akunTotRow; r++) {
+      ["B", "C", "D", "E"].forEach(col => {
+        const cell = wsAkun[col + r];
+        if (cell && cell.t === "n") cell.z = "#,##0";
+      });
+    }
+
+    // 4. Sheet Riwayat_Tutup_Kasir
+    const closeRows = Array.isArray(closingHistory) ? closingHistory : [];
+    const closeAOA = [["Tanggal", "Waktu", "Laci_Sistem", "Laci_Fisik", "Selisih_Hitung", "Status", "Catatan"]];
+    closeRows.forEach((c, i) => {
+      const r = i + 2;
+      closeAOA.push([
+        c.tanggal || "",
+        c.waktu || "",
+        Number(c.laciSistem || 0),
+        Number(c.laciFisik || 0),
+        { t: "n", f: `D${r}-C${r}` },
+        c.status || "PAS",
+        c.catatan || ""
+      ]);
+    });
+    const wsClose = XLSX.utils.aoa_to_sheet(closeAOA);
+    wsClose["!cols"] = [{ wch: 13 }, { wch: 10 }, { wch: 15 }, { wch: 15 }, { wch: 15 }, { wch: 10 }, { wch: 26 }];
+    if (closeRows.length > 0) {
+      for (let r = 2; r <= closeRows.length + 1; r++) {
+        ["C", "D", "E"].forEach(col => {
+          const cell = wsClose[col + r];
+          if (cell && cell.t === "n") cell.z = "#,##0";
+        });
+      }
+    }
+
+    // 5. Sheet Referensi_Dropdown (sumber daftar validasi kolom A, B, C, D, H, J di Riwayat)
+    const uniqueDates = [...new Set(rowsData.map(t => t.tanggal).filter(Boolean))].sort().reverse();
+    const uniqueNames = [...new Set(rowsData.map(t => t.nama).filter(Boolean))];
+    const uniqueDiffs = [...new Set(rowsData.map(t => {
+      if (t.jenis === "MUTASI_SALDO") return Number(t.laba || 0);
+      return Number(t.jual || 0) - Number(t.modal || 0);
+    }))];
+    const uniqueMethods = [...new Set([
+      ...rowsData.map(t => t.metode).filter(Boolean),
+      "Cash", "BRImo", "SeaBank", "Hutang", "Cash (Lunas)"
+    ])];
+    const jenisList = ["PRODUK", "NON_PULSA", "TARIK_TUNAI", "MUTASI_SALDO"];
+    const akunList = ["Pojok Bayar", "AeMitra", "BRImo", "SeaBank", "-"];
+    const statusList = ["Lunas", "Belum"];
+    const closeStatusList = ["PAS", "LEBIH", "KURANG"];
+    const refLen = Math.max(
+      uniqueDates.length, jenisList.length, uniqueNames.length,
+      akunList.length, uniqueDiffs.length, uniqueMethods.length,
+      statusList.length, closeStatusList.length, 1
+    );
+    const refAOA = [[
+      "Tanggal_Ref", "Jenis_Trx", "Nama_Transaksi_Ref", "Akun_Sumber",
+      "Status_Trx", "Metode_Ref", "Status_Tutup_Kasir", "Selisih_Ref"
+    ]];
+    for (let i = 0; i < refLen; i++) {
+      refAOA.push([
+        uniqueDates[i] || "",
+        jenisList[i] || "",
+        uniqueNames[i] || "",
+        akunList[i] || "",
+        statusList[i] || "",
+        uniqueMethods[i] || "",
+        closeStatusList[i] || "",
+        i < uniqueDiffs.length ? Number(uniqueDiffs[i]) : ""
+      ]);
+    }
+    const wsRef = XLSX.utils.aoa_to_sheet(refAOA);
+    wsRef["!cols"] = [
+      { wch: 15 }, { wch: 16 }, { wch: 30 }, { wch: 16 },
+      { wch: 13 }, { wch: 24 }, { wch: 20 }, { wch: 15 }
+    ];
+
     XLSX.utils.book_append_sheet(wb, wsSum, "Rekap_Saldo");
     XLSX.utils.book_append_sheet(wb, wsTrx, "Riwayat");
-    const out = XLSX.write(wb, { bookType: "xlsx", type: "array" });
-    const blob = new Blob([out], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `Laporan_TOKO_SAYA_${getTodayStr()}.xlsx`;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 1500);
+    XLSX.utils.book_append_sheet(wb, wsAkun, "Ringkasan_Akun");
+    XLSX.utils.book_append_sheet(wb, wsClose, "Riwayat_Tutup_Kasir");
+
+    const baseBytes = XLSX.write(wb, { bookType: "xlsx", type: "array", cellStyles: true });
+    let finalBytes = baseBytes;
+
+    const fname = `Laporan_TOKO_SAYA_${getTodayStr()}.xlsx`;
+    if (triggerBinaryDownload(fname, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", finalBytes, false)) {
+      showToast("Excel (.xlsx) v7.24 siap diunduh");
+    } else {
+      alert("Gagal mengunduh .xlsx di perangkat ini.");
+    }
   }
+
+
 
   async function backupJSON() {
     const payload = JSON.stringify(
@@ -2912,6 +3185,7 @@
     if (tabName === "produk") renderProductList();
   }
 
+  loadDeletedTrxIds();
   document.addEventListener("DOMContentLoaded", async () => {
     document.getElementById("headerDate").textContent = new Date().toLocaleDateString("id-ID", { weekday: "long", year: "numeric", month: "long", day: "numeric" });
     document.getElementById("produkSelect").addEventListener("change", updatePricePreview);
