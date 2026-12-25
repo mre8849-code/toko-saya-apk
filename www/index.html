@@ -5,7 +5,7 @@
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#1B365D">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>TOKO SAYA v7.24 - Kasir Pulsa, PPOB, E-Wallet & Tarik Tunai</title>
+<title>TOKO SAYA v7.25 - Kasir Pulsa, PPOB, E-Wallet & Tarik Tunai</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <style>
@@ -983,7 +983,7 @@
 <header>
   <div>
     <h1>TOKO SAYA</h1>
-    <p id="headerDate">v7.24 • Kasir Pulsa, PPOB, E-Wallet &amp; Tarik Tunai</p>
+    <p id="headerDate">v7.25 • Kasir Pulsa, PPOB, E-Wallet &amp; Tarik Tunai</p>
   </div>
   <div class="header-actions">
     <button type="button" id="btnCloudAuth" class="header-btn" onclick="openCloudModal()">Cloud</button>
@@ -2735,7 +2735,9 @@
       const labaStr = labaNum < 0 ? formatRp(labaNum) : `+${formatRp(labaNum)}`;
       const labaColor = labaNum < 0 ? "color:#C0392B;" : "";
       const kindCls = isMutasi ? "trx-kind-mutasi" : (isTarik ? "trx-kind-tarik" : (isNp ? "trx-kind-np" : (t.status === "Belum" ? "trx-kind-hutang" : "trx-kind-lunas")));
-      return `<div class="trx-item ${kindCls}"><div><div class="trx-hp">${safeNama} <span class="badge ${badgeClass}">${badgeText}</span></div><div class="trx-meta">${safeTgl}${srcInfo} • ${safeMetode}</div>${t.catatan ? `<div class="trx-meta">Ket: ${safeCatatan}</div>` : ""}<div style="margin-top:6px; display:flex; gap:6px; flex-wrap:wrap;"><button type="button" class="btn btn-sm btn-info" onclick="showReceiptById(${t.id})">Struk</button>${t.status === "Belum" ? `<button type="button" class="btn btn-sm" onclick="lunasiHutang(${t.id})">Lunasi</button>` : ""}<button type="button" class="btn btn-sm btn-danger" onclick="hapusTrx(${t.id})">Hapus</button></div></div><div class="trx-right"><div class="trx-price">${formatRp(isTarik ? t.modal : t.jual)}</div><div class="trx-profit" style="${labaColor}">${labaStr}</div></div></div>`;
+      const modalNum = Number(t.modal || 0);
+      const modalLabel = isTarik ? `Tarik: ${formatRp(modalNum)}` : `Modal: ${formatRp(modalNum)}`;
+      return `<div class="trx-item ${kindCls}"><div><div class="trx-hp">${safeNama} <span class="badge ${badgeClass}">${badgeText}</span></div><div class="trx-meta">${safeTgl}${srcInfo} • ${safeMetode}</div><div class="trx-meta" style="color:#334155; font-weight:600;">${modalLabel}</div>${t.catatan ? `<div class="trx-meta">Ket: ${safeCatatan}</div>` : ""}<div style="margin-top:6px; display:flex; gap:6px; flex-wrap:wrap;"><button type="button" class="btn btn-sm btn-info" onclick="showReceiptById(${t.id})">Struk</button>${t.status === "Belum" ? `<button type="button" class="btn btn-sm" onclick="lunasiHutang(${t.id})">Lunasi</button>` : ""}<button type="button" class="btn btn-sm btn-danger" onclick="hapusTrx(${t.id})">Hapus</button></div></div><div class="trx-right"><div class="trx-price">${formatRp(isTarik ? t.modal : t.jual)}</div><div class="trx-profit" style="${labaColor}">${labaStr}</div></div></div>`;
     }).join("") + moreBtn;
   }
 
@@ -3122,7 +3124,7 @@
 
     const fname = `Laporan_TOKO_SAYA_${getTodayStr()}.xlsx`;
     if (triggerBinaryDownload(fname, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", finalBytes, false)) {
-      showToast("Excel (.xlsx) v7.24 siap diunduh");
+      showToast("Excel (.xlsx) v7.25 siap diunduh");
     } else {
       alert("Gagal mengunduh .xlsx di perangkat ini.");
     }
