@@ -5,7 +5,7 @@
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#1B365D">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>TOKO SAYA v7.12 - Kasir Pulsa, PPOB, E-Wallet & Tarik Tunai</title>
+<title>TOKO SAYA v7.14 - Kasir Pulsa, PPOB, E-Wallet & Tarik Tunai</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <style>
@@ -902,6 +902,80 @@
     50% { transform: rotateY(180deg) rotateX(-8deg); }
     100% { transform: rotateY(360deg) rotateX(8deg); }
   }
+
+  /* === v7.13 Visual Polish === */
+  .saldo-card {
+    border: 1px solid rgba(251, 191, 36, 0.25);
+    box-shadow: 0 14px 32px rgba(15, 23, 42, 0.26);
+  }
+  .laci-highlight {
+    background: linear-gradient(135deg, rgba(251, 191, 36, 0.26), rgba(180, 83, 9, 0.16));
+    border-color: rgba(253, 224, 71, 0.9);
+  }
+  .card {
+    border-color: #DCE5F0;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.05);
+  }
+  .card-title {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    letter-spacing: 0.2px;
+  }
+  .kpi-card {
+    background: linear-gradient(180deg, #FFFFFF 0%, #F8FAFC 100%);
+  }
+  .receipt-paper {
+    border-radius: 12px;
+    background: linear-gradient(180deg, #FFFDF7 0%, #F8FAFC 100%);
+    border: 1.5px dashed #94A3B8;
+    box-shadow: inset 0 1px 4px rgba(15, 23, 42, 0.05);
+  }
+  .chip.active {
+    box-shadow: 0 4px 12px rgba(27, 54, 93, 0.25);
+  }
+  nav.bottom-nav button.active {
+    background: linear-gradient(180deg, rgba(27, 54, 93, 0.07) 0%, transparent 100%);
+  }
+
+
+  /* === v7.14 Clean Fintech UI === */
+  .saldo-actions-bar {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+  .saldo-actions-bar .btn-saldo-edit {
+    width: 100%;
+    text-align: center;
+    padding: 7px 8px;
+    border-radius: 10px;
+  }
+  .acct-pill-pojok { border-left: 3px solid #F59E0B !important; }
+  .acct-pill-ae { border-left: 3px solid #A855F7 !important; }
+  .acct-pill-brimo { border-left: 3px solid #38BDF8 !important; }
+  .acct-pill-sea { border-left: 3px solid #34D399 !important; }
+  .price-preview .profit {
+    background: rgba(30, 132, 73, 0.08);
+    border-radius: 8px;
+    padding: 2px 4px;
+  }
+  .trx-item.trx-kind-mutasi { border-left: 3px solid #0284C7; }
+  .trx-item.trx-kind-tarik { border-left: 3px solid #6D28D9; }
+  .trx-item.trx-kind-np { border-left: 3px solid #0EA5E9; }
+  .trx-item.trx-kind-hutang { border-left: 3px solid #DC2626; }
+  .trx-item.trx-kind-lunas { border-left: 3px solid #16A34A; }
+  .receipt-paper {
+    background: #FFFFFF !important;
+    border: 1.5px solid #CBD5E1 !important;
+    border-top: 4px solid var(--primary) !important;
+    border-radius: 14px !important;
+  }
+  .btn {
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12);
+  }
+
 </style>
 </head>
 <body>
@@ -909,7 +983,7 @@
 <header>
   <div>
     <h1>TOKO SAYA</h1>
-    <p id="headerDate">Kasir Pulsa, PPOB, E-Wallet & Tarik Tunai</p>
+    <p id="headerDate">v7.14 • Kasir Pulsa, PPOB, E-Wallet &amp; Tarik Tunai</p>
   </div>
   <div class="header-actions">
     <button type="button" id="btnCloudAuth" class="header-btn" onclick="openCloudModal()">Cloud</button>
@@ -1165,10 +1239,10 @@
         </div>
       </div>
       <div class="acct-grid">
-        <div class="acct-pill"><span>Pojok Bayar</span><strong id="dispPojok">Rp 0</strong></div>
-        <div class="acct-pill"><span>AeMitra</span><strong id="dispAe">Rp 0</strong></div>
-        <div class="acct-pill"><span>BRImo</span><strong id="dispBrimo">Rp 0</strong></div>
-        <div class="acct-pill"><span>SeaBank</span><strong id="dispSea">Rp 0</strong></div>
+        <div class="acct-pill acct-pill-pojok"><span>Pojok Bayar</span><strong id="dispPojok">Rp 0</strong></div>
+        <div class="acct-pill acct-pill-ae"><span>AeMitra</span><strong id="dispAe">Rp 0</strong></div>
+        <div class="acct-pill acct-pill-brimo"><span>BRImo</span><strong id="dispBrimo">Rp 0</strong></div>
+        <div class="acct-pill acct-pill-sea"><span>SeaBank</span><strong id="dispSea">Rp 0</strong></div>
       </div>
       <div class="total-aset-bar">
         <span>Total Aset (Laci + Akun + Piutang)</span>
@@ -2596,7 +2670,8 @@
       const labaNum = Number(t.laba || 0);
       const labaStr = labaNum < 0 ? formatRp(labaNum) : `+${formatRp(labaNum)}`;
       const labaColor = labaNum < 0 ? "color:#C0392B;" : "";
-      return `<div class="trx-item"><div><div class="trx-hp">${safeNama} <span class="badge ${badgeClass}">${badgeText}</span></div><div class="trx-meta">${safeTgl}${srcInfo} • ${safeMetode}</div>${t.catatan ? `<div class="trx-meta">Ket: ${safeCatatan}</div>` : ""}<div style="margin-top:6px; display:flex; gap:6px; flex-wrap:wrap;"><button type="button" class="btn btn-sm btn-info" onclick="showReceiptById(${t.id})">Struk</button>${t.status === "Belum" ? `<button type="button" class="btn btn-sm" onclick="lunasiHutang(${t.id})">Lunasi</button>` : ""}<button type="button" class="btn btn-sm btn-danger" onclick="hapusTrx(${t.id})">Hapus</button></div></div><div class="trx-right"><div class="trx-price">${formatRp(isTarik ? t.modal : t.jual)}</div><div class="trx-profit" style="${labaColor}">${labaStr}</div></div></div>`;
+      const kindCls = isMutasi ? "trx-kind-mutasi" : (isTarik ? "trx-kind-tarik" : (isNp ? "trx-kind-np" : (t.status === "Belum" ? "trx-kind-hutang" : "trx-kind-lunas")));
+      return `<div class="trx-item ${kindCls}"><div><div class="trx-hp">${safeNama} <span class="badge ${badgeClass}">${badgeText}</span></div><div class="trx-meta">${safeTgl}${srcInfo} • ${safeMetode}</div>${t.catatan ? `<div class="trx-meta">Ket: ${safeCatatan}</div>` : ""}<div style="margin-top:6px; display:flex; gap:6px; flex-wrap:wrap;"><button type="button" class="btn btn-sm btn-info" onclick="showReceiptById(${t.id})">Struk</button>${t.status === "Belum" ? `<button type="button" class="btn btn-sm" onclick="lunasiHutang(${t.id})">Lunasi</button>` : ""}<button type="button" class="btn btn-sm btn-danger" onclick="hapusTrx(${t.id})">Hapus</button></div></div><div class="trx-right"><div class="trx-price">${formatRp(isTarik ? t.modal : t.jual)}</div><div class="trx-profit" style="${labaColor}">${labaStr}</div></div></div>`;
     }).join("") + moreBtn;
   }
 
