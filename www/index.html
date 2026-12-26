@@ -5,7 +5,7 @@
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#1B365D">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>TOKO SAYA v7.35.4 - Kasir Pulsa, PPOB, E-Wallet & Tarik Tunai</title>
+<title>TOKO SAYA v7.35.5 - Kasir, Laba Mingguan myBCA & Tarik Tunai</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <style>
@@ -168,7 +168,7 @@
 
   .mode-switch {
     display: grid;
-    grid-template-columns: 1fr 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 6px;
     background: #E2E8F0;
     padding: 4px;
@@ -1403,6 +1403,113 @@
   }
 
   nav.bottom-nav button { font-size: 10px; padding: 9px 2px; }
+
+  /* === Tab Laba Mingguan & myBCA (Scoped) === */
+  #tab-laba .lw-summary-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  #tab-laba .lw-stat {
+    background: #FFFFFF;
+    border: 1px solid #DCE5F0;
+    border-left: 4px solid var(--primary);
+    border-radius: 14px;
+    padding: 12px 14px;
+    box-shadow: var(--shadow-card);
+  }
+  #tab-laba .lw-stat.ok { border-left-color: #15803D; }
+  #tab-laba .lw-stat.accent { border-left-color: #0284C7; }
+  #tab-laba .lw-stat-label {
+    font-size: 10.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+  }
+  #tab-laba .lw-stat-val {
+    margin-top: 3px;
+    font-size: 19px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    color: var(--text);
+  }
+  #tab-laba .lw-stat-note {
+    margin-top: 2px;
+    font-size: 11.5px;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+  #tab-laba .lw-head-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 8px;
+  }
+  #tab-laba .lw-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  #tab-laba .lw-foot {
+    margin-top: 10px;
+    padding-top: 8px;
+    border-top: 1px dashed var(--border);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 6px;
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+  #tab-laba .lw-table-wrap { overflow-x: auto; }
+  #tab-laba table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+  }
+  #tab-laba thead th {
+    background: #F1F5F9;
+    color: var(--primary);
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    padding: 8px 10px;
+    text-align: left;
+    border-bottom: 1px solid #CBD5E1;
+  }
+  #tab-laba tbody td {
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+  }
+  #tab-laba tfoot td {
+    background: #F8FAFC;
+    padding: 9px 10px;
+    font-weight: 800;
+    border-top: 2px solid #CBD5E1;
+  }
+  #tab-laba .lw-num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  #tab-laba .lw-pill {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 10.5px;
+    font-weight: 700;
+  }
+  #tab-laba .lw-pill-ok { background: #DCFCE7; color: #15803D; }
+  #tab-laba .lw-pill-warn { background: #FEF3C7; color: #B45309; }
+  #tab-laba .lw-empty { text-align: center; color: var(--muted); padding: 18px 10px; }
+  @media print {
+    header, nav.bottom-nav, .no-print-lw { display: none !important; }
+    body { background: #fff; padding-bottom: 0; }
+  }
+
 </style>
 </head>
 <body>
@@ -1410,7 +1517,7 @@
 <header>
   <div>
     <h1>TOKO SAYA</h1>
-    <p id="headerDate">v7.35.4 • Kasir Pulsa, PPOB, E-Wallet &amp; Tarik Tunai</p>
+    <p id="headerDate">v7.35.5 • Kasir, Laba Mingguan myBCA &amp; Tarik Tunai</p>
   </div>
   <div class="header-actions">
     <button type="button" id="btnCloudAuth" class="header-btn" onclick="openCloudModal()">Cloud</button>
@@ -1777,6 +1884,88 @@
     <div id="trxDetailActions" class="trx-popup-actions"></div>
   </div>
 </div>
+  <!-- MODAL EDIT TRANSAKSI (v7.35.5) -->
+<div id="trxEditModal" class="trx-detail-modal" onclick="if(event.target===this)closeTrxEdit()">
+  <div class="trx-detail-sheet">
+    <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:8px;">
+      <div style="font-weight:800; font-size:15px; color:var(--primary);">Edit Transaksi</div>
+      <button type="button" class="btn-outline btn-sm" onclick="closeTrxEdit()">Batal</button>
+    </div>
+    <form id="trxEditForm">
+      <input type="hidden" id="editTrxId">
+      <div class="form-group">
+        <label for="editTrxNama">Nama / Layanan</label>
+        <input type="text" id="editTrxNama" required>
+      </div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label for="editTrxTanggal">Tanggal</label>
+          <input type="date" id="editTrxTanggal" required>
+        </div>
+        <div class="form-group">
+          <label for="editTrxStatus">Status</label>
+          <select id="editTrxStatus">
+            <option value="Lunas">Lunas</option>
+            <option value="Belum">Belum (Hutang)</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid-2" id="editTrxAmountRow">
+        <div class="form-group">
+          <label for="editTrxModal" id="editTrxModalLbl">Modal / Tarik (Rp)</label>
+          <input type="number" id="editTrxModal" step="1" required>
+        </div>
+        <div class="form-group">
+          <label for="editTrxJual" id="editTrxJualLbl">Harga Jual / Bayar (Rp)</label>
+          <input type="number" id="editTrxJual" step="1" required>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label for="editTrxLaba">Laba / Admin (Rp)</label>
+          <input type="number" id="editTrxLaba" step="1" required>
+        </div>
+        <div class="form-group">
+          <label for="editTrxMetode">Metode / Keterangan Bayar</label>
+          <input type="text" id="editTrxMetode">
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label for="editTrxSumber">Akun Sumber</label>
+          <select id="editTrxSumber">
+            <option value="">- (Laci / Tidak ada)</option>
+            <option value="POJOK_BAYAR">Pojok Bayar</option>
+            <option value="AEMITRA">AeMitra</option>
+            <option value="BRIMO">BRImo</option>
+            <option value="SEABANK">SeaBank</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="editTrxMasuk">Akun Masuk</label>
+          <select id="editTrxMasuk">
+            <option value="">Laci / Tunai</option>
+            <option value="POJOK_BAYAR">Pojok Bayar</option>
+            <option value="AEMITRA">AeMitra</option>
+            <option value="BRIMO">BRImo</option>
+            <option value="SEABANK">SeaBank</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label for="editTrxTujuan">Tujuan / No. HP / Ref</label>
+          <input type="text" id="editTrxTujuan">
+        </div>
+        <div class="form-group">
+          <label for="editTrxCatatan">Catatan</label>
+          <input type="text" id="editTrxCatatan">
+        </div>
+      </div>
+      <button type="submit" class="btn btn-primary">SIMPAN PERUBAHAN</button>
+    </form>
+  </div>
+</div>
 
 <!-- MODAL PILIH OPSI (v7.35) -->
 <div id="customSelectModal" class="sel-picker-modal" onclick="if(event.target===this)closeCustomSelect()">
@@ -1851,6 +2040,7 @@
         <button type="button" id="btnModeProduk" class="mode-btn active" onclick="switchInputMode('PRODUK')">Pulsa &amp; Token</button>
         <button type="button" id="btnModeNonPulsa" class="mode-btn tf" onclick="switchInputMode('NON_PULSA')">Non-Pulsa (Bebas)</button>
         <button type="button" id="btnModeTarik" class="mode-btn tt" onclick="switchInputMode('TARIK')">Tarik Tunai</button>
+        <button type="button" id="btnModePengeluaran" class="mode-btn" onclick="switchInputMode('PENGELUARAN')" style="border-color:#DC2626; color:#DC2626;">Pengeluaran Laci</button>
       </div>
 
       <!-- FORM 1: PULSA -->
@@ -2042,6 +2232,44 @@
           <button type="submit" class="btn btn-purple">SIMPAN TARIK TUNAI</button>
         </form>
       </div>
+
+      <!-- FORM 4: PENGELUARAN LAIN (UANG LACI) -->
+      <div id="panelPengeluaran" style="display:none;">
+        <form id="pengeluaranForm">
+          <div class="grid-2">
+            <div class="form-group">
+              <label for="expTanggal">Tanggal</label>
+              <input type="date" id="expTanggal" required>
+            </div>
+            <div class="form-group">
+              <label for="expKategori">Kategori</label>
+              <select id="expKategori">
+                <option value="Operasional">Operasional (Kertas Struk, Plastik, dll.)</option>
+                <option value="Prive">Prive (Ambil Uang Makan / Pribadi)</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="expKeterangan">Keterangan</label>
+            <input type="text" id="expKeterangan" placeholder="Contoh: kertas struk, plastik, ambil uang makan" required>
+          </div>
+          <div class="grid-2">
+            <div class="form-group">
+              <label for="expNominal">Nominal (Rp)</label>
+              <input type="number" id="expNominal" min="1" step="1" placeholder="25000" required oninput="updateExpPreview()">
+            </div>
+            <div class="form-group">
+              <label for="expSumberDana">Sumber Dana</label>
+              <input type="text" id="expSumberDana" value="Uang Laci" readonly style="background:#F1F5F9; color:#334155; font-weight:700;">
+            </div>
+          </div>
+          <div class="tt-summary" style="border-left:4px solid #DC2626; background:#FEF2F2;">
+            <div class="tt-summary-row"><span>Potongan Uang Laci:</span><span id="expPrevNominal" style="color:#DC2626; font-weight:800;">Rp 0</span></div>
+            <div class="tt-summary-row"><span>Omzet &amp; Laba Bersih Toko:</span><span>Tidak terpotong (Non-Omzet)</span></div>
+          </div>
+          <button type="submit" class="btn" style="background:#DC2626;">SIMPAN PENGELUARAN LACI</button>
+        </form>
+      </div>
     </div>
   </div>
 
@@ -2062,6 +2290,7 @@
           <option value="TODAY">Hari Ini</option>
           <option value="NON_PULSA">Non-Pulsa</option>
           <option value="TARIK">Tarik Tunai Saja</option>
+          <option value="PENGELUARAN">Pengeluaran Laci (Operasional &amp; Prive)</option>
           <option value="HUTANG">Belum Lunas (Hutang)</option>
         </select>
       </div>
@@ -2129,6 +2358,131 @@
       <div class="kpi-grid" style="margin-bottom:0;">
         <div class="kpi-card amber"><div class="kpi-lbl">Uang Laci (Tunai)</div><div class="kpi-val" id="grafikKpiLaci">Rp 0</div></div>
         <div class="kpi-card blue"><div class="kpi-lbl">Total Aset</div><div class="kpi-val" id="grafikKpiAset">Rp 0</div></div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- TAB 2C: CATATAN LABA MINGGUAN & TABUNGAN myBCA -->
+  <div id="tab-laba" class="section">
+    <div class="card">
+      <div class="lw-head-row">
+        <div>
+          <div class="card-title" style="margin:0; border:none; padding:0;">Catatan Laba Mingguan &amp; myBCA</div>
+          <div style="font-size:11.5px; color:var(--muted);">Rekap tabungan awal, laba manual, dan transfer mingguan</div>
+        </div>
+        <div class="lw-actions no-print-lw">
+          <button type="button" class="btn btn-primary btn-sm" onclick="lwSaveAll(true)">Simpan</button>
+          <button type="button" class="btn-outline btn-sm" onclick="lwExportJSON()">Backup JSON</button>
+          <button type="button" class="btn-outline btn-sm" onclick="window.print()">Cetak</button>
+          <button type="button" class="btn btn-danger btn-sm" onclick="lwResetData()">Reset</button>
+        </div>
+      </div>
+
+      <div class="lw-summary-grid">
+        <div class="lw-stat ok">
+          <div class="lw-stat-label">Total Tabungan myBCA</div>
+          <div class="lw-stat-val" id="lwKpiTabunganTotal">Rp 0</div>
+          <div class="lw-stat-note" id="lwKpiTabunganSub">Awal: Rp 0 + Lunas: Rp 0</div>
+        </div>
+        <div class="lw-stat accent">
+          <div class="lw-stat-label">Laba Manual Minggu Ini</div>
+          <div class="lw-stat-val" id="lwKpiLabaManual">Rp 0</div>
+          <div class="lw-stat-note" id="lwKpiSisaLaba">Sisa belum ditransfer: Rp 0</div>
+        </div>
+        <div class="lw-stat">
+          <div class="lw-stat-label">Total Transfer Lunas</div>
+          <div class="lw-stat-val" id="lwKpiTransferLunas">Rp 0</div>
+          <div class="lw-stat-note" id="lwKpiTransferTertunda">Tertunda: Rp 0</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">1. Tabungan Awal &amp; Nominal Laba Manual</div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label for="lwPeriodeMinggu">Periode Minggu</label>
+          <input type="text" id="lwPeriodeMinggu" placeholder="21–27 Des 2026" oninput="lwRecalculate(true)">
+        </div>
+        <div class="form-group">
+          <label for="lwTabunganAwal">Tabungan Awal myBCA (Rp)</label>
+          <input type="number" id="lwTabunganAwal" min="0" step="100" oninput="lwRecalculate(true)">
+        </div>
+        <div class="form-group">
+          <label for="lwLabaManual">Nominal Laba Minggu Ini (Rp)</label>
+          <input type="number" id="lwLabaManual" min="0" step="100" oninput="lwRecalculate(true)">
+        </div>
+        <div class="form-group">
+          <label for="lwRencanaTransfer">Rencana Transfer ke myBCA (Rp)</label>
+          <input type="number" id="lwRencanaTransfer" min="0" step="100" oninput="lwRecalculate(true)">
+        </div>
+      </div>
+      <div class="lw-foot">
+        <span>Total Tabungan myBCA = Tabungan Awal + Akumulasi Transfer Lunas.</span>
+        <span id="lwStatusPeriode">Periode: -</span>
+      </div>
+    </div>
+
+    <div class="card no-print-lw">
+      <div class="card-title">2. Tambah Transfer Laba Mingguan</div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label for="lwTxTanggal">Tanggal Transfer</label>
+          <input type="date" id="lwTxTanggal">
+        </div>
+        <div class="form-group">
+          <label for="lwTxSumber">Sumber Dana</label>
+          <select id="lwTxSumber">
+            <option value="BRImo">BRImo</option>
+            <option value="SeaBank">SeaBank</option>
+            <option value="Pojok Bayar">Pojok Bayar</option>
+            <option value="AeMitra">AeMitra</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="lwTxNominal">Nominal Transfer (Rp)</label>
+          <input type="number" id="lwTxNominal" min="0" step="100" placeholder="0">
+        </div>
+        <div class="form-group">
+          <label for="lwTxStatus">Status</label>
+          <select id="lwTxStatus">
+            <option value="Lunas">Lunas</option>
+            <option value="Tertunda">Tertunda</option>
+          </select>
+        </div>
+      </div>
+      <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:4px;">
+        <button type="button" class="btn btn-sm" style="width:auto; padding:9px 14px;" onclick="lwAddTransaction()">+ Tambah ke Riwayat</button>
+        <button type="button" class="btn-outline" onclick="lwFillRencanaToTx()">Pakai Rencana Transfer</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; border-bottom:1px solid var(--border); padding-bottom:8px;">
+        <div class="card-title" style="margin:0; border:none; padding:0;">3. Riwayat Transfer Laba ke myBCA</div>
+        <span id="lwTxCount" class="badge badge-lunas">0 transaksi</span>
+      </div>
+      <div class="lw-table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Tanggal</th>
+              <th>Sumber Dana</th>
+              <th class="lw-num">Nominal</th>
+              <th>Status</th>
+              <th class="no-print-lw">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="lwTxBody"></tbody>
+          <tfoot>
+            <tr>
+              <td colspan="2">Total Transfer Lunas</td>
+              <td class="lw-num" id="lwTfootLunas">Rp 0</td>
+              <td colspan="2"></td>
+            </tr>
+          </tfoot>
+        </table>
       </div>
     </div>
   </div>
@@ -2230,6 +2584,10 @@
   <button type="button" id="nav-grafik" onclick="switchTab('grafik', this)">
     <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 16v-5"/><path d="M12 16V7"/><path d="M17 16v-8"/></svg>
     Grafik 3D
+  </button>
+  <button type="button" id="nav-laba" onclick="switchTab('laba', this)">
+    <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+    Laba Mingguan
   </button>
   <button type="button" id="nav-produk" onclick="switchTab('produk', this)">
     <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"/></svg>
@@ -2611,10 +2969,11 @@
   }
   async function pullCloudData() {
     if (!sb || !currentUser || !navigator.onLine) return;
-    const [sRes, pRes, tRes] = await Promise.all([
+    const [sRes, pRes, tRes, cRes] = await Promise.all([
       sb.from("tokosaya_saldo").select("*").eq("user_id", currentUser.id).maybeSingle(),
       sb.from("tokosaya_products").select("*").eq("user_id", currentUser.id),
-      sb.from("tokosaya_transactions").select("*").eq("user_id", currentUser.id).order("id", { ascending: false })
+      sb.from("tokosaya_transactions").select("*").eq("user_id", currentUser.id).order("id", { ascending: false }),
+      sb.from("tokosaya_closings").select("*").eq("user_id", currentUser.id).order("id", { ascending: false })
     ]);
     if (!sRes.error && sRes.data) {
       saldoConfig = {
@@ -2664,9 +3023,40 @@
         catatan: r.catatan || ""
       }));
     }
+    if (cRes && !cRes.error && Array.isArray(cRes.data)) {
+      loadDeletedClosingIds();
+      const deletedCloseSet = new Set(deletedClosingIds.map(String));
+      const pendingCloseDeletes = cRes.data
+        .filter(r => r && r.id !== undefined && deletedCloseSet.has(String(r.id)))
+        .map(r => r.id);
+      if (pendingCloseDeletes.length) {
+        await deleteClosingCloud(pendingCloseDeletes);
+      }
+      const mappedCloudClosings = cRes.data
+        .filter(r => !(r && r.id !== undefined && deletedCloseSet.has(String(r.id))))
+        .map(r => ({
+          id: Number(r.id),
+          tanggal: r.tanggal || "",
+          waktu: r.waktu || "",
+          laciSistem: Number(r.laci_sistem ?? r.laciSistem ?? 0),
+          laciFisik: Number(r.laci_fisik ?? r.laciFisik ?? 0),
+          selisih: Number(r.selisih ?? 0),
+          status: r.status || "PAS",
+          hutang: Number(r.hutang ?? 0),
+          totalAset: Number(r.total_aset ?? r.totalAset ?? 0),
+          accts: r.accts || {},
+          omzetHari: Number(r.omzet_hari ?? r.omzetHari ?? 0),
+          labaHari: Number(r.laba_hari ?? r.labaHari ?? 0),
+          countHari: Number(r.count_hari ?? r.countHari ?? 0),
+          catatan: r.catatan || "",
+          updated_at: r.updated_at || null
+        }));
+      closingHistory = mergeByKeyDesc(mappedCloudClosings, closingHistory, x => x.id);
+    }
     saveState(true);
     renderProductDropdown();
     renderProductList();
+    renderClosingHistory();
     updateDashboard();
     if (document.getElementById("tab-riwayat").classList.contains("active")) renderHistory();
   }
@@ -2785,7 +3175,12 @@
       if (!rTrx.ok) { okT = false; setCloudMsg("Transaksi gagal: " + (rTrx.error?.message || "unknown error")); }
     }
 
+    let okC = true;
     if (okP && okT) {
+      okC = await pushClosingsCloud();
+      if (!okC) setCloudMsg("Tutup kasir gagal sinkron ke cloud.");
+    }
+    if (okP && okT && okC) {
       writePendingQueue([]);
       setCloudMsg("");
     }
@@ -3016,6 +3411,8 @@
         const target = accts[t.akunMasuk] !== undefined ? t.akunMasuk : "BRIMO";
         if (t.caraAdmin === "ADMIN_CASH") { laci += Number(t.laba || 0); accts[target] += Number(t.modal || 0); }
         else accts[target] += Number(t.modal || 0) + Number(t.laba || 0);
+      } else if (t.jenis === "PENGELUARAN") {
+        laci -= Number(t.nominal || t.modal || 0);
       } else {
         const src = accts[t.akunSumber] !== undefined ? t.akunSumber : "POJOK_BAYAR";
         accts[src] -= Number(t.modal || 0);
@@ -3116,8 +3513,14 @@
     const status = diff === 0 ? "PAS" : (diff > 0 ? "LEBIH" : "KURANG");
     const note = (document.getElementById("inClosingNote").value || "").trim();
     const dayTrx = transactions.filter(t => (t.tanggal || "") === tglRekap);
-    let omzetHari = 0, labaHari = 0, countHari = 0;
+    let omzetHari = 0, labaHari = 0, countHari = 0, expOperasionalHari = 0, expPriveHari = 0;
     dayTrx.forEach(t => {
+      if (t.jenis === "PENGELUARAN") {
+        const nom = Number(t.nominal || t.modal || 0);
+        if (t.kategori === "Prive") expPriveHari += nom;
+        else expOperasionalHari += nom;
+        return;
+      }
       if (t.jenis !== "MUTASI_SALDO" && t.jenis !== "SUNTIK_MODAL" && t.jenis !== "TARIK_MODAL" && t.jenis !== "BUNGA_SALDO") {
         omzetHari += Number(t.jual || 0);
         countHari++;
@@ -3138,6 +3541,9 @@
       omzetHari,
       labaHari,
       countHari,
+      expOperasionalHari,
+      expPriveHari,
+      expTotalHari: expOperasionalHari + expPriveHari,
       catatan: note
     };
     closingHistory.unshift(rec);
@@ -3155,7 +3561,7 @@
     await deleteClosingCloud([id]);
   }
   function copyClosingById(id) {
-    const r = closingHistory.find(x => x.id === id);
+    const r = closingHistory.find(x => String(x.id) === String(id));
     if (!r) return;
     const a = r.accts || {};
     const txt = [
@@ -3251,10 +3657,17 @@
   }
 
   function switchInputMode(mode) {
-    const map = { PRODUK: ["btnModeProduk", "panelProduk"], NON_PULSA: ["btnModeNonPulsa", "panelNonPulsa"], TARIK: ["btnModeTarik", "panelTarik"] };
+    const map = {
+      PRODUK: ["btnModeProduk", "panelProduk"],
+      NON_PULSA: ["btnModeNonPulsa", "panelNonPulsa"],
+      TARIK: ["btnModeTarik", "panelTarik"],
+      PENGELUARAN: ["btnModePengeluaran", "panelPengeluaran"]
+    };
     Object.keys(map).forEach(k => {
-      document.getElementById(map[k][0]).classList.toggle("active", k === mode);
+      const btn = document.getElementById(map[k][0]);
+      if (btn) btn.classList.toggle("active", k === mode);
       const panel = document.getElementById(map[k][1]);
+      if (!panel) return;
       const isMatch = k === mode;
       panel.style.display = isMatch ? "block" : "none";
       panel.classList.remove("panel-reveal");
@@ -3265,6 +3678,16 @@
     });
     if (mode === "TARIK") updateTarikPreview();
     if (mode === "NON_PULSA") updateNpPreview();
+    if (mode === "PENGELUARAN") {
+      const expTgl = document.getElementById("expTanggal");
+      if (expTgl && !expTgl.value) expTgl.value = getTodayStr();
+      updateExpPreview();
+    }
+  }
+  function updateExpPreview() {
+    const nom = Number(document.getElementById("expNominal")?.value || 0);
+    const el = document.getElementById("expPrevNominal");
+    if (el) el.textContent = formatRp(nom);
   }
   function updateNpPreview() {
     const modal = Number(document.getElementById("npModal").value || 0);
@@ -3497,7 +3920,9 @@
     const accts = { POJOK_BAYAR: Number(saldoConfig.POJOK_BAYAR || 0), AEMITRA: Number(saldoConfig.AEMITRA || 0), BRIMO: Number(saldoConfig.BRIMO || 0), SEABANK: Number(saldoConfig.SEABANK || 0) };
     transactions.forEach(t => {
       if (t.tanggal === today) {
-        if (t.jenis === "TARIK_TUNAI") {
+        if (t.jenis === "PENGELUARAN") {
+          // Non-omzet; Prive tidak memotong laba bersih toko
+        } else if (t.jenis === "TARIK_TUNAI") {
           tarikPokokToday += Number(t.modal || 0);
           tarikFeeToday += Number(t.laba || 0);
           count++;
@@ -3532,6 +3957,8 @@
         const target = accts[t.akunMasuk] !== undefined ? t.akunMasuk : "BRIMO";
         if (t.caraAdmin === "ADMIN_CASH") { laci += Number(t.laba || 0); accts[target] += Number(t.modal || 0); }
         else accts[target] += Number(t.modal || 0) + Number(t.laba || 0);
+      } else if (t.jenis === "PENGELUARAN") {
+        laci -= Number(t.nominal || t.modal || 0);
       } else {
         const src = accts[t.akunSumber] !== undefined ? t.akunSumber : "POJOK_BAYAR";
         accts[src] -= Number(t.modal || 0);
@@ -3623,7 +4050,7 @@
     renderHistory();
   }
   function lunasiHutang(id) {
-    const idx = transactions.findIndex(t => t.id === id);
+    const idx = transactions.findIndex(t => String(t.id) === String(id));
     if (idx !== -1) { transactions[idx].status = "Lunas"; transactions[idx].akunMasuk = null; transactions[idx].metode = "Cash (Lunas)"; saveState(); updateDashboard(); renderHistory(); showToast("Piutang LUNAS!"); }
   }
 
@@ -3773,7 +4200,7 @@
       showToast("Transaksi dihapus (antre hapus cloud)");
     }
   }
-  function showReceiptById(id) { const t = transactions.find(x => x.id === id); if (t) openReceipt(t); }
+  function showReceiptById(id) { const t = transactions.find(x => String(x.id) === String(id)); if (t) openReceipt(t); }
 
   let activeDetailTrxId = null;
   function openTrxDetail(id) {
@@ -3823,14 +4250,51 @@
       actions.push(`<button type="button" class="btn btn-sm" onclick="closeTrxDetail(); lunasiHutang(${t.id})">Lunasi</button>`);
     }
     actions.push(`<button type="button" class="btn btn-sm btn-danger" onclick="closeTrxDetail(); hapusTrx(${t.id})">Hapus</button>`);
+    actions.push(`<button type="button" class="btn btn-sm btn-primary" onclick='closeTrxDetail(); openTrxEdit(${JSON.stringify(t.id)})'>Edit</button>`);
     document.getElementById("trxDetailActions").innerHTML = actions.join("");
     document.getElementById("trxDetailModal").classList.add("open");
   }
+    function openTrxEdit(id) {
+  const t = transactions.find(x => String(x.id) === String(id));
+  if (!t) return;
+  try {
+    document.getElementById("editTrxId").value = t.id;
+    document.getElementById("editTrxNama").value = t.nama || "";
+    document.getElementById("editTrxTanggal").value = t.tanggal || (typeof getTodayStr === "function" ? getTodayStr() : "");
+    document.getElementById("editTrxStatus").value = t.status || "Lunas";
+
+    const isExp = t.jenis === "PENGELUARAN";
+    const modalVal = isExp ? Number(t.nominal ?? t.modal ?? 0) : Number(t.modal || 0);
+    const jualVal = isExp ? Number(t.nominal ?? t.jual ?? 0) : Number(t.jual || 0);
+
+    document.getElementById("editTrxModalLbl").textContent = isExp ? "Nominal Pengeluaran (Rp)" : "Modal / Tarik (Rp)";
+    document.getElementById("editTrxJualLbl").textContent = isExp ? "Nominal Tercatat (Rp)" : "Harga Jual / Bayar (Rp)";
+    document.getElementById("editTrxModal").value = modalVal;
+    document.getElementById("editTrxJual").value = jualVal;
+    document.getElementById("editTrxLaba").value = Number(t.laba || 0);
+    document.getElementById("editTrxMetode").value = t.metode || "";
+    document.getElementById("editTrxSumber").value = t.akunSumber || "";
+    document.getElementById("editTrxMasuk").value = t.akunMasuk || "";
+    document.getElementById("editTrxTujuan").value = t.tujuan || "";
+    document.getElementById("editTrxCatatan").value = t.catatan || "";
+
+    if (typeof enhanceAllSelects === "function") enhanceAllSelects();
+    if (typeof syncCustomSelectTrigger === "function") {
+      ["editTrxStatus", "editTrxSumber", "editTrxMasuk"].forEach(syncCustomSelectTrigger);
+    }
+    document.getElementById("trxEditModal")?.classList.add("open");
+  } catch (err) {
+    console.error("openTrxEdit error:", err);
+    alert("Gagal buka Edit: " + err.message);
+  }
+}
   function closeTrxDetail() {
     document.getElementById("trxDetailModal").classList.remove("open");
     activeDetailTrxId = null;
   }
-
+function closeTrxEdit() {
+  document.getElementById("trxEditModal")?.classList.remove("open");
+}
   function renderHistory() {
     populateYearFilter();
     renderClosingHistory();
@@ -3847,6 +4311,7 @@
       if (filter === "TODAY" && tgl !== today) return false;
       if (filter === "HUTANG" && t.status !== "Belum") return false;
       if (filter === "TARIK" && t.jenis !== "TARIK_TUNAI") return false;
+      if (filter === "PENGELUARAN" && t.jenis !== "PENGELUARAN") return false;
       if (filter === "NON_PULSA" && t.jenis !== "NON_PULSA" && t.jenis !== "TRANSFER") return false;
       if (!matchesAccount(t, fAccount)) return false;
       if (fDate) { if (tgl !== fDate) return false; }
@@ -3858,7 +4323,11 @@
       return true;
     });
 
-    const totalOmzet = filtered.reduce((s, t) => s + Number(t.jenis === "TARIK_TUNAI" ? t.modal : t.jual || 0), 0);
+    const nonOmzetKinds = new Set(["PENGELUARAN", "MUTASI_SALDO", "SUNTIK_MODAL", "TARIK_MODAL", "BUNGA_SALDO"]);
+    const totalOmzet = filtered.reduce((s, t) => {
+      if (nonOmzetKinds.has(t.jenis)) return s;
+      return s + Number(t.jenis === "TARIK_TUNAI" ? t.modal : (t.jual || 0));
+    }, 0);
     const totalLaba = filtered.reduce((s, t) => s + Number(t.laba || 0), 0);
     document.getElementById("historySummary").textContent = `${filtered.length} Trx • Omzet ${formatRp(totalOmzet)} • Laba ${formatRp(totalLaba)}`;
 
@@ -3874,9 +4343,10 @@
       const isModal = t.jenis === "SUNTIK_MODAL" || t.jenis === "TARIK_MODAL";
       const isMutasi = t.jenis === "MUTASI_SALDO";
       const isTarik = t.jenis === "TARIK_TUNAI";
+      const isExp = t.jenis === "PENGELUARAN";
       const isNp = t.jenis === "NON_PULSA" || t.jenis === "TRANSFER";
-      const badgeClass = isBunga ? "badge-bg" : (isModal ? (t.jenis === "SUNTIK_MODAL" ? "badge-lunas" : "badge-hutang") : (isMutasi ? "badge-tf" : (isTarik ? "badge-tt" : (isNp ? "badge-tf" : (t.status === "Lunas" ? "badge-lunas" : "badge-hutang")))));
-      const badgeText = escapeHtml(isBunga ? "Bunga +" : (t.jenis === "SUNTIK_MODAL" ? "Modal +" : (t.jenis === "TARIK_MODAL" ? "Modal -" : (isMutasi ? "Mutasi" : (isTarik ? "Tarik" : (isNp ? "Non-Pulsa" : t.status))))));
+      const badgeClass = isExp ? "badge-hutang" : (isBunga ? "badge-bg" : (isModal ? (t.jenis === "SUNTIK_MODAL" ? "badge-lunas" : "badge-hutang") : (isMutasi ? "badge-tf" : (isTarik ? "badge-tt" : (isNp ? "badge-tf" : (t.status === "Lunas" ? "badge-lunas" : "badge-hutang"))))));
+      const badgeText = escapeHtml(isExp ? (t.kategori === "Prive" ? "Prive" : "Operasional") : (isBunga ? "Bunga +" : (t.jenis === "SUNTIK_MODAL" ? "Modal +" : (t.jenis === "TARIK_MODAL" ? "Modal -" : (isMutasi ? "Mutasi" : (isTarik ? "Tarik" : (isNp ? "Non-Pulsa" : t.status)))))));
       const srcShort = t.akunSumber ? (ACCT_LABELS[t.akunSumber] || t.akunSumber) : "Laci";
       const safeNama = escapeHtml(t.nama);
       const safeTgl = escapeHtml(t.tanggal);
@@ -4119,6 +4589,8 @@
         const target = accts[t.akunMasuk] !== undefined ? t.akunMasuk : "BRIMO";
         if (t.caraAdmin === "ADMIN_CASH") { laci += Number(t.laba || 0); accts[target] += Number(t.modal || 0); }
         else accts[target] += Number(t.modal || 0) + Number(t.laba || 0);
+      } else if (t.jenis === "PENGELUARAN") {
+        laci -= Number(t.nominal || t.modal || 0);
       } else {
         const src = accts[t.akunSumber] !== undefined ? t.akunSumber : "POJOK_BAYAR";
         accts[src] -= Number(t.modal || 0);
@@ -4428,6 +4900,7 @@
     if (btn) btn.classList.add("active");
     if (tabName === "riwayat") renderHistory();
     if (tabName === "grafik") { syncGrafikKpis(); start3dChartAnimation(); }
+    if (tabName === "laba") { lwSyncInputsFromState(); lwRenderTransactions(); lwRecalculate(false); }
     if (tabName === "produk") renderProductList();
   }
 
@@ -4500,6 +4973,49 @@
       transactions.unshift(trx); saveState(); e.target.reset(); setDefaultTrxDates(); updateTarikPreview(); updateDashboard(); openReceipt(trx); isSubmittingTrx = false;
     });
 
+    document.getElementById("pengeluaranForm")?.addEventListener("submit", e => {
+      e.preventDefault();
+      if (isSubmittingTrx) return;
+      const tanggal = document.getElementById("expTanggal").value || getTodayStr();
+      const kategori = document.getElementById("expKategori").value || "Operasional";
+      const keterangan = document.getElementById("expKeterangan").value.trim();
+      const nominal = Number(document.getElementById("expNominal").value || 0);
+      if (!keterangan || nominal <= 0) { alert("Lengkapi keterangan dan nominal pengeluaran."); return; }
+      const bal = computeBalances(true);
+      if (bal.laci - nominal < 0) {
+        if (!confirm(`Uang Laci akan minus (${formatRp(bal.laci - nominal)}). Lanjutkan?`)) return;
+      }
+      isSubmittingTrx = true;
+      const trx = {
+        id: Date.now(),
+        jenis: "PENGELUARAN",
+        tanggal,
+        kategori,
+        sumber_dana: "Uang Laci",
+        kode: "EXP_" + kategori.toUpperCase(),
+        nama: `${keterangan} [${kategori}]`,
+        modal: 0,
+        jual: 0,
+        laba: 0,
+        nominal,
+        akunSumber: null,
+        akunMasuk: null,
+        metode: "Uang Laci",
+        status: "Lunas",
+        tujuan: "",
+        catatan: `Sumber Dana: Uang Laci • ${kategori}`
+      };
+      transactions.unshift(trx);
+      saveState();
+      e.target.reset();
+      document.getElementById("expTanggal").value = tanggal;
+      document.getElementById("expSumberDana").value = "Uang Laci";
+      updateExpPreview();
+      updateDashboard();
+      isSubmittingTrx = false;
+      showToast(`Pengeluaran ${kategori} tersimpan!`);
+    });
+
     document.getElementById("prdForm").addEventListener("submit", e => {
       e.preventDefault();
       const operator = document.getElementById("prdOperator").value;
@@ -4526,6 +5042,44 @@
       }
       saveState(); e.target.reset(); renderProductDropdown(); renderProductList();
     });
+      document.getElementById("trxEditForm")?.addEventListener("submit", e => {
+  e.preventDefault();
+  const id = document.getElementById("editTrxId").value;
+  const idx = transactions.findIndex(x => String(x.id) === String(id));
+  if (idx === -1) return;
+
+  const cur = transactions[idx];
+  const isExp = cur.jenis === "PENGELUARAN";
+  const modalNum = Number(document.getElementById("editTrxModal").value || 0);
+  const jualNum = Number(document.getElementById("editTrxJual").value || 0);
+  const labaNum = Number(document.getElementById("editTrxLaba").value || 0);
+  const statusVal = document.getElementById("editTrxStatus").value || "Lunas";
+  const sumberVal = document.getElementById("editTrxSumber").value || null;
+  const masukVal = document.getElementById("editTrxMasuk").value || null;
+
+  transactions[idx] = {
+    ...cur,
+    nama: document.getElementById("editTrxNama").value.trim() || cur.nama,
+    tanggal: document.getElementById("editTrxTanggal").value || cur.tanggal,
+    status: statusVal,
+    modal: isExp ? 0 : modalNum,
+    jual: isExp ? 0 : jualNum,
+    nominal: isExp ? modalNum : cur.nominal,
+    laba: isExp ? 0 : labaNum,
+    metode: document.getElementById("editTrxMetode").value.trim() || cur.metode,
+    akunSumber: sumberVal,
+    akunMasuk: statusVal === "Belum" ? null : masukVal,
+    tujuan: document.getElementById("editTrxTujuan").value.trim(),
+    catatan: document.getElementById("editTrxCatatan").value.trim(),
+    updated_at: new Date().toISOString()
+  };
+
+  saveState();
+  updateDashboard();
+  if (document.getElementById("tab-riwayat").classList.contains("active")) renderHistory();
+  closeTrxEdit();
+  showToast("Transaksi diperbarui & saldo dihitung ulang!");
+});
     setDefaultTrxDates();
     enhanceAllSelects();
     const _c3d = document.getElementById("canvas3dMain");
@@ -5225,6 +5779,182 @@
     };
     chart3dAnimId = requestAnimationFrame(tick);
   }
+
+
+  // === Integrasi Catatan Laba Mingguan & Tabungan myBCA ===
+  const LW_STORAGE_KEY = "catatan_laba_mingguan_mybca_v5";
+  const lwDefaultState = {
+    periodeMinggu: "21–27 Des 2026",
+    tabunganAwal: 0,
+    labaManual: 0,
+    rencanaTransfer: 0,
+    transactions: []
+  };
+
+  function lwLoadState() {
+    try {
+      const raw =
+        localStorage.getItem(LW_STORAGE_KEY) ||
+        localStorage.getItem("catatan_laba_mingguan_mybca_v4") ||
+        localStorage.getItem("catatan_laba_mingguan_mybca_v3") ||
+        localStorage.getItem("catatan_laba_mingguan_mybca_v2") ||
+        localStorage.getItem("catatan_laba_mingguan_mybca_v1");
+      if (!raw) return JSON.parse(JSON.stringify(lwDefaultState));
+      const parsed = JSON.parse(raw);
+      return {
+        periodeMinggu: parsed.periodeMinggu ?? lwDefaultState.periodeMinggu,
+        tabunganAwal: Number(parsed.tabunganAwal) || 0,
+        labaManual: Number(parsed.labaManual) || 0,
+        rencanaTransfer: Number(parsed.rencanaTransfer) || 0,
+        transactions: Array.isArray(parsed.transactions) ? parsed.transactions : []
+      };
+    } catch (_) {
+      return JSON.parse(JSON.stringify(lwDefaultState));
+    }
+  }
+
+  let lwState = lwLoadState();
+
+  function lwSyncInputsFromState() {
+    const p = document.getElementById("lwPeriodeMinggu");
+    if (!p) return;
+    p.value = lwState.periodeMinggu || "";
+    document.getElementById("lwTabunganAwal").value = lwState.tabunganAwal ?? 0;
+    document.getElementById("lwLabaManual").value = lwState.labaManual ?? 0;
+    document.getElementById("lwRencanaTransfer").value = lwState.rencanaTransfer ?? 0;
+    const tgl = document.getElementById("lwTxTanggal");
+    if (tgl && !tgl.value) tgl.value = getTodayStr();
+    ["lwTxSumber", "lwTxStatus"].forEach(syncCustomSelectTrigger);
+  }
+
+  function lwReadInputsToState() {
+    const p = document.getElementById("lwPeriodeMinggu");
+    if (!p) return;
+    lwState.periodeMinggu = p.value.trim();
+    lwState.tabunganAwal = Number(document.getElementById("lwTabunganAwal").value) || 0;
+    lwState.labaManual = Number(document.getElementById("lwLabaManual").value) || 0;
+    lwState.rencanaTransfer = Number(document.getElementById("lwRencanaTransfer").value) || 0;
+  }
+
+  function lwRecalculate(autoSave = false) {
+    lwReadInputsToState();
+    const totalLunas = lwState.transactions
+      .filter(t => t.status === "Lunas")
+      .reduce((sum, t) => sum + (Number(t.nominal) || 0), 0);
+    const totalTertunda = lwState.transactions
+      .filter(t => t.status !== "Lunas")
+      .reduce((sum, t) => sum + (Number(t.nominal) || 0), 0);
+    const totalTabunganMyBCA = lwState.tabunganAwal + totalLunas;
+    const sisaLaba = lwState.labaManual - totalLunas;
+
+    const elTotal = document.getElementById("lwKpiTabunganTotal");
+    if (!elTotal) return;
+    elTotal.textContent = formatRp(totalTabunganMyBCA);
+    document.getElementById("lwKpiTabunganSub").textContent =
+      `Awal: ${formatRp(lwState.tabunganAwal)} + Lunas: ${formatRp(totalLunas)}`;
+    document.getElementById("lwKpiLabaManual").textContent = formatRp(lwState.labaManual);
+    document.getElementById("lwKpiSisaLaba").textContent = `Sisa belum ditransfer: ${formatRp(sisaLaba)}`;
+    document.getElementById("lwKpiTransferLunas").textContent = formatRp(totalLunas);
+    document.getElementById("lwKpiTransferTertunda").textContent = `Tertunda: ${formatRp(totalTertunda)}`;
+    document.getElementById("lwStatusPeriode").textContent = `Periode: ${lwState.periodeMinggu || "-"}`;
+    document.getElementById("lwTfootLunas").textContent = formatRp(totalLunas);
+
+    if (autoSave) lwSaveAll(false);
+  }
+
+  function lwRenderTransactions() {
+    const tbody = document.getElementById("lwTxBody");
+    const cnt = document.getElementById("lwTxCount");
+    if (!tbody) return;
+    if (cnt) cnt.textContent = `${lwState.transactions.length} transaksi`;
+    if (!lwState.transactions.length) {
+      tbody.innerHTML = `<tr><td colspan="5" class="lw-empty">Belum ada catatan transfer.</td></tr>`;
+      return;
+    }
+    tbody.innerHTML = lwState.transactions.map((tx, idx) => `
+      <tr>
+        <td>${escapeHtml(tx.tanggal || "-")}</td>
+        <td>${escapeHtml(tx.sumber || "-")}</td>
+        <td class="lw-num">${formatRp(tx.nominal)}</td>
+        <td><span class="lw-pill ${tx.status === "Lunas" ? "lw-pill-ok" : "lw-pill-warn"}">${escapeHtml(tx.status)}</span></td>
+        <td class="no-print-lw">
+          <div style="display:flex;gap:5px;flex-wrap:wrap;">
+            <button type="button" class="btn-outline btn-sm" onclick="lwToggleStatus(${idx})">Ubah</button>
+            <button type="button" class="btn btn-sm btn-danger" onclick="lwDeleteTx(${idx})">Hapus</button>
+          </div>
+        </td>
+      </tr>
+    `).join("");
+  }
+
+  function lwAddTransaction() {
+    const tanggal = document.getElementById("lwTxTanggal").value;
+    const sumber = document.getElementById("lwTxSumber").value;
+    const nominal = Number(document.getElementById("lwTxNominal").value) || 0;
+    const status = document.getElementById("lwTxStatus").value;
+    if (nominal <= 0) { showToast("Masukkan nominal transfer lebih dari 0."); return; }
+    lwState.transactions.unshift({ tanggal, sumber, nominal, status });
+    document.getElementById("lwTxNominal").value = "";
+    lwRenderTransactions();
+    lwRecalculate(true);
+    showToast("Transfer mingguan ditambahkan.");
+  }
+
+  function lwFillRencanaToTx() {
+    lwReadInputsToState();
+    if (lwState.rencanaTransfer > 0) {
+      document.getElementById("lwTxNominal").value = lwState.rencanaTransfer;
+      showToast("Nominal diisi dari rencana transfer.");
+    } else {
+      showToast("Rencana transfer masih 0.");
+    }
+  }
+
+  function lwToggleStatus(idx) {
+    const cur = lwState.transactions[idx]?.status;
+    if (!cur) return;
+    lwState.transactions[idx].status = cur === "Lunas" ? "Tertunda" : "Lunas";
+    lwRenderTransactions();
+    lwRecalculate(true);
+    showToast(`Status diubah ke ${lwState.transactions[idx].status}.`);
+  }
+
+  function lwDeleteTx(idx) {
+    lwState.transactions.splice(idx, 1);
+    lwRenderTransactions();
+    lwRecalculate(true);
+    showToast("Baris transfer dihapus.");
+  }
+
+  function lwSaveAll(showMsg = true) {
+    lwReadInputsToState();
+    localStorage.setItem(LW_STORAGE_KEY, JSON.stringify(lwState));
+    if (showMsg) showToast("Catatan laba mingguan tersimpan.");
+  }
+
+  function lwExportJSON() {
+    lwReadInputsToState();
+    const fname = `catatan-laba-mingguan-mybca-${getTodayStr()}.json`;
+    if (triggerBinaryDownload(fname, "application/json", JSON.stringify(lwState, null, 2), false)) {
+      showToast("Backup JSON laba mingguan diunduh.");
+    }
+  }
+
+  function lwResetData() {
+    if (!confirm("Reset semua input dan riwayat transfer laba mingguan ke 0?")) return;
+    lwState = JSON.parse(JSON.stringify(lwDefaultState));
+    ["v5", "v4", "v3", "v2", "v1"].forEach(v => localStorage.removeItem(`catatan_laba_mingguan_mybca_${v}`));
+    lwSyncInputsFromState();
+    lwRenderTransactions();
+    lwRecalculate(false);
+    showToast("Data laba mingguan direset.");
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    lwSyncInputsFromState();
+    lwRenderTransactions();
+    lwRecalculate(false);
+  });
 
 </script>
 </body>
