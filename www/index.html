@@ -5,7 +5,7 @@
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#1B365D">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>TOKO SAYA v7.35.5 - Kasir, Laba Mingguan myBCA & Tarik Tunai</title>
+<title>TOKO SAYA v7.35.6 - Kasir, Laba Mingguan myBCA & Tarik Tunai</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <style>
@@ -1250,6 +1250,43 @@
     background: #2563EB;
   }
 
+
+  .trx-reorder-col {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    flex-shrink: 0;
+    margin-right: 2px;
+  }
+  .trx-move-btn {
+    width: 26px;
+    height: 22px;
+    border: 1px solid #CBD5E1;
+    background: #F8FAFC;
+    color: #334155;
+    border-radius: 7px;
+    font-size: 10px;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    padding: 0;
+    transition: background 0.14s ease, transform 0.14s var(--ease-spring), border-color 0.14s ease;
+  }
+  .trx-move-btn:hover:not(:disabled) {
+    background: #EFF6FF;
+    border-color: #2563EB;
+    color: #1D4ED8;
+  }
+  .trx-move-btn:active:not(:disabled) {
+    transform: scale(0.9);
+  }
+  .trx-move-btn:disabled {
+    opacity: 0.32;
+    cursor: not-allowed;
+  }
+
   /* === v7.33 Compact History Row & v7.34 Detail Pop-Up === */
   .trx-item-compact {
     border-bottom: 1px solid var(--border);
@@ -1517,7 +1554,7 @@
 <header>
   <div>
     <h1>TOKO SAYA</h1>
-    <p id="headerDate">v7.35.5 • Kasir, Laba Mingguan myBCA &amp; Tarik Tunai</p>
+    <p id="headerDate">v7.35.6 • Kasir, Laba Mingguan myBCA &amp; Tarik Tunai</p>
   </div>
   <div class="header-actions">
     <button type="button" id="btnCloudAuth" class="header-btn" onclick="openCloudModal()">Cloud</button>
@@ -1884,7 +1921,7 @@
     <div id="trxDetailActions" class="trx-popup-actions"></div>
   </div>
 </div>
-  <!-- MODAL EDIT TRANSAKSI (v7.35.5) -->
+  <!-- MODAL EDIT TRANSAKSI (v7.35.6) -->
 <div id="trxEditModal" class="trx-detail-modal" onclick="if(event.target===this)closeTrxEdit()">
   <div class="trx-detail-sheet">
     <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:8px;">
@@ -2669,6 +2706,7 @@
     localStorage.setItem("tokosaya_saldo_v5", JSON.stringify(saldoConfig));
     localStorage.setItem("tokosaya_closing_v5", JSON.stringify(closingHistory));
     if (!skipQueue) {
+      localStorage.setItem("tokosaya_saldo_ts_v5", String(Date.now()));
       enqueueSync("saldo");
       enqueueSync("products");
       enqueueSync("transactions");
@@ -2904,6 +2942,7 @@
 
   async function pushSaldoCloud() {
     if (!sb || !currentUser || !navigator.onLine) return false;
+    const tsIso = new Date(Number(localStorage.getItem("tokosaya_saldo_ts_v5") || Date.now())).toISOString();
     const payload = {
       user_id: currentUser.id,
       awal_laci: Number(saldoConfig.awalLaci || 0),
@@ -2911,9 +2950,14 @@
       aemitra: Number(saldoConfig.AEMITRA || 0),
       brimo: Number(saldoConfig.BRIMO || 0),
       seabank: Number(saldoConfig.SEABANK || 0),
-      updated_at: new Date().toISOString()
+      updated_at: tsIso
     };
     const { error } = await sb.from("tokosaya_saldo").upsert(payload, { onConflict: "user_id" });
+    if (!error) {
+      const q = readPendingQueue().filter(x => x.type !== "saldo");
+      writePendingQueue(q);
+      updateCloudUI();
+    }
     return !error;
   }
   async function pushProductsCloud() {
@@ -2975,7 +3019,10 @@
       sb.from("tokosaya_transactions").select("*").eq("user_id", currentUser.id).order("id", { ascending: false }),
       sb.from("tokosaya_closings").select("*").eq("user_id", currentUser.id).order("id", { ascending: false })
     ]);
-    if (!sRes.error && sRes.data) {
+    const pendingTypes = new Set(readPendingQueue().map(x => x.type));
+    const localSaldoTs = Number(localStorage.getItem("tokosaya_saldo_ts_v5") || 0);
+    const cloudSaldoTs = sRes.data?.updated_at ? Date.parse(sRes.data.updated_at) : 0;
+    if (!sRes.error && sRes.data && !pendingTypes.has("saldo") && (!localSaldoTs || cloudSaldoTs >= localSaldoTs)) {
       saldoConfig = {
         awalLaci: Number(sRes.data.awal_laci ?? saldoConfig.awalLaci ?? 0),
         POJOK_BAYAR: Number(sRes.data.pojok_bayar ?? saldoConfig.POJOK_BAYAR ?? 0),
@@ -3645,7 +3692,7 @@
     document.getElementById("saldoModal").classList.add("open");
   }
   function closeSaldoModal() { document.getElementById("saldoModal").classList.remove("open"); }
-  function saveSaldoAwal() {
+  async function saveSaldoAwal() {
     saldoConfig = {
       awalLaci: Number(document.getElementById("inAwalLaci").value || 0),
       POJOK_BAYAR: Number(document.getElementById("inAwalPojok").value || 0),
@@ -3653,7 +3700,14 @@
       BRIMO: Number(document.getElementById("inAwalBrimo").value || 0),
       SEABANK: Number(document.getElementById("inAwalSea").value || 0)
     };
-    saveState(); updateDashboard(); closeSaldoModal(); showToast("Saldo awal tersimpan!");
+    localStorage.setItem("tokosaya_saldo_ts_v5", String(Date.now()));
+    saveState();
+    updateDashboard();
+    closeSaldoModal();
+    if (currentUser && navigator.onLine) {
+      await pushSaldoCloud();
+    }
+    showToast("Saldo awal tersimpan!");
   }
 
   function switchInputMode(mode) {
@@ -4295,6 +4349,52 @@
 function closeTrxEdit() {
   document.getElementById("trxEditModal")?.classList.remove("open");
 }
+  async function moveTransaction(id, direction) {
+    const idx = transactions.findIndex(t => String(t.id) === String(id));
+    if (idx === -1) return;
+    const targetIdx = direction === "up" ? idx - 1 : idx + 1;
+    if (targetIdx < 0 || targetIdx >= transactions.length) return;
+
+    const a = transactions[idx];
+    const b = transactions[targetIdx];
+    const oldIdA = a.id;
+    const oldIdB = b.id;
+
+    // Tukar posisi dua transaksi di array transactions
+    transactions[idx] = b;
+    transactions[targetIdx] = a;
+
+    // Jika tanggal sama dan id numerik, tukar id agar ORDER BY id DESC di Supabase tidak membalikkan urutan
+    const sameDate = (a.tanggal || "") === (b.tanggal || "");
+    const numA = Number(oldIdA);
+    const numB = Number(oldIdB);
+    const swappedNumericIds = sameDate && Number.isFinite(numA) && Number.isFinite(numB) && oldIdA !== oldIdB;
+
+    if (swappedNumericIds) {
+      transactions[idx].id = oldIdA;
+      transactions[targetIdx].id = oldIdB;
+    }
+
+    // Simpan ke localStorage, antrekan sinkronisasi cloud, dan perbarui tampilan
+    saveState();
+    renderHistory();
+
+    // Jika id ditukar dan sedang login & online, sinkronkan perubahan id ke Supabase
+    if (swappedNumericIds && typeof sb !== "undefined" && sb && currentUser && navigator.onLine) {
+      try {
+        await sb.from("tokosaya_transactions")
+          .delete()
+          .eq("user_id", currentUser.id)
+          .in("id", [oldIdA, oldIdB]);
+        if (typeof upsertTransactionsBatched === "function") {
+          await upsertTransactionsBatched(500);
+        }
+      } catch (_) {}
+    }
+
+    showToast(direction === "up" ? "Transaksi digeser ke atas" : "Transaksi digeser ke bawah");
+  }
+
   function renderHistory() {
     populateYearFilter();
     renderClosingHistory();
@@ -4370,7 +4470,15 @@ function closeTrxEdit() {
         extraDetail = `Modal: ${formatRp(t.modal || 0)}`;
         if (t.tujuan) extraDetail += ` • Tujuan: ${escapeHtml(t.tujuan)}`;
       }
-      return `<div class="trx-item-compact ${kindCls}" onclick="openTrxDetail(${t.id})">
+      const globalIdx = transactions.findIndex(x => String(x.id) === String(t.id));
+      const canUp = globalIdx > 0;
+      const canDown = globalIdx !== -1 && globalIdx < transactions.length - 1;
+      const safeIdArg = JSON.stringify(t.id);
+      return `<div class="trx-item-compact ${kindCls}" onclick="openTrxDetail(${safeIdArg})">
+        <div class="trx-reorder-col" onclick="event.stopPropagation()">
+          <button type="button" class="trx-move-btn" title="Geser ke atas" aria-label="Geser ke atas" ${canUp ? "" : "disabled"} onclick="event.stopPropagation(); moveTransaction(${safeIdArg}, 'up')">▲</button>
+          <button type="button" class="trx-move-btn" title="Geser ke bawah" aria-label="Geser ke bawah" ${canDown ? "" : "disabled"} onclick="event.stopPropagation(); moveTransaction(${safeIdArg}, 'down')">▼</button>
+        </div>
         <div class="trx-compact-main">
           <div class="trx-compact-title"><span>${safeNama}</span><span class="badge ${badgeClass}">${badgeText}</span></div>
           <div class="trx-compact-sub">${safeTgl} • ${escapeHtml(srcShort)} • ${safeMetode}${t.catatan ? ` • ${escapeHtml(t.catatan)}` : ""}</div>
