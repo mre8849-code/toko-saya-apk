@@ -1278,9 +1278,13 @@
     font-size: 11px;
     color: var(--muted);
     margin-top: 2px;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    line-height: 1.35;
+  }
+  .trx-compact-detail {
+    font-size: 10.5px;
+    color: #334155;
+    margin-top: 2px;
+    font-weight: 600;
   }
   .trx-compact-right {
     text-align: right;
@@ -1372,6 +1376,33 @@
     grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
     gap: 8px;
   }
+
+  /* === Pseudo-3D Charts (Lightweight Canvas 2D) === */
+  .chart-3d-card { margin-bottom: 14px; }
+  .chart-3d-tabs { display: flex; gap: 6px; margin-bottom: 10px; }
+  .chart-3d-tab {
+    flex: 1; padding: 7px 10px; border-radius: 10px; border: 1px solid var(--border);
+    background: #F8FAFC; color: var(--muted); font-size: 12px; font-weight: 700; cursor: pointer;
+  }
+  .chart-3d-tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .chart-3d-canvas-wrap {
+    position: relative; width: 100%; background: linear-gradient(180deg, #F8FAFC 0%, #EFF6FF 100%);
+    border: 1px solid #DCE5F0; border-radius: 14px; padding: 8px; overflow: hidden;
+  }
+  .chart-3d-canvas { width: 100%; height: 220px; display: block; touch-action: manipulation; }
+  .chart-3d-legend {
+    display: flex; flex-wrap: wrap; gap: 8px 12px; margin-top: 8px; font-size: 11px; color: #334155;
+  }
+  .chart-3d-leg-item { display: inline-flex; align-items: center; gap: 5px; font-weight: 600; }
+  .chart-3d-dot { width: 9px; height: 9px; border-radius: 3px; display: inline-block; }
+  .kasir-chart-toggle {
+    width: 100%; display: flex; justify-content: space-between; align-items: center;
+    background: #FFFFFF; border: 1px solid var(--border); border-radius: 14px;
+    padding: 10px 14px; margin-bottom: 12px; font-size: 12.5px; font-weight: 700;
+    color: var(--primary); cursor: pointer; box-shadow: var(--shadow-card);
+  }
+
+  nav.bottom-nav button { font-size: 10px; padding: 9px 2px; }
 </style>
 </head>
 <body>
@@ -1787,11 +1818,32 @@
       </div>
     </div>
 
+    <button type="button" class="kasir-chart-toggle" onclick="toggleKasirMiniChart()">
+      <span>Grafik 3D Ringkas (Omzet &amp; Laci)</span>
+      <span id="kasirMiniChartArrow" style="font-size:11px; color:var(--muted);">Tampilkan ▼</span>
+    </button>
+    <div id="kasirMiniChartBox" class="card chart-3d-card" style="display:none; padding:12px;">
+      <canvas id="canvas3dMini" class="chart-3d-canvas" style="height:155px;"></canvas>
+      <div id="legend3dMini" class="chart-3d-legend"></div>
+    </div>
+    <button type="button" class="kasir-chart-toggle" onclick="toggleTarikMiniChart()">
+      <span>Grafik 3D Ringkas (Tarik Tunai &amp; Laci)</span>
+      <span id="tarikMiniChartArrow" style="font-size:11px; color:var(--muted);">Tampilkan ▼</span>
+    </button>
+    <div id="tarikMiniChartBox" class="card chart-3d-card" style="display:none; padding:12px;">
+      <canvas id="canvas3dTarikMini" class="chart-3d-canvas" style="height:155px;"></canvas>
+      <div id="legend3dTarikMini" class="chart-3d-legend"></div>
+    </div>
     <div class="kpi-grid">
       <div class="kpi-card blue"><div class="kpi-lbl">Omzet Hari Ini</div><div class="kpi-val" id="kpiOmzet">Rp 0</div></div>
       <div class="kpi-card green"><div class="kpi-lbl">Laba + Admin Hari Ini</div><div class="kpi-val" id="kpiLaba">Rp 0</div></div>
       <div class="kpi-card amber"><div class="kpi-lbl">Trx Hari Ini</div><div class="kpi-val" id="kpiCount">0 Trx</div></div>
       <div class="kpi-card red"><div class="kpi-lbl">Total Piutang</div><div class="kpi-val" id="kpiHutang">Rp 0</div></div>
+    </div>
+
+    <div class="kpi-grid" style="margin-top:-4px;">
+      <div class="kpi-card" style="border-left:4px solid #6D28D9;"><div class="kpi-lbl">Tarik Tunai Hari Ini (Non-Omset)</div><div class="kpi-val" id="kpiTarikPokok">Rp 0</div></div>
+      <div class="kpi-card green"><div class="kpi-lbl">Fee / Admin Tarik Tunai</div><div class="kpi-val" id="kpiTarikFee">Rp 0</div></div>
     </div>
 
     <div class="card">
@@ -2051,6 +2103,36 @@
 
 
 
+  <!-- TAB 2B: GRAFIK 3D -->
+  <div id="tab-grafik" class="section">
+    <div class="card chart-3d-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <div class="card-title" style="margin:0; border:none; padding:0;">Grafik Animasi 3D</div>
+        <span style="font-size:10.5px; color:var(--muted); font-weight:600;">Pseudo-3D Ringan</span>
+      </div>
+      <div class="chart-3d-tabs" style="flex-wrap:wrap;">
+        <button type="button" id="tab3dBar" class="chart-3d-tab active" onclick="switch3dChartMode('BAR')">3D Bar</button>
+        <button type="button" id="tab3dDonut" class="chart-3d-tab" onclick="switch3dChartMode('DONUT')">3D Donut</button>
+        <button type="button" id="tab3dArea" class="chart-3d-tab" onclick="switch3dChartMode('AREA')">3D Area</button>
+        <button type="button" id="tab3dAcct" class="chart-3d-tab" onclick="switch3dChartMode('ACCT')">3D Akun</button>
+        <button type="button" id="tab3dStack" class="chart-3d-tab" onclick="switch3dChartMode('STACK')">3D Stacked</button>
+        <button type="button" id="tab3dTarik" class="chart-3d-tab" onclick="switch3dChartMode('TARIK')">3D Tarik Tunai</button>
+      </div>
+      <div id="chart3dInfoBar" style="font-size:11.5px; color:#334155; font-weight:600; margin-bottom:8px; padding:6px 10px; background:#F8FAFC; border:1px solid #E2E8F0; border-radius:10px;">Tap grafik untuk melihat detail nilai.</div>
+      <div class="chart-3d-canvas-wrap">
+        <canvas id="canvas3dMain" class="chart-3d-canvas"></canvas>
+      </div>
+      <div id="legend3dMain" class="chart-3d-legend"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Ringkasan Aset &amp; Laci</div>
+      <div class="kpi-grid" style="margin-bottom:0;">
+        <div class="kpi-card amber"><div class="kpi-lbl">Uang Laci (Tunai)</div><div class="kpi-val" id="grafikKpiLaci">Rp 0</div></div>
+        <div class="kpi-card blue"><div class="kpi-lbl">Total Aset</div><div class="kpi-val" id="grafikKpiAset">Rp 0</div></div>
+      </div>
+    </div>
+  </div>
+
   <!-- TAB 3: PRODUK & BACKUP -->
   <div id="tab-produk" class="section">
     <div class="card">
@@ -2143,7 +2225,11 @@
   </button>
   <button type="button" id="nav-riwayat" onclick="switchTab('riwayat', this)">
     <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
-    Riwayat &amp; Hutang
+    Riwayat
+  </button>
+  <button type="button" id="nav-grafik" onclick="switchTab('grafik', this)">
+    <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 16v-5"/><path d="M12 16V7"/><path d="M17 16v-8"/></svg>
+    Grafik 3D
   </button>
   <button type="button" id="nav-produk" onclick="switchTab('produk', this)">
     <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"/></svg>
@@ -3060,11 +3146,13 @@
     closeClosingModal();
     showToast("Rekap tutup kasir tersimpan!");
   }
-  function deleteClosingRecord(id) {
+  async function deleteClosingRecord(id) {
     if (!confirm("Hapus rekap tutup kasir ini?")) return;
-    closingHistory = closingHistory.filter(r => r.id !== id);
+    markClosingDeleted(id);
+    closingHistory = closingHistory.filter(r => String(r.id) !== String(id));
     saveState();
     renderClosingHistory();
+    await deleteClosingCloud([id]);
   }
   function copyClosingById(id) {
     const r = closingHistory.find(x => x.id === id);
@@ -3404,11 +3492,21 @@
 
   function updateDashboard() {
     const today = getTodayStr();
-    let omzet = 0, laba = 0, count = 0, hutang = 0;
+    let omzet = 0, laba = 0, count = 0, hutang = 0, tarikPokokToday = 0, tarikFeeToday = 0;
     let laci = Number(saldoConfig.awalLaci || 0);
     const accts = { POJOK_BAYAR: Number(saldoConfig.POJOK_BAYAR || 0), AEMITRA: Number(saldoConfig.AEMITRA || 0), BRIMO: Number(saldoConfig.BRIMO || 0), SEABANK: Number(saldoConfig.SEABANK || 0) };
     transactions.forEach(t => {
-      if (t.tanggal === today) { if (t.jenis !== "MUTASI_SALDO" && t.jenis !== "SUNTIK_MODAL" && t.jenis !== "TARIK_MODAL" && t.jenis !== "BUNGA_SALDO") { omzet += Number(t.jual || 0); count++; } laba += Number(t.laba || 0); }
+      if (t.tanggal === today) {
+        if (t.jenis === "TARIK_TUNAI") {
+          tarikPokokToday += Number(t.modal || 0);
+          tarikFeeToday += Number(t.laba || 0);
+          count++;
+        } else if (t.jenis !== "MUTASI_SALDO" && t.jenis !== "SUNTIK_MODAL" && t.jenis !== "TARIK_MODAL" && t.jenis !== "BUNGA_SALDO") {
+          omzet += Number(t.jual || 0);
+          count++;
+        }
+        laba += Number(t.laba || 0);
+      }
       if (t.status === "Belum") hutang += Number(t.jual || 0);
       if (t.jenis === "BUNGA_SALDO") {
         const nom = Number(t.laba || 0);
@@ -3454,6 +3552,8 @@
     animateCurrencyEl(document.getElementById("kpiLaba"), laba);
     document.getElementById("kpiCount").textContent = count + " Trx";
     animateCurrencyEl(document.getElementById("kpiHutang"), hutang);
+    animateCurrencyEl(document.getElementById("kpiTarikPokok"), tarikPokokToday);
+    animateCurrencyEl(document.getElementById("kpiTarikFee"), tarikFeeToday);
     const laciBox = document.querySelector(".laci-highlight");
     if (laciBox) {
       laciBox.classList.remove("bump");
@@ -3525,6 +3625,97 @@
   function lunasiHutang(id) {
     const idx = transactions.findIndex(t => t.id === id);
     if (idx !== -1) { transactions[idx].status = "Lunas"; transactions[idx].akunMasuk = null; transactions[idx].metode = "Cash (Lunas)"; saveState(); updateDashboard(); renderHistory(); showToast("Piutang LUNAS!"); }
+  }
+
+  const DELETED_PRD_KEY = "tokosaya_deleted_prd_v1";
+  let deletedPrdKeys = [];
+  function loadDeletedPrdKeys() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(DELETED_PRD_KEY) || "[]");
+      deletedPrdKeys = Array.isArray(raw) ? raw.map(String) : [];
+    } catch (_) { deletedPrdKeys = []; }
+  }
+  function saveDeletedPrdKeys() {
+    try { localStorage.setItem(DELETED_PRD_KEY, JSON.stringify(Array.from(new Set(deletedPrdKeys)))); } catch (_) {}
+  }
+  function markPrdDeleted(kat, kode) {
+    loadDeletedPrdKeys();
+    const key = `${kat || "Pulsa"}::${kode}`;
+    if (!deletedPrdKeys.includes(key)) { deletedPrdKeys.push(key); saveDeletedPrdKeys(); }
+  }
+  async function deleteProductsCloud(keys) {
+    const cleanKeys = Array.from(new Set((keys || []).map(String).filter(Boolean)));
+    if (!cleanKeys.length) return true;
+    if (!sb || !currentUser || !navigator.onLine) return false;
+    for (const key of cleanKeys) {
+      const [kat, kode] = key.split("::");
+      if (!kode) continue;
+      const { error } = await sb.from("tokosaya_products").delete()
+        .eq("user_id", currentUser.id).eq("kat", kat || "Pulsa").eq("kode", kode);
+      if (error) return false;
+    }
+    loadDeletedPrdKeys();
+    deletedPrdKeys = deletedPrdKeys.filter(k => !cleanKeys.includes(k));
+    saveDeletedPrdKeys();
+    return true;
+  }
+
+  const DELETED_CLOSING_KEY = "tokosaya_deleted_closing_v1";
+  let deletedClosingIds = [];
+  function loadDeletedClosingIds() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(DELETED_CLOSING_KEY) || "[]");
+      deletedClosingIds = Array.isArray(raw) ? raw.map(String) : [];
+    } catch (_) { deletedClosingIds = []; }
+  }
+  function saveDeletedClosingIds() {
+    try { localStorage.setItem(DELETED_CLOSING_KEY, JSON.stringify(Array.from(new Set(deletedClosingIds)))); } catch (_) {}
+  }
+  function markClosingDeleted(id) {
+    loadDeletedClosingIds();
+    const sid = String(id);
+    if (!deletedClosingIds.includes(sid)) { deletedClosingIds.push(sid); saveDeletedClosingIds(); }
+  }
+  async function deleteClosingCloud(ids) {
+    const cleanIds = Array.from(new Set((ids || []).map(String).filter(Boolean)));
+    if (!cleanIds.length) return true;
+    if (!sb || !currentUser || !navigator.onLine) return false;
+    const { error } = await sb.from("tokosaya_closings").delete()
+      .eq("user_id", currentUser.id).in("id", cleanIds.map(Number).filter(Number.isFinite));
+    if (error) return false;
+    loadDeletedClosingIds();
+    deletedClosingIds = deletedClosingIds.filter(id => !cleanIds.includes(id));
+    saveDeletedClosingIds();
+    return true;
+  }
+  async function pushClosingsCloud() {
+    if (!sb || !currentUser || !navigator.onLine) return true;
+    loadDeletedClosingIds();
+    if (deletedClosingIds.length) await deleteClosingCloud(deletedClosingIds);
+    if (!closingHistory.length) return true;
+    const nowIso = new Date().toISOString();
+    const rows = closingHistory.map(r => ({
+      id: Number(r.id), user_id: currentUser.id, tanggal: r.tanggal || "", waktu: r.waktu || "",
+      laci_sistem: Number(r.laciSistem || 0), laci_fisik: Number(r.laciFisik || 0),
+      selisih: Number(r.selisih || 0), status: r.status || "PAS", hutang: Number(r.hutang || 0),
+      total_aset: Number(r.totalAset || 0), accts: r.accts || {}, omzet_hari: Number(r.omzetHari || 0),
+      laba_hari: Number(r.labaHari || 0), count_hari: Number(r.countHari || 0),
+      catatan: r.catatan || "", updated_at: nowIso
+    }));
+    const { error } = await sb.from("tokosaya_closings").upsert(rows, { onConflict: "id" });
+    return !error;
+  }
+  function mergeByKeyDesc(cloudItems, localItems, getKey) {
+    const map = new Map();
+    (Array.isArray(localItems) ? localItems : []).forEach(it => {
+      const k = getKey(it);
+      if (k !== undefined && k !== null && k !== "") map.set(String(k), it);
+    });
+    (Array.isArray(cloudItems) ? cloudItems : []).forEach(it => {
+      const k = getKey(it);
+      if (k !== undefined && k !== null && k !== "") map.set(String(k), it);
+    });
+    return Array.from(map.values()).sort((a, b) => Number(b?.id || 0) - Number(a?.id || 0));
   }
 
   const DELETED_TRX_KEY = "tokosaya_deleted_trx_v1";
@@ -3694,10 +3885,26 @@
       const labaStr = labaNum < 0 ? formatRp(labaNum) : `+${formatRp(labaNum)}`;
       const labaColor = labaNum < 0 ? "color:#C0392B;" : "";
       const kindCls = isMutasi ? "trx-kind-mutasi" : (isTarik ? "trx-kind-tarik" : (isNp ? "trx-kind-np" : (t.status === "Belum" ? "trx-kind-hutang" : "trx-kind-lunas")));
+      let extraDetail = "";
+      if (isTarik) {
+        extraDetail = `Tarik: ${formatRp(t.modal || 0)} • Admin: ${formatRp(t.laba || 0)}`;
+        if (t.tujuan) extraDetail += ` • ${escapeHtml(t.tujuan)}`;
+      } else if (isMutasi) {
+        const adm = Math.abs(Number(t.laba || 0));
+        extraDetail = `Nominal: ${formatRp(t.modal || 0)}${adm > 0 ? ` • Admin: ${formatRp(adm)}` : ""}`;
+      } else if (isBunga) {
+        extraDetail = `Masuk: ${t.akunMasuk ? escapeHtml(ACCT_LABELS[t.akunMasuk] || t.akunMasuk) : "Laci"}`;
+      } else if (isModal) {
+        extraDetail = `Nominal: ${formatRp(t.modal || 0)}`;
+      } else {
+        extraDetail = `Modal: ${formatRp(t.modal || 0)}`;
+        if (t.tujuan) extraDetail += ` • Tujuan: ${escapeHtml(t.tujuan)}`;
+      }
       return `<div class="trx-item-compact ${kindCls}" onclick="openTrxDetail(${t.id})">
         <div class="trx-compact-main">
           <div class="trx-compact-title"><span>${safeNama}</span><span class="badge ${badgeClass}">${badgeText}</span></div>
           <div class="trx-compact-sub">${safeTgl} • ${escapeHtml(srcShort)} • ${safeMetode}${t.catatan ? ` • ${escapeHtml(t.catatan)}` : ""}</div>
+          ${extraDetail ? `<div class="trx-compact-detail">${extraDetail}</div>` : ""}
         </div>
         <div class="trx-compact-right">
           <div class="trx-price">${formatRp(isTarik ? t.modal : t.jual)}</div>
@@ -3729,14 +3936,20 @@
     document.getElementById("btnSavePrd").textContent = "SIMPAN NOMINAL";
     document.getElementById("btnCancelEditPrd").style.display = "none";
   }
-  function hapusProduk(kat, kode) {
-    if (!confirm(`Hapus item ${kode} (${kat})?`)) return;
-    products = products.filter(p => !((p.kat || "Pulsa") === kat && p.kode === kode));
+  async function hapusProduk(kat, kode) {
+    const targetKat = kat || "Pulsa";
+    if (!confirm(`Hapus item ${kode} (${targetKat})?`)) return;
+    markPrdDeleted(targetKat, kode);
+    products = products.filter(p => !((p.kat || "Pulsa") === targetKat && p.kode === kode));
     saveState(); renderProductDropdown(); renderProductList();
+    await deleteProductsCloud([`${targetKat}::${kode}`]);
   }
-  function hapusSemuaProduk() {
+  async function hapusSemuaProduk() {
     if (!confirm("Hapus seluruh daftar harga produk?")) return;
-    products = []; saveState(); renderProductDropdown(); renderProductList(); showToast("Daftar harga dikosongkan!");
+    const keys = products.map(p => { const k = p.kat || "Pulsa"; markPrdDeleted(k, p.kode); return `${k}::${p.kode}`; });
+    products = []; saveState(); renderProductDropdown(); renderProductList();
+    if (keys.length) await deleteProductsCloud(keys);
+    showToast("Daftar harga dikosongkan!");
   }
   function renderProductList() {
     const box = document.getElementById("productList");
@@ -4214,10 +4427,13 @@
     document.getElementById("tab-" + tabName).classList.add("active");
     if (btn) btn.classList.add("active");
     if (tabName === "riwayat") renderHistory();
+    if (tabName === "grafik") { syncGrafikKpis(); start3dChartAnimation(); }
     if (tabName === "produk") renderProductList();
   }
 
   loadDeletedTrxIds();
+  loadDeletedPrdKeys();
+  loadDeletedClosingIds();
   setTimeout(() => {
     const splash = document.getElementById("splashLogin");
     if (splash && splash.style.display !== "none" && !splash.classList.contains("hide")) {
@@ -4312,6 +4528,17 @@
     });
     setDefaultTrxDates();
     enhanceAllSelects();
+    const _c3d = document.getElementById("canvas3dMain");
+    if (_c3d) {
+      _c3d.addEventListener("click", (ev) => {
+        const r = _c3d.getBoundingClientRect();
+        const x = ev.clientX - r.left;
+        const y = ev.clientY - r.top;
+        const hit = chart3dHitboxes.find(hb => x >= hb.x && x <= hb.x + hb.w && y >= hb.y && y <= hb.y + hb.h);
+        const info = document.getElementById("chart3dInfoBar");
+        if (hit && info) info.textContent = hit.text;
+      });
+    }
     renderProductDropdown();
     updateDashboard();
     updateCloudUI();
@@ -4366,6 +4593,639 @@
     });
     window.addEventListener("offline", updateCloudUI);
   });
+
+  let chart3dMode = "BAR";
+  let chart3dAnimId = null;
+  let chart3dProgress = 0;
+  let chart3dHitboxes = [];
+
+  function toggleKasirMiniChart() {
+    const box = document.getElementById("kasirMiniChartBox");
+    const arrow = document.getElementById("kasirMiniChartArrow");
+    if (!box) return;
+    const willOpen = box.style.display === "none";
+    box.style.display = willOpen ? "block" : "none";
+    if (arrow) arrow.textContent = willOpen ? "Sembunyikan ▲" : "Tampilkan ▼";
+    if (willOpen) start3dChartAnimation();
+  }
+
+  function switch3dChartMode(mode) {
+    chart3dMode = mode;
+    document.getElementById("tab3dBar")?.classList.toggle("active", mode === "BAR");
+    document.getElementById("tab3dDonut")?.classList.toggle("active", mode === "DONUT");
+    document.getElementById("tab3dArea")?.classList.toggle("active", mode === "AREA");
+    document.getElementById("tab3dAcct")?.classList.toggle("active", mode === "ACCT");
+    document.getElementById("tab3dStack")?.classList.toggle("active", mode === "STACK");
+    document.getElementById("tab3dTarik")?.classList.toggle("active", mode === "TARIK");
+    const info = document.getElementById("chart3dInfoBar");
+    if (info) info.textContent = "Tap grafik untuk melihat detail nilai.";
+    start3dChartAnimation();
+  }
+
+  function getLast7DaysSeries() {
+    const days = [];
+    const now = new Date();
+    for (let i = 6; i >= 0; i--) {
+      const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
+      const iso = new Date(d.getTime() - (d.getTimezoneOffset() * 60000)).toISOString().split("T")[0];
+      const lbl = d.toLocaleDateString("id-ID", { day: "2-digit", month: "short" });
+      days.push({ iso, lbl, omzet: 0, laba: 0 });
+    }
+    const map = Object.fromEntries(days.map(x => [x.iso, x]));
+    transactions.forEach(t => {
+      const row = map[t.tanggal];
+      if (!row) return;
+      if (t.jenis !== "MUTASI_SALDO" && t.jenis !== "SUNTIK_MODAL" && t.jenis !== "TARIK_MODAL" && t.jenis !== "BUNGA_SALDO") {
+        row.omzet += Number(t.jual || 0);
+      }
+      row.laba += Math.max(0, Number(t.laba || 0));
+    });
+    return days;
+  }
+
+  function drawPseudo3DBar(canvas, legendEl, compact) {
+    if (!canvas) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const rect = canvas.getBoundingClientRect();
+    const w = Math.max(260, rect.width || 340);
+    const h = compact ? 155 : 220;
+    if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+    }
+    const ctx = canvas.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+
+    const series = getLast7DaysSeries();
+    const maxVal = Math.max(10000, ...series.map(s => Math.max(s.omzet, s.laba)));
+    const padL = 12, padR = 12, padT = compact ? 18 : 26, padB = compact ? 28 : 34;
+    const plotW = w - padL - padR;
+    const plotH = h - padT - padB;
+    const slotW = plotW / series.length;
+    const barW = Math.max(10, Math.min(28, slotW * 0.44));
+    const depthX = compact ? 5 : 7;
+    const depthY = compact ? 4 : 6;
+
+    // Subtle baseline
+    ctx.strokeStyle = "#CBD5E1";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(padL, h - padB);
+    ctx.lineTo(w - padR, h - padB);
+    ctx.stroke();
+
+    series.forEach((s, idx) => {
+      const ratio = (s.omzet / maxVal) * chart3dProgress;
+      const barH = Math.max(2, ratio * (plotH - depthY - 12));
+      const x = padL + idx * slotW + (slotW - barW) / 2;
+      const y = h - padB - barH;
+
+      // Top face (3D extrusion)
+      ctx.fillStyle = "#60A5FA";
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(x + depthX, y - depthY);
+      ctx.lineTo(x + barW + depthX, y - depthY);
+      ctx.lineTo(x + barW, y);
+      ctx.closePath();
+      ctx.fill();
+
+      // Right side face
+      ctx.fillStyle = "#1D4ED8";
+      ctx.beginPath();
+      ctx.moveTo(x + barW, y);
+      ctx.lineTo(x + barW + depthX, y - depthY);
+      ctx.lineTo(x + barW + depthX, h - padB - depthY);
+      ctx.lineTo(x + barW, h - padB);
+      ctx.closePath();
+      ctx.fill();
+
+      // Front face
+      ctx.fillStyle = "#2563EB";
+      ctx.fillRect(x, y, barW, barH);
+
+      // Laba inner highlight bar
+      if (s.laba > 0) {
+        const lH = Math.max(2, (s.laba / maxVal) * chart3dProgress * (plotH - depthY - 12));
+        const lY = h - padB - lH;
+        ctx.fillStyle = "#10B981";
+        ctx.fillRect(x + 2, lY, Math.max(4, barW - 4), lH);
+      }
+
+      ctx.fillStyle = "#475569";
+      ctx.font = "600 10px -apple-system, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(s.lbl, x + barW / 2, h - 10);
+      if (!compact) {
+        chart3dHitboxes.push({ x: x - 4, y: 0, w: barW + 8, h, text: `${s.lbl}: Omzet ${formatRp(s.omzet)} • Laba ${formatRp(s.laba)}` });
+      }
+    });
+
+    if (legendEl) {
+      legendEl.innerHTML =
+        `<span class="chart-3d-leg-item"><span class="chart-3d-dot" style="background:#2563EB;"></span>Omzet 7 Hari</span>` +
+        `<span class="chart-3d-leg-item"><span class="chart-3d-dot" style="background:#10B981;"></span>Laba + Admin</span>`;
+    }
+  }
+
+  function drawPseudo3DDonut(canvas, legendEl) {
+    if (!canvas) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const rect = canvas.getBoundingClientRect();
+    const w = Math.max(260, rect.width || 340);
+    const h = 220;
+    if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+    }
+    const ctx = canvas.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+
+    const bal = computeBalances(true);
+    const items = [
+      { label: "Uang Laci", val: Math.max(0, bal.laci), color: "#F59E0B" },
+      { label: "Pojok Bayar", val: Math.max(0, bal.accts.POJOK_BAYAR), color: "#3B82F6" },
+      { label: "AeMitra", val: Math.max(0, bal.accts.AEMITRA), color: "#A855F7" },
+      { label: "BRImo", val: Math.max(0, bal.accts.BRIMO), color: "#0EA5E9" },
+      { label: "SeaBank", val: Math.max(0, bal.accts.SEABANK), color: "#10B981" },
+      { label: "Piutang", val: Math.max(0, bal.hutang), color: "#EF4444" }
+    ];
+    const total = items.reduce((s, x) => s + x.val, 0) || 1;
+    const cx = w / 2, cy = h / 2 - 4;
+    const rx = Math.min(w * 0.28, 92), ry = rx * 0.56;
+    const depth = 16;
+
+    // Extruded bottom rim
+    for (let d = depth; d >= 1; d--) {
+      let start = -Math.PI / 2;
+      items.forEach(it => {
+        const sweep = (it.val / total) * Math.PI * 2 * chart3dProgress;
+        if (sweep <= 0.005) return;
+        ctx.beginPath();
+        ctx.ellipse(cx, cy + d, rx, ry, 0, start, start + sweep);
+        ctx.strokeStyle = d === depth ? "#0F172A" : it.color;
+        ctx.globalAlpha = d === depth ? 0.16 : 0.45;
+        ctx.lineWidth = 22;
+        ctx.stroke();
+        start += sweep;
+      });
+    }
+    ctx.globalAlpha = 1;
+
+    // Top ring slices
+    let start = -Math.PI / 2;
+    items.forEach(it => {
+      const sweep = (it.val / total) * Math.PI * 2 * chart3dProgress;
+      if (sweep <= 0.005) return;
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, rx, ry, 0, start, start + sweep);
+      ctx.strokeStyle = it.color;
+      ctx.lineWidth = 22;
+      ctx.stroke();
+      start += sweep;
+    });
+
+    if (legendEl) {
+      legendEl.innerHTML = items.map(it =>
+        `<span class="chart-3d-leg-item"><span class="chart-3d-dot" style="background:${it.color};"></span>${escapeHtml(it.label)}: ${formatRp(it.val)}</span>`
+      ).join("");
+    }
+  }
+
+
+  function drawPseudo3DArea(canvas, legendEl) {
+    if (!canvas) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const rect = canvas.getBoundingClientRect();
+    const w = Math.max(260, rect.width || 340);
+    const h = 220;
+    if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+    }
+    const ctx = canvas.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+
+    const series = getLast7DaysSeries();
+    const maxVal = Math.max(10000, ...series.map(s => Math.max(s.omzet, s.laba)));
+    const padL = 16, padR = 16, padT = 24, padB = 34;
+    const plotW = w - padL - padR;
+    const plotH = h - padT - padB;
+    chart3dHitboxes = [];
+
+    const ptsOmzet = series.map((s, i) => {
+      const x = padL + (series.length === 1 ? plotW / 2 : (i / (series.length - 1)) * plotW);
+      const y = h - padB - (s.omzet / maxVal) * chart3dProgress * (plotH - 12);
+      chart3dHitboxes.push({ x: x - 18, y: 0, w: 36, h, text: `${s.lbl}: Omzet ${formatRp(s.omzet)} • Laba ${formatRp(s.laba)}` });
+      return { x, y, s };
+    });
+    const ptsLaba = series.map((s, i) => {
+      const x = padL + (series.length === 1 ? plotW / 2 : (i / (series.length - 1)) * plotW);
+      const y = h - padB - (s.laba / maxVal) * chart3dProgress * (plotH - 12);
+      return { x, y };
+    });
+
+    // 3D extruded shadow ribbon
+    ctx.save();
+    ctx.beginPath();
+    ptsOmzet.forEach((p, i) => i === 0 ? ctx.moveTo(p.x + 5, p.y + 6) : ctx.lineTo(p.x + 5, p.y + 6));
+    ctx.lineTo(ptsOmzet[ptsOmzet.length - 1].x + 5, h - padB + 6);
+    ctx.lineTo(ptsOmzet[0].x + 5, h - padB + 6);
+    ctx.closePath();
+    ctx.fillStyle = "rgba(15, 23, 42, 0.08)";
+    ctx.fill();
+    ctx.restore();
+
+    // Omzet gradient area
+    const grad = ctx.createLinearGradient(0, padT, 0, h - padB);
+    grad.addColorStop(0, "rgba(37, 99, 235, 0.42)");
+    grad.addColorStop(1, "rgba(37, 99, 235, 0.03)");
+    ctx.beginPath();
+    ptsOmzet.forEach((p, i) => i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+    ctx.lineTo(ptsOmzet[ptsOmzet.length - 1].x, h - padB);
+    ctx.lineTo(ptsOmzet[0].x, h - padB);
+    ctx.closePath();
+    ctx.fillStyle = grad;
+    ctx.fill();
+
+    // Omzet line
+    ctx.beginPath();
+    ptsOmzet.forEach((p, i) => i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+    ctx.strokeStyle = "#2563EB";
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+
+    // Laba line
+    ctx.beginPath();
+    ptsLaba.forEach((p, i) => i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+    ctx.strokeStyle = "#10B981";
+    ctx.lineWidth = 2.2;
+    ctx.stroke();
+
+    ptsOmzet.forEach(p => {
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, 4, 0, Math.PI * 2);
+      ctx.fillStyle = "#FFFFFF";
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = "#2563EB";
+      ctx.stroke();
+
+      ctx.fillStyle = "#475569";
+      ctx.font = "600 10px -apple-system, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(p.s.lbl, p.x, h - 10);
+    });
+
+    if (legendEl) {
+      legendEl.innerHTML =
+        `<span class="chart-3d-leg-item"><span class="chart-3d-dot" style="background:#2563EB;"></span>Tren Omzet (3D Area)</span>` +
+        `<span class="chart-3d-leg-item"><span class="chart-3d-dot" style="background:#10B981;"></span>Tren Laba + Admin</span>`;
+    }
+  }
+
+  function drawPseudo3DAcct(canvas, legendEl) {
+    if (!canvas) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const rect = canvas.getBoundingClientRect();
+    const w = Math.max(260, rect.width || 340);
+    const h = 220;
+    if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+    }
+    const ctx = canvas.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+
+    const bal = computeBalances(true);
+    const rows = [
+      { label: "Laci", val: Math.max(0, bal.laci), color: "#F59E0B", top: "#FDE68A", side: "#B45309" },
+      { label: "Pojok", val: Math.max(0, bal.accts.POJOK_BAYAR), color: "#3B82F6", top: "#93C5FD", side: "#1D4ED8" },
+      { label: "AeMitra", val: Math.max(0, bal.accts.AEMITRA), color: "#A855F7", top: "#D8B4FE", side: "#6D28D9" },
+      { label: "BRImo", val: Math.max(0, bal.accts.BRIMO), color: "#0EA5E9", top: "#7DD3FC", side: "#0369A1" },
+      { label: "SeaBank", val: Math.max(0, bal.accts.SEABANK), color: "#10B981", top: "#6EE7B7", side: "#047857" }
+    ];
+    const maxVal = Math.max(10000, ...rows.map(r => r.val));
+    const padL = 62, padR = 18, padT = 14, padB = 14;
+    const rowH = (h - padT - padB) / rows.length;
+    const barH = Math.max(14, rowH * 0.56);
+    const depth = 5;
+    chart3dHitboxes = [];
+
+    rows.forEach((r, i) => {
+      const y = padT + i * rowH + (rowH - barH) / 2;
+      const barW = Math.max(4, (r.val / maxVal) * chart3dProgress * (w - padL - padR - 14));
+      chart3dHitboxes.push({ x: 0, y: y - 4, w, h: barH + 10, text: `${r.label}: ${formatRp(r.val)}` });
+
+      ctx.fillStyle = "#334155";
+      ctx.font = "700 11px -apple-system, sans-serif";
+      ctx.textAlign = "right";
+      ctx.fillText(r.label, padL - 8, y + barH * 0.72);
+
+      // Top face
+      ctx.fillStyle = r.top;
+      ctx.beginPath();
+      ctx.moveTo(padL, y);
+      ctx.lineTo(padL + depth, y - depth);
+      ctx.lineTo(padL + barW + depth, y - depth);
+      ctx.lineTo(padL + barW, y);
+      ctx.closePath();
+      ctx.fill();
+
+      // Side face
+      ctx.fillStyle = r.side;
+      ctx.beginPath();
+      ctx.moveTo(padL + barW, y);
+      ctx.lineTo(padL + barW + depth, y - depth);
+      ctx.lineTo(padL + barW + depth, y + barH - depth);
+      ctx.lineTo(padL + barW, y + barH);
+      ctx.closePath();
+      ctx.fill();
+
+      // Front bar
+      ctx.fillStyle = r.color;
+      ctx.fillRect(padL, y, barW, barH);
+    });
+
+    if (legendEl) {
+      legendEl.innerHTML = rows.map(r =>
+        `<span class="chart-3d-leg-item"><span class="chart-3d-dot" style="background:${r.color};"></span>${escapeHtml(r.label)}</span>`
+      ).join("");
+    }
+  }
+
+
+  function getLast7DaysPaymentSeries() {
+    const days = [];
+    const now = new Date();
+    for (let i = 6; i >= 0; i--) {
+      const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
+      const iso = new Date(d.getTime() - (d.getTimezoneOffset() * 60000)).toISOString().split("T")[0];
+      const lbl = d.toLocaleDateString("id-ID", { day: "2-digit", month: "short" });
+      days.push({ iso, lbl, cash: 0, tf: 0, hutang: 0 });
+    }
+    const map = Object.fromEntries(days.map(x => [x.iso, x]));
+    transactions.forEach(t => {
+      const row = map[t.tanggal];
+      if (!row) return;
+      if (t.jenis === "MUTASI_SALDO" || t.jenis === "SUNTIK_MODAL" || t.jenis === "TARIK_MODAL" || t.jenis === "BUNGA_SALDO") return;
+      const amt = Number(t.jual || 0);
+      if (t.status === "Belum") row.hutang += amt;
+      else if (t.akunMasuk) row.tf += amt;
+      else row.cash += amt;
+    });
+    return days;
+  }
+
+  function drawPseudo3DStacked(canvas, legendEl) {
+    if (!canvas) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const rect = canvas.getBoundingClientRect();
+    const w = Math.max(260, rect.width || 340);
+    const h = 220;
+    if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+    }
+    const ctx = canvas.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+
+    const series = getLast7DaysPaymentSeries();
+    const maxTotal = Math.max(10000, ...series.map(s => s.cash + s.tf + s.hutang));
+    const padL = 12, padR = 12, padT = 26, padB = 34;
+    const plotW = w - padL - padR;
+    const plotH = h - padT - padB;
+    const slotW = plotW / series.length;
+    const barW = Math.max(12, Math.min(28, slotW * 0.48));
+    const depthX = 6, depthY = 5;
+    chart3dHitboxes = [];
+
+    ctx.strokeStyle = "#CBD5E1";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(padL, h - padB);
+    ctx.lineTo(w - padR, h - padB);
+    ctx.stroke();
+
+    series.forEach((s, idx) => {
+      const x = padL + idx * slotW + (slotW - barW) / 2;
+      let curY = h - padB;
+      const segs = [
+        { val: s.cash, color: "#F59E0B", side: "#B45309", top: "#FDE68A" },
+        { val: s.tf, color: "#0EA5E9", side: "#0369A1", top: "#7DD3FC" },
+        { val: s.hutang, color: "#EF4444", side: "#B91C1C", top: "#FCA5A5" }
+      ];
+      segs.forEach((seg, si) => {
+        if (seg.val <= 0) return;
+        const segH = Math.max(3, (seg.val / maxTotal) * chart3dProgress * (plotH - depthY - 12));
+        const yTop = curY - segH;
+
+        ctx.fillStyle = seg.side;
+        ctx.beginPath();
+        ctx.moveTo(x + barW, yTop);
+        ctx.lineTo(x + barW + depthX, yTop - depthY);
+        ctx.lineTo(x + barW + depthX, curY - depthY);
+        ctx.lineTo(x + barW, curY);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = seg.color;
+        ctx.fillRect(x, yTop, barW, segH);
+
+        const hasAbove = segs.slice(si + 1).some(o => o.val > 0);
+        if (!hasAbove) {
+          ctx.fillStyle = seg.top;
+          ctx.beginPath();
+          ctx.moveTo(x, yTop);
+          ctx.lineTo(x + depthX, yTop - depthY);
+          ctx.lineTo(x + barW + depthX, yTop - depthY);
+          ctx.lineTo(x + barW, yTop);
+          ctx.closePath();
+          ctx.fill();
+        }
+        curY = yTop;
+      });
+
+      ctx.fillStyle = "#475569";
+      ctx.font = "600 10px -apple-system, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(s.lbl, x + barW / 2, h - 10);
+      chart3dHitboxes.push({
+        x: x - 4, y: 0, w: barW + 8, h,
+        text: `${s.lbl}: Tunai ${formatRp(s.cash)} • TF/QRIS ${formatRp(s.tf)} • Piutang ${formatRp(s.hutang)}`
+      });
+    });
+
+    if (legendEl) {
+      legendEl.innerHTML =
+        `<span class="chart-3d-leg-item"><span class="chart-3d-dot" style="background:#F59E0B;"></span>Tunai (Laci)</span>` +
+        `<span class="chart-3d-leg-item"><span class="chart-3d-dot" style="background:#0EA5E9;"></span>TF / QRIS</span>` +
+        `<span class="chart-3d-leg-item"><span class="chart-3d-dot" style="background:#EF4444;"></span>Piutang</span>`;
+    }
+  }
+
+  function toggleTarikMiniChart() {
+    const box = document.getElementById("tarikMiniChartBox");
+    const arrow = document.getElementById("tarikMiniChartArrow");
+    if (!box) return;
+    const willOpen = box.style.display === "none";
+    box.style.display = willOpen ? "block" : "none";
+    if (arrow) arrow.textContent = willOpen ? "Sembunyikan ▲" : "Tampilkan ▼";
+    if (willOpen) start3dChartAnimation();
+  }
+
+  function getLast7DaysTarikSeries() {
+    const days = [];
+    const now = new Date();
+    for (let i = 6; i >= 0; i--) {
+      const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
+      const iso = new Date(d.getTime() - (d.getTimezoneOffset() * 60000)).toISOString().split("T")[0];
+      const lbl = d.toLocaleDateString("id-ID", { day: "2-digit", month: "short" });
+      days.push({ iso, lbl, pokok: 0, fee: 0 });
+    }
+    const map = Object.fromEntries(days.map(x => [x.iso, x]));
+    transactions.forEach(t => {
+      if (t.jenis !== "TARIK_TUNAI") return;
+      const row = map[t.tanggal];
+      if (!row) return;
+      row.pokok += Number(t.modal || 0);
+      row.fee += Math.max(0, Number(t.laba || 0));
+    });
+    return days;
+  }
+
+  function drawPseudo3DTarik(canvas, legendEl, compact) {
+    if (!canvas) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const rect = canvas.getBoundingClientRect();
+    const w = Math.max(260, rect.width || 340);
+    const h = compact ? 155 : 220;
+    if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+    }
+    const ctx = canvas.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+
+    const series = getLast7DaysTarikSeries();
+    const maxVal = Math.max(10000, ...series.map(s => Math.max(s.pokok, s.fee)));
+    const padL = 12, padR = 12, padT = compact ? 18 : 26, padB = compact ? 28 : 34;
+    const plotW = w - padL - padR;
+    const plotH = h - padT - padB;
+    const slotW = plotW / series.length;
+    const barW = Math.max(10, Math.min(28, slotW * 0.44));
+    const depthX = compact ? 5 : 7;
+    const depthY = compact ? 4 : 6;
+    if (!compact) chart3dHitboxes = [];
+
+    ctx.strokeStyle = "#CBD5E1";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(padL, h - padB);
+    ctx.lineTo(w - padR, h - padB);
+    ctx.stroke();
+
+    series.forEach((s, idx) => {
+      const ratio = (s.pokok / maxVal) * chart3dProgress;
+      const barH = Math.max(2, ratio * (plotH - depthY - 12));
+      const x = padL + idx * slotW + (slotW - barW) / 2;
+      const y = h - padB - barH;
+
+      ctx.fillStyle = "#C4B5FD";
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(x + depthX, y - depthY);
+      ctx.lineTo(x + barW + depthX, y - depthY);
+      ctx.lineTo(x + barW, y);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = "#5B21B6";
+      ctx.beginPath();
+      ctx.moveTo(x + barW, y);
+      ctx.lineTo(x + barW + depthX, y - depthY);
+      ctx.lineTo(x + barW + depthX, h - padB - depthY);
+      ctx.lineTo(x + barW, h - padB);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = "#7C3AED";
+      ctx.fillRect(x, y, barW, barH);
+
+      if (s.fee > 0) {
+        const fH = Math.max(2, (s.fee / maxVal) * chart3dProgress * (plotH - depthY - 12));
+        const fY = h - padB - fH;
+        ctx.fillStyle = "#10B981";
+        ctx.fillRect(x + 2, fY, Math.max(4, barW - 4), fH);
+      }
+
+      ctx.fillStyle = "#475569";
+      ctx.font = "600 10px -apple-system, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(s.lbl, x + barW / 2, h - 10);
+      if (!compact) {
+        chart3dHitboxes.push({ x: x - 4, y: 0, w: barW + 8, h, text: `${s.lbl}: Pokok Tarik ${formatRp(s.pokok)} • Fee ${formatRp(s.fee)}` });
+      }
+    });
+
+    if (legendEl) {
+      legendEl.innerHTML =
+        `<span class="chart-3d-leg-item"><span class="chart-3d-dot" style="background:#7C3AED;"></span>Pokok Tarik Tunai (Non-Omset)</span>` +
+        `<span class="chart-3d-leg-item"><span class="chart-3d-dot" style="background:#10B981;"></span>Fee / Admin Tarik Tunai</span>`;
+    }
+  }
+
+  function render3dChartsFrame() {
+    const mainCanvas = document.getElementById("canvas3dMain");
+    const mainLegend = document.getElementById("legend3dMain");
+    if (mainCanvas && document.getElementById("tab-grafik")?.classList.contains("active")) {
+      if (chart3dMode === "DONUT") drawPseudo3DDonut(mainCanvas, mainLegend);
+      else if (chart3dMode === "AREA") drawPseudo3DArea(mainCanvas, mainLegend);
+      else if (chart3dMode === "ACCT") drawPseudo3DAcct(mainCanvas, mainLegend);
+      else if (chart3dMode === "STACK") drawPseudo3DStacked(mainCanvas, mainLegend);
+      else if (chart3dMode === "TARIK") drawPseudo3DTarik(mainCanvas, mainLegend, false);
+      else drawPseudo3DBar(mainCanvas, mainLegend, false);
+    }
+    const miniBox = document.getElementById("kasirMiniChartBox");
+    if (miniBox && miniBox.style.display !== "none") {
+      drawPseudo3DBar(document.getElementById("canvas3dMini"), document.getElementById("legend3dMini"), true);
+    }
+    const tarikMiniBox = document.getElementById("tarikMiniChartBox");
+    if (tarikMiniBox && tarikMiniBox.style.display !== "none") {
+      drawPseudo3DTarik(document.getElementById("canvas3dTarikMini"), document.getElementById("legend3dTarikMini"), true);
+    }
+  }
+
+
+  function syncGrafikKpis() {
+    const bal = computeBalances(true);
+    const lEl = document.getElementById("grafikKpiLaci");
+    const aEl = document.getElementById("grafikKpiAset");
+    if (lEl) lEl.textContent = formatRp(bal.laci);
+    if (aEl) aEl.textContent = formatRp(bal.totalAset);
+  }
+
+  function start3dChartAnimation() {
+    if (chart3dAnimId) cancelAnimationFrame(chart3dAnimId);
+    chart3dProgress = 0;
+    const t0 = performance.now();
+    const dur = 520;
+    const tick = (now) => {
+      const p = Math.min(1, (now - t0) / dur);
+      chart3dProgress = 1 - Math.pow(1 - p, 3);
+      render3dChartsFrame();
+      if (p < 1) chart3dAnimId = requestAnimationFrame(tick);
+      else chart3dAnimId = null;
+    };
+    chart3dAnimId = requestAnimationFrame(tick);
+  }
+
 </script>
 </body>
 </html>
